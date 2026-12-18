@@ -10,10 +10,10 @@
   - [**Pen**](#pen)
   - [*Brushes*](#brushes): [**IBrush**](#ibrush-brush), [**SolidBrush**](#SolidBrush), [**HatchBrush**](#hatchbrush), [**LinearGradientBrush**](#LinearGradientBrush), [**PathGradientBrush**](#PathGradientBrush), [**TextureBrush**](#texturebrush)
   - [**Color**](#color)
-  - [**CColor** Constants](#ccolor-constants)
-  - [**Font**](#font), [**FontFamily**](#fontfamily), [**FontCollection**](#fontcollection)
+  - [**Colors**](#colors)
+  - [**GdiPlusFont**](#gdiplusfont), [**FontFamily**](#fontfamily), [**FontCollection**](#fontcollection)
   - [**Matrix**](#matrix)
-  - [**Image**](#image), [**Bitmap**](#bitmap), [**Metafile**](#metafile-2), [**CachedBitmap**](#cachedbitmap)
+  - [**GdiPlusImage**](#gdiplusimage), [**Bitmap**](#bitmap), [**Metafile**](#metafile-2), [**CachedBitmap**](#cachedbitmap)
   - [**ImageAttributes**](#imageattributes)
   - [**ImageCodec**](#imagecodec): [**GpImageCodecInfo**](#gpimagecodecinfo)
   - [**ColorMatrix**](#colormatrix)
@@ -36,7 +36,7 @@ The GdiPlus package is available from the TwinBasic Package Repository via the *
 
 ## GdiPlusUser
 
-When using any of the classes, types or procedures in GDI+, there must exist an instance of `GdiPlusUser` class. An arbitrary number of instances can exist at one time. As long as *any* exist, the GDI+ library is kept active and usable. Since GDI+ is typically used to render forms, or is triggered by actions in the form-based UI, it is sufficient to add an instance of GdiPlusUser to any Form or other class whose code uses GDI+.
+When using any of the classes, types or procedures in GDI+, there must exist an instance of `GdiPlusUser` class. An arbitrary number of instances can exist at one time. The first one starts the GDI+ library. The library stops when the last instance and the last object of the package (a **Pen**, a **Bitmap** and so on) are gone, so it does not matter in which order they are released. Since GDI+ is typically used to render forms, or is triggered by actions in the form-based UI, it is sufficient to add an instance of GdiPlusUser to any Form or other class whose code uses GDI+.
 
 In a `Form`, the instance should be created in the `Load` event handler (named `Form_Load` by default):
 
@@ -84,9 +84,9 @@ To initialize GdiPlus with custom arguments, create an instance in `Sub Main`, i
   `GraphicsFromHDC(ByVal hdc As LongPtr, ByVal hdevice As LongPtr = 0) As Graphics`
 - A window handle, optionally using color management (ICM):
   `GraphicsFromHWND(ByVal hwnd As LongPtr) As Graphics`
-  `GraphicsFromHWNDICM(ByVal hwnd As LongPtr) As Graphics`
-- An `Image`:
-  `CreateFromImage(image As Image) As GpStatus`
+  `GraphicsFromHWNDWithICM(ByVal hwnd As LongPtr) As Graphics`
+- A `GdiPlusImage`, that is a `Bitmap` or a `Metafile`:
+  `GraphicsFromImage(image As GdiPlusImage) As Graphics`
 
 To maintain flicker-free drawing on visible surfaces such as windows, forms and controls, the buffered constructors are available to create a double-buffered `Graphics` object from:
 
@@ -149,6 +149,18 @@ There are no mixed overloads, an overload either takes all floating point cartes
 
 There are no integer overloads for non-cartesian coordinates such as angles, nor for scale factors.
 
+### Points, Sizes and Rectangles
+
+These are passed by reference, as in C++. An element of an array can be passed as it is: `gr.DrawLine(pen, pts(0), pts(1))`. To call a *method* of an element, copy the element to a variable first. twinBASIC does not handle the direct call, which ends the program.
+
+### Arrays
+
+Every array that the package returns starts at index 0. An array passed to the package may start at any index. A call that has nothing to return gives an array with no elements.
+
+### Copies
+
+The properties that return an object, such as **Transform**, **Clip** and **PathData**, return a copy. Changing the copy does not change the object it came from: assign it back to the property.
+
 ---
 
 ## GdiPlusBase
@@ -181,16 +193,16 @@ All constructors and most methods of GdiPlus classes may fail. All the methods t
 > [!NOTE]
 > For conciseness, if a method is documented as returning no result, it will return **GpStatus**. The exceptions are *Sub* methods specifically documented as such.
 
-When a constructor fails, it creates an unusable object whose **LastResult** indicates the reason for the failure.
+With the default strategy, a failed constructor raises an error and returns no object. With the other strategies, it creates an unusable object whose **LastResult** indicates the reason for the failure.
 
 The following global variables configure the error handling behavior of **GdiPlusBase.SetStatus**:
 
 - **GdipErrorCodeBase**& = 3300
   The base error code for the RaiseErrors strategy. The status is added to this base code.
-- **GdipErrorHandlingStrategy** As **GpErrorHandlingStrategy**
+- **GdipErrorHandlingStrategy** As **GpErrorHandlingStrategy** = RaiseErrors
   Whether the errors from GdiPlus objects are ignored, `Err.Raise`-d, or processed by a handler. The available error handling strategies are:
-  - **IgnoreErrors** - the error is recorded in **LastResult** but otherwise ignored. *This is the default strategy*.
-  - **RaiseErrors** - the error is recorded in **LastResult**, then a BASIC error is raised by `Err.Raise GdipErrorCodeBase + LastResult`.
+  - **IgnoreErrors** - the error is recorded in **LastResult** but otherwise ignored.
+  - **RaiseErrors** - the error is recorded in **LastResult**, then a BASIC error is raised by `Err.Raise GdipErrorCodeBase + LastResult`. *This is the default strategy*.
   - **HandleErrors** - the error is recorded in **LastResult**. Then, if the **GdipErrorHandler** delegate is set to the address of a handler function, said handler function is invoked.
   - **StopOnErrors** - the error is recorded in **LastResult**. The `Stop` statement is subsequently executed. This acts as a debugger breakpoint.
 - **GdipErrorHandler** As **GdipErrorHandler** = 0
@@ -211,7 +223,7 @@ The first instance will initialize the GdiPlus library with given startup parame
 
 ### Constructors
 
-By default, GdiPlus version 2 will be initialized. If this fails, version 1 will be initialized. If that fails as well, the **LastResult** of the newly created **GdiPlusUser** object will indicate a failure.
+By default, GdiPlus version 2 will be initialized. If this fails, version 1 will be initialized. If that fails as well, the constructor fails.
 
 * **GdiPlusUser** (startupParams As **GdiplusStartupParams** = GdiplusStartupDefault)
 * **GdiPlusUser** (input As **GdiPlusStartupInput**)
@@ -229,6 +241,13 @@ The default arguments are suitable for most use cases. If special arguments are 
 * **TestControlNoICM** (noICM As **Boolean**) - disables ICM (for testing/debugging)
 
 ### GdiplusStartupInput Type
+
+#### Constructors
+
+* **GdiplusStartupInput** (<sup>opt</sup> debugEventCallback As **DebugEventProc**, suppressBackgroundThread As **Boolean** = False, suppressExternalCodecs As **Boolean** = False) - version 1
+* **GdiplusStartupInputEx** (startupParameters As **GdiplusStartupParams** = GdiplusStartupDefault, <sup>opt</sup> debugEventCallback As **DebugEventProc**, suppressBackgroundThread As **Boolean** = False, suppressExternalCodecs As **Boolean** = False, gdiplusVersion& = 2) - version 2 and up
+
+#### Fields
 
 * **GdiplusVersion**&
 
@@ -265,10 +284,13 @@ Returned by the constructor overload that takes an *output* parameter. Contains 
 
 These are used when **SuppressBackgroundThread** is set in the startup input.
 
-* *Delegate* **NotificationHookProc** (<sup>out</sup> token As **ULONG**) As **GpStatus**
-* *Delegate* **NotificationUnhookProc** (token As **ULONG**)
+* *Delegate* **NotificationHookProc** (<sup>out</sup> token As **LongPtr**) As **GpStatus**
+* *Delegate* **NotificationUnhookProc** (token As **LongPtr**)
 * **NotificationHook** (token As **LongPtr**) As **GpStatus** - calls `GdiplusNotificationHook`
 * **NotificationUnhook** (token As **LongPtr**) - calls `GdiplusNotificationUnhook`
+
+> [!NOTE]
+> **NotificationHook** returns **GenericError** while GDI+ runs with its background thread. The twinBASIC IDE runs it so in its own process, where a program started from the IDE runs too.
 
 ---
 
@@ -298,7 +320,7 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
 * **GraphicsFromHDC** (hdc As **LongPtr**, hdevice As **LongPtr** = 0)
 * **GraphicsFromHWND** (hwnd As **LongPtr**)
 * **GraphicsFromHWNDWithICM** (hwnd As **LongPtr**)
-* **GraphicsFromImage** (image As **Image**) - creates a graphics object that draws on the image. The image may be a **Bitmap** or a **Metafile**. In the latter case, the metafile records all the graphics operations for subsequent playback (drawing).
+* **GraphicsFromImage** (image As **GdiPlusImage**) - creates a graphics object that draws on the image. The image may be a **Bitmap** or a **Metafile**. In the latter case, the metafile records all the graphics operations for subsequent playback (drawing).
 
 ### Flush
 
@@ -306,7 +328,6 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
 
 ### Bulk Clearing
 
-* **Clear** (rgb&)
 * **Clear** (color As **Color**)
 
 ### Outline Drawing
@@ -388,16 +409,16 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
   > [!NOTE]
   > These methods don't have integer overloads
 
-  - **DrawString** (str$, font As **Font**, ..., brush As **Brush**)
+  - **DrawString** (str$, font As **GdiPlusFont**, ..., brush As **Brush**)
     - ... layoutRect As **GpRectF**, format As **StringFormat**, ...
     - ... origin As **GpPointF**, ...
     - ... origin As **GpPointF**, format As **StringFormat**, ...
     - ... x!, y!, ...
     - ... x!, y!, format As **StringFormat**, ...
-  - **DrawDriverString** (str$, font As **Font**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**)
+  - **DrawDriverString** (str$, font As **GdiPlusFont**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**)
     - ... position As **GpPointF**, ...
     - ... positions() As **GpPointF**, ...
-  - **DrawDriverString** (glyphs() As **Integer**, font As **Font**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**)
+  - **DrawDriverString** (glyphs() As **Integer**, font As **GdiPlusFont**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**)
     - ... position As **GpPointF**, ...
     - ... positions() As **GpPointF**, ...
 
@@ -435,7 +456,7 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
 
 ### Image Drawing
 
-* **DrawImage** (image As **Image**, ...
+* **DrawImage** (image As **GdiPlusImage**, ...
   * ... rect As **GpRect[F]**)
   * ... point As **GpPoint[F]**)
   * ... x!, y!)
@@ -446,7 +467,7 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
   * ... destPoints() As **GpPointF**, srcX!, srcY!, srcWidth!, srcHeight!, srcUnit As **GpUnit**, <sup>optional</sup> attributes As **ImageAttributes**, <sup>optional</sup> callback As **LongPtr**, <sup>optional</sup> callbackData As **LongPtr**)
   * ... destPoints() As **GpPoint**, srcX&, srcY&, srcWidth&, srcHeight&, srcUnit As **GpUnit**, <sup>optional</sup> attributes As **ImageAttributes**, <sup>optional</sup> callback As **LongPtr**, <sup>optional</sup> callbackData As **LongPtr**)
   * ... src As **GpRectF**, xform As **GpMatrix**, effect As **Effect**, attributes As **ImageAttributes**, srcUnit As **GpUnit**)
-* **DrawImageI** (image As **Image**, ...
+* **DrawImageI** (image As **GdiPlusImage**, ...
   * ... x&, y&)
   * ... x&, y&, width&, height&)
   * ... x&, y&, srcX&, srcY&, srcWith&, srcHeight&, srcUnit As **GpUnit**)
@@ -464,20 +485,20 @@ These are used when **SuppressBackgroundThread** is set in the startup input.
 > [!NOTE]
 > These methods don't have integer overloads
 
-* **MeasureString** (str$, font As **Font**, ...
+* **MeasureString** (str$, font As **GdiPlusFont**, ...
   * ... layoutRect As **GpRectF**, format As **StringFormat**, <sup>out</sup> bBox As **GpRectF**, <sup>optional out</sup> codePointsFitted&, <sup>optional out</sup> linesFilled&)
   * ... layoutSize As **GpSizeF**, format As **StringFormat**, <sup>out</sup> size As **GpSizeF**, <sup>optional out</sup> codePointsFitted&, <sup>optional out</sup> linesFilled&)
   * ... origin As **GpPointF**, format As **StringFormat**, <sup>out</sup> bBox As **GpRectF**)
   * ... layoutRect As **GpRectF**, <sup>out</sup> bBox As **GpRectF**)
   * ... origin As **GpPointF**, <sup>out</sup> bBox As **GpRectF**)
-* **MeasureCharacterRanges** (str$, font As **Font**, layoutRect As **GpRectF**, format As **StringFormat**) As **Region()**
-* **MeasureCharacterRanges** (str$, font As **Font**, layoutRect As **GpRectF**, format As **StringFormat**, <sup>out</sup> regions() As **Region**)
+* **MeasureCharacterRanges** (str$, font As **GdiPlusFont**, layoutRect As **GpRectF**, format As **StringFormat**) As **Region()**
+* **MeasureCharacterRanges** (str$, font As **GdiPlusFont**, layoutRect As **GpRectF**, format As **StringFormat**, <sup>out</sup> regions() As **Region**)
   The *regions* array is resized to contain the measurement results. For performance's sake, any existing **Region** instances in the array provided are reused. However, at input, *regions* can be an array of any size, including an empty array.
-* **MeasureDriverString** (str$, font As **Font**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**, <sup>out</sup> bbox As **GpRectF**)
+* **MeasureDriverString** (str$, font As **GdiPlusFont**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**, <sup>out</sup> bbox As **GpRectF**)
   * ... position As **GpPointF**, ...
   * ... positions() As **GpPointF**, ...
 
-* **MeasureDriverString** (glyphs() As **Integer**, font As **Font**, brush As **Brush**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**, <sup>out</sup> bbox As **GpRectF**)
+* **MeasureDriverString** (glyphs() As **Integer**, font As **GdiPlusFont**, ..., flags As **GpDriverStringOptions**, matrix As **Matrix**, <sup>out</sup> bbox As **GpRectF**)
   * ... position As **GpPointF**, ...
   * ... positions() As **GpPointF**, ...
 
@@ -613,13 +634,15 @@ This UDT stores the position and type of a path point. It provides an alternativ
   * **PathData** (points() As **TypedPoint**)
   * **PathData** (pd As **GpPathData**)
 * Properties
+  * <sup>get</sup> **Count** As **Long**
+  * The index of the following properties starts at 0. Another index fails with **InvalidParameter**.
   * **Point** (index&) As **GpPointF**
   * **Type** (index&) As **PathPointType**
   * **TypedPoint** (index&) As **TypedPoint**
 * Methods
   * **Allocate** (count&) - allocates memory for a certain number of points and types
-  * **Points** () As **GpPointF()** - returns a static view of the points. This view is only valid as long as this instance of **PathData** exists and has not been reallocated
-  * **Types** () As **PathPointType()** - returns a static view of the point types. This view is only valid as long as this instance of **PathData** exists and has not been reallocated
+  * **Points** () As **GpPointF()** - returns a copy of the points
+  * **Types** () As **PathPointType()** - returns a copy of the point types
   * **TypedPoints** () As **TypedPoint** () - copies the point and type data to an array of **TypedPoint** and returns it
 
 ### Properties
@@ -644,7 +667,7 @@ This UDT stores the position and type of a path point. It provides an alternativ
   There is no integer overload of this method.
   * ... srcRect As **GpRectF**, ...
   * ... srcX!, srcY!, srcWidth!, srcHeight!, ...
-* **GetTypes** (types() As **Byte**)
+* **GetTypes** (types() As **PathPointType**)
 * **GetPoints** (points() As **GpPoint[F]**)
 * **IsVisible** (..., <sup>opt</sup> g As **Graphics**)
   * (point As **GpPointF**, ...
@@ -725,6 +748,7 @@ This UDT stores the position and type of a path point. It provides an alternativ
   * **NextMarkerPath** () As **MarkerPath**
   * **Enumerate** (startIndex& = -1, endIndex& =-1) As **TypedPoint()**
   * **CopyData** (startIndex&, endIndex&) -- deprecated, use **Enumerate** instead
+  * **NextSubpathPath** and **NextMarkerPath** return a new path at each call. At the end, the path is empty and the count is 0.
 * Direct API -- uses scalar results
   * **NextSubpath** (<sup>out</sup> startIndex&, <sup>out</sup> endIndex&, <sup>out</sup> isClosed As **Boolean**) As **Long**
   * **NextSubpathPath** (<sup>out</sup> path As **GraphicsPath**, <sup>out</sup> isClosed As **Boolean**) As **Long**
@@ -1143,7 +1167,6 @@ The rectangle's sides are parallel with the coordinate axes.
 
 ### Constructors
 
-* **Pen** (rgb&, width! = 1.0, unit As **GpUnit** = UnitWorld)
 * **Pen** (color As **Color**, width! = 1.0, unit As **GpUnit** = UnitWorld)
 * **Pen** (brush As **Brush**, width! = 1.0)
 * **Clone** ()
@@ -1155,9 +1178,7 @@ The rectangle's sides are parallel with the coordinate axes.
 * **PenType** As **GpPenType**
 * **Width** As **Single**
 * **Color** As **Color**
-* **RGB** As **Long**
 * **Set** (color As **Color**, width!)
-* **Set** (rgb&, width!)
 * **Brush** As **Brush**
 
 #### Line Caps
@@ -1219,13 +1240,11 @@ Implements [**IBrush**](#ibrush).
 #### Constructors
 
 * **SolidBrush** (color As **Color**)
-* **SolidBrush** (rgb&)
 * **Clone** ()
 
 #### Properties
 
 * **Color** As **Color**
-* **RGB** As **Long**
 
 ### HatchBrush
 
@@ -1233,7 +1252,6 @@ Implements [**IBrush**](#ibrush).
 
 #### Constructors
 
-* **HatchBrush** (style As **GpHatchStyle**, foreRgb&, backRgb&)
 * **HatchBrush** (style As **GpHatchStyle**, foreColor As **Color**, backColor As **Color**)
 * **Clone** () 
 
@@ -1251,23 +1269,17 @@ Implements [**IBrush**](#ibrush).
 
 * **LinearGradientBrush** (rect As **GpRect[F]**, ...
   **LinearGradientBrush** (pt1 As **GpPoint[F]**, pt2 As **GpPoint[F]**, ...
-  * ... rgb1&, rgb2&)
   * ... color1 As **Color**, color2 As **Color**)
 * **LinearGradientBrush** (rect As **GpRect[F]**, ...
-  * ... rgb1&, rgb2&, mode As **GpLinearGradientMode**)
   * ... color1 As **Color**, color2 As **Color**, mode As **GpLinearGradientMode**)
-  * ... rgb1&, rgb2&, angle!, isAngleScalable = False)
   * ... color1 As **Color**, color2 As **Color**, angle!, isAngleScalable = False)
 
 * **Clone** ()
 
 #### Properties
 
-* **SetLinearColors** (...)
-  * ... rgb1&, rgb2&, ...
-  * ... color1 As **Color**, color2 As **Color**, ...
-* <sup>get</sup> **LinearRGBs** As **Long()**
-* <sup>get</sup> **LinearColors** As **Color()**
+* **SetLinearColors** (color1 As **Color**, color2 As **Color**)
+* <sup>get</sup> **LinearColors** As **Color()** - the two colors, at indexes 0 and 1
 * <sup>get</sup> **Rectangle** As **GpRectF**
 * <sup>get</sup> **RectangleI** As **GpRect**
 * **GammaCorrection** As **Boolean**
@@ -1287,14 +1299,13 @@ Implements [**IBrush**](#ibrush).
 
 #### Constructors
 
-* **PathGradientBrush** (points As **GpPoint[F]**, wrapMode As **GpWrapMode** = WrapModeClamp)
+* **PathGradientBrush** (points() As **GpPoint[F]**, wrapMode As **GpWrapMode** = WrapModeClamp)
 * **PathGradientBrush** (path As **GraphicsPath**)
 * **Clone** ()
 
 #### Properties
 
 * **CenterColor** As **Color**
-* **CenterRGB** As **Long**
 * <sup>get</sup> **PointCount** As **Long**
 * <sup>get</sup> **SurroundColorCount** As **Long**
 * **SurroundColors** As **Color()**
@@ -1322,23 +1333,23 @@ Implements [**IBrush**](#ibrush).
 
 #### Constructors
 
-* **TextureBrush** (image As **Image**, wrapMode As **GpWrapMode** = WrapModeTile)
-* **TextureBrush** (image As **Image**, wrapMode As **GpWrapMode**, dst As **GpRect[F]**)
-* **TextureBrush** (image As **Image**, dst As **GpRect[F]**, <sup>opt</sup> attributes As **ImageAttributes**
-* **TextureBrush** (image As **Image**, wrapMode As **GpWrapMode**, dstX!, dstY!, dstWidth!, dstHeight!)
-* **TextureBrushI** (image As **Image**, wrapMode As **GpWrapMode**, dstX&, dstY&, dstWidth&, dstHeight&)
+* **TextureBrush** (image As **GdiPlusImage**, wrapMode As **GpWrapMode** = WrapModeTile)
+* **TextureBrush** (image As **GdiPlusImage**, wrapMode As **GpWrapMode**, dst As **GpRect[F]**)
+* **TextureBrush** (image As **GdiPlusImage**, dst As **GpRect[F]**, <sup>opt</sup> attributes As **ImageAttributes**
+* **TextureBrush** (image As **GdiPlusImage**, wrapMode As **GpWrapMode**, dstX!, dstY!, dstWidth!, dstHeight!)
+* **TextureBrushI** (image As **GdiPlusImage**, wrapMode As **GpWrapMode**, dstX&, dstY&, dstWidth&, dstHeight&)
 
 > [!NOTE]
 > The Sub **New** version of this constructor takes an additional dummy integer argument to disambiguate the integer variant:
 >
-> **New**(image As **Image**, wrapMode As **GpWrapMode**, dstX&, dstY&, dstWidth&, dstHeight&, *dummy&*)
+> **New**(image As **GdiPlusImage**, wrapMode As **GpWrapMode**, dstX&, dstY&, dstWidth&, dstHeight&, *dummy&*)
 
 * **Clone** ()
 
 #### Properties
 
 * **WrapMode** As **GpWrapMode**
-* <sup>get</sup> **Image** As **Image**
+* <sup>get</sup> **Image** As **GdiPlusImage**
 
 ---
 
@@ -1352,7 +1363,10 @@ Stores 8-bit channels: alpha, red, green and blue.
 * **NoColor** () - creates a null color ($a=r=g=b=0$)
 * **Color** (r&, g&, b&) - creates an opaque color with given r, g, b components. Component range is 0-255.
 * **Color** (a&, r&, g&, b&) - creates color with given a, r, g, b components. Component range is 0-255.
-* **Color** (argb&) - creates a color with a given argb 32-bit color. It also accepts the values of the [**CColor** enum](#ccolor-constants).
+* **ColorFromARGB** (argb&) - creates a color from a 32-bit value `&Haarr_ggbb`
+* **ColorFromVB** (value As **OLE_COLOR**) - creates an opaque color from a VB color: `vbRed`, `RGB(...)`, or a system color such as `vbButtonFace`. Another value raises error 5.
+
+Every parameter that is a color takes a **Color**. A number is not accepted, since it could mean either an argb value or a VB color. The named colors are the members of [**Colors**](#colors): `Pen(Colors.Red)`.
 
 ### Properties
 
@@ -1363,15 +1377,14 @@ Stores 8-bit channels: alpha, red, green and blue.
 * **Value** As **Long** - the argb value `&Haarr_ggbb`
 * <sup>get</sup> **IsTransparent** As **Boolean**
 * <sup>get</sup> **IsNull** As **Boolean** - the argb value is 0
-* <sup>get</sup> **RGB** As **Long** - the rgb value `&H00rr_ggbb`
-* **BGR** As **Long** - the bgr value `&H00bb_ggrr`
+* **ToVB** () As **OLE_COLOR** - the VB color `&H00bb_ggrr`, without alpha
 * **GetRGBB** (r As **Byte**, g As **Byte**, b As **Byte**)
 * **GetRGBI** (r%, g%, b%)
 * **GetRGBL** (r&, g&, b&)
 * **GetRGBS** (r!, g!, b!) - the components are scaled to $[0, 100]$
 * **GetRGBD** (r#, g#, b#) - the components are scaled to $[0, 100]$
 * **SetRGB** (r&, g&, b&)
-* **SetRGBL** (r#, g#, b#) - the components are scaled to $[0, 100]$
+* **SetRGBD** (r#, g#, b#) - the components are scaled to $[0, 100]$
 * **Inverse** As **Color** - the color with its hue rotated by 180&deg;
 
 ### Transformations
@@ -1391,11 +1404,12 @@ Stores 8-bit channels: alpha, red, green and blue.
 
 ### Associated Procedures
 
-* **FromCOLORREF** (colorref&) As **Color** - returns an opaque color obtained from a COLORREF value
 * **MakeARGB** (a&, r&, g&, b&) As **Long** - returns `&haarr_ggbb`
 * **HueToValue** (hue!, m1!, m2!) As **Single** - for a given *m*, return the value associated with the given *hue*. The range of *hue* is $[-1,1]$, covering -360&deg; to +360&deg;. The range of *m1*, *m2* and the result is $[0,1]$
 
-### CColor Constants
+### Colors
+
+The named colors are properties that return a **Color**. They need the prefix: `Colors.AliceBlue`.
 
 #### Alphabetic Listing
 
@@ -1439,14 +1453,18 @@ Stores 8-bit channels: alpha, red, green and blue.
 
 ---
 
-## Font
+## GdiPlusFont
+
+The class has this name so that it does not hide **VB.Font**.
 
 ### Constructors
 
-* **Font** (hdc As **LongPtr**) - gets the font currently selected into the given device context
-* **Font** (hdc As **LongPtr**, hfont As **LongPtr**) - gets the font matching the given hfont in the context of the given device context
-* **Font** (hdc As **LongPtr**, logfont As **LOGFONT(A|W)**) - get a font matching the given logical front in the context of the given device context
-* **Font** (family As **FontFamily**, emSize!, style As **GpFontStyle** = FontStyleRegular, unit As **GpUnit** = UnitPoint, <sup>opt</sup> collection As **FontCollection**) - gets a font of a given size, family and style, selected from a given font collection if provided, or from the application font collection otherwise
+* **FontFromHDC** (hdc As **LongPtr**) - gets the font currently selected into the given device context
+* **FontFromHFONT** (hdc As **LongPtr**, hfont As **LongPtr**) - gets the font matching the given hfont in the context of the given device context
+* **FontFromLOGFONT(A|W)** (hdc As **LongPtr**, logfont As **LOGFONT(A|W)**) - gets a font matching the given logical font in the context of the given device context
+* **GdiPlusFont** (..., emSize!, style As **GpFontStyle** = FontStyleRegular, unit As **GpUnit** = UnitPoint, <sup>opt</sup> collection As **FontCollection**) - gets a font of a given size, family and style, selected from a given font collection if provided, or from the application font collection otherwise
+  * (family As **FontFamily**, ...
+  * (familyName$, ...
 * **Clone** ()
 
 ### Properties
@@ -1522,8 +1540,8 @@ A collection of private fonts loaded for application's use.
 
 $$
 M = \begin{bmatrix}
-m_{11} & m_{12} & 1 \\
-m_{21} & m_{22} & 1 \\
+m_{11} & m_{12} & 0 \\
+m_{21} & m_{22} & 0 \\
 d_x & d_y & 1
 \end{bmatrix}
 $$
@@ -1532,22 +1550,15 @@ $$
 
 * **Matrix** () - constructs an identity matrix
 * **Matrix** (m11!, m12!, m21!, m22!, dx!, dy!) - constructs a matrix with given values of elements 1,1 through 2,3.
-* **Matrix** (rect As **GpRect[F]**, dst As **GpPoint[F]**) - constructs a matrix of the following form:
-
-$$
-M = \begin{bmatrix}
-rect_x & rect_y & 1 \\
-rect_{width} & rect_{height} & 1 \\
-point_x & point_y & 1
-\end{bmatrix}
-$$
+* **Matrix** (rect As **GpRect[F]**, dst As **GpPoint[F]**) - constructs a matrix that moves the rectangle, so that its top left corner comes to the given point
+* **Matrix** (rect As **GpRect[F]**, dst() As **GpPoint[F]**) - constructs a matrix that maps the rectangle to a parallelogram. The three points are where the top left, top right and bottom left corners of the rectangle come to.
 
 ### Properties
 
 * **Elements** As **Single()** - the 6 variable elements, in an array  $( m_{11}, m_{12}, m_{21}, m_{22}, d_x, d_y )$
 
-* **GetElements** (<sup>out</sup> elts() As **Single**) - writes the 6 variable elements to a pre-allocated 6-element array
-* **SetElements** (elts() As **Single**) - writes the elements into a pre-allocated 6-element array
+* **GetElements** (<sup>out</sup> elts() As **Single**) - writes the 6 variable elements to a pre-allocated array, which must have at least 6 elements
+* **SetElements** (m11!, m12!, m21!, m22!, dx!, dy!) - sets the 6 variable elements
 * **GetTo** (output As **Matrix**) - set the *output* matrix to be equal to this matrix
 * **SetFrom** (input As **Matrix**) - set this matrix to be equal to the *input* matrix
 * **OffsetX**, **OffsetY** As **Single** - the $d_x$ and $d_y$ elements
@@ -1579,23 +1590,26 @@ The following methods extend the functionality beyond that of [**ITransformable*
 
 ---
 
-## Image
+## GdiPlusImage
+
+The base class of **Bitmap** and **Metafile**. The class has this name so that it does not hide **VB.Image**.
 
 ### Constructors
 
-* **Image** (..., useEmbeddedColorManagement As **Boolean** = False)
+* **GdiPlusImage** (..., useEmbeddedColorManagement As **Boolean** = False)
   * (filename$, ...
   * (stream As **IStream**, ...
 * **Clone** ()
 
 ### I/O
 
-* **Save** (..., clsIdEncoder As **UUID**, encoderParams() As **GpEncoderParameter**)
+* **Save** (..., clsIdEncoder As **UUID**)
+  **Save** (..., clsIdEncoder As **UUID**, encoderParams() As **GpEncoderParameter**) - each element of the array is a parameter
   * (filename$, ...
   * (stream As **IStream**, ...
 
 * **SaveAdd** (encoderParams() As **GpEncoderParameter**)
-* **SaveAddImage** (newImage As **Image**, encoderParams() As **GpEncoderParameter**)
+* **SaveAddImage** (newImage As **GdiPlusImage**, encoderParams() As **GpEncoderParameter**)
 
 ### Basic Properties
 
@@ -1613,7 +1627,7 @@ The following methods extend the functionality beyond that of [**ITransformable*
 
 ### Thumbnails
 
-* **GetThumbnail** (..., <sup>opt</sup> callback As **GetThumbnailImageAbort**, callbackData As **LongPtr** = 0) As **Image**
+* **GetThumbnail** (..., <sup>opt</sup> callback As **GetThumbnailImageAbort**, callbackData As **LongPtr** = 0) As **GdiPlusImage**
   * (thumbSize As **GpSize**, ...
   * (thumbWidth&, thumbHeight&, ...
 
@@ -1629,7 +1643,7 @@ The following methods extend the functionality beyond that of [**ITransformable*
 
 * <sup>get</sup> **PropertyCount** As **UINT**
 * <sup>get</sup> **PropertyIDList** As **PROPID**()
-* <sup>get</sup> **PropertyItem** (propId As **PROPID**) As **GpPropertyItem()**
+* <sup>get</sup> **PropertyItem** (propId As **PROPID**) As **GpPropertyItem**
 * <sup>let</sup> **PropertyItem** As **GpPropertyItem**
 * **RemovePropertyItem** (propId As **PROPID**)
 * **GetAllPropertyItems** () As **GpPropertyItem()**
@@ -1637,19 +1651,21 @@ The following methods extend the functionality beyond that of [**ITransformable*
 
 ### Image Item Data
 
-* **FindFirstItem** () As **GpImageItemData()**
-* **FindNextItem** () As **GpImageItemData()**
-* **GetItemData** (item() As **GpImageItemData**)
+* **FindFirstItem** () As **GpImageItemData**
+* **FindNextItem** () As **GpImageItemData**
+* **GetItemData** (item As **GpImageItemData**)
+
+Property items, item data, encoder parameters and codecs hold their own values. They can be copied, and used after the image is gone.
 
 ### Miscellaneous
 
-* **SetAbort** (abort As **GdiPlusAbort**)
+* **SetAbort** (abort As **GdiPlusAbort**) - GDI+ calls the object's **Abort** while it draws the image or a copy of it. **Abort** returns 0 to go on. A failure such as `E_ABORT` (`&H80004004`) stops the drawing, and the drawing method fails with **Aborted**. `SetAbort(Nothing)` removes the object.
 
 ---
 
 ## Bitmap
 
-Inherits [**Image**](#image).
+Inherits [**GdiPlusImage**](#gdiplusimage).
 
 ### Constructors
 
@@ -1663,9 +1679,9 @@ Inherits [**Image**](#image).
   * (width!, height!, ....
 * **Bitmap** (surface As **IDirectDrawSurface7**)
 * **Bitmap** (bi As **BITMAPINFO**, <sup>Ref</sup> data As **Byte**)
-* **Bitmap** (hbm As **HBITMAP**, hpal As **HPALETTE**)
-* **Bitmap** (hicon As **HICON**)
-* **Bitmap** (hInstance As **HINSTANCE**, bitmapName$) - loads the bitmap from a named resource
+* **BitmapFromHBITMAP** (hbm As **HBITMAP**, hpal As **HPALETTE**)
+* **BitmapFromHICON** (hicon As **HICON**)
+* **BitmapFromResource** (hInstance As **HINSTANCE**, bitmapName$) - loads the bitmap from a named resource
 * **Clone** (..., format As **PixelFormat**)
   * (rect As **GpRect[F]**, ...
   * (x!, y!, width!, height!, ...
@@ -1679,9 +1695,11 @@ Inherits [**Image**](#image).
 
 ### Other
 
-* **ConvertFormat** (format as **PixelFormat**, dither As **DitherType**, palette As **PaletteType**, palette As **ColorPalette**, alphaThresholdPercent!)
+* **ConvertFormat** (format As **PixelFormat**, dither As **DitherType**, paletteType As **PaletteType**, alphaThresholdPercent! = 0) - for an indexed format, makes a palette of the given type
+* **ConvertFormat** (format As **PixelFormat**, dither As **DitherType**, paletteType As **PaletteType**, palette As **ColorPalette**, alphaThresholdPercent!) - takes the colors from *palette* alone, whatever *paletteType* is
+* *Function* **InitializePalette** (palette As **ColorPalette**, paletteType As **PaletteType**, optimalColors&, useTransparentColor As **Boolean**, <sup>opt</sup> bitmap As **Bitmap**) - fills in a palette. Set its **count** first, to the number of entries it may use.
 * **ApplyEffect** (effect As **Effect**, roi As **GpRect**)
-* **GetHistogram** (format as **HistogramFormat**) As **UINT()**
+* **GetHistogram** (format as **HistogramFormat**) As **UINT()** - an array (0 To size - 1, 0 To 3), with a channel in each column
 * **GetHistogram** (format As **HistogramFormat**, histogram() As **UINT**)
 * <sup>get</sup> **HistogramSize** (format as **HistogramFormat**) As **UINT**
 * **SetResolution** (xDpi&, yDpi&)
@@ -1695,15 +1713,15 @@ Inherits [**Image**](#image).
 
 ## Metafile
 
-Inherits [**Image**](#image).
+Inherits [**GdiPlusImage**](#gdiplusimage).
 
 ### Constructors
 
-* **Metafile** (hWmf As **HMETAFILE**, header As **WmfPlaceableFileHeader**, deleteWmf As **Boolean**)
-* **Metafile** (hEmf As **HENHMETAFILE**, deleteWmf As **Boolean**)
+* **MetafileFromHMETAFILE** (hWmf As **HMETAFILE**, header As **WmfPlaceableFileHeader**, deleteWmf As **Boolean** = False)
+* **MetafileFromHENHMETAFILE** (hEmf As **HENHMETAFILE**, deleteEmf As **Boolean** = False)
 * **Metafile** (filename$, ...)
   * ...)
-  * ... header As **WmfPlaceableHeader**)
+  * ... header As **WmfPlaceableFileHeader**)
 * **Metafile** (stream As **IStream**)
 * **MetaFile** (refHdc As **HDC**, ..., type As **GpEmfType** = EmfTypePlusDual, <sup>opt</sup> description$)
   * ...
@@ -1816,7 +1834,7 @@ Inherits [**Image**](#image).
 * **Region** (rect As **GpRect[F]**) - creates a rectangular region
 * **Region** (path As **GraphicsPath**) - creates a region from a path
 * **Region** (regionData As **Byte**, size&) - creates a region from serialized region data
-* **FromHRGN** (hRgn As **LongPtr**) - creates a region from a GDI region handle
+* **RegionFromHRGN** (hRgn As **LongPtr**) - creates a region from a GDI region handle
 * **Clone** ()
 
 ### Properties
@@ -1919,7 +1937,6 @@ A **CachedBitmap** is a pre-rendered bitmap optimized for a specific **Graphics*
 
 ### Color Key (Transparency)
 
-* **SetColorKey** (rgbLow&, rgbHigh&, type As **ColorAdjustType** = ColorAdjustTypeDefault)
 * **SetColorKey** (colorLow As **Color**, colorHigh As **Color**, type As **ColorAdjustType** = ColorAdjustTypeDefault)
 * **ClearColorKey** (type As **ColorAdjustType** = ColorAdjustTypeDefault)
 
@@ -1939,7 +1956,6 @@ A **CachedBitmap** is a pre-rendered bitmap optimized for a specific **Graphics*
 
 ### Wrap Mode
 
-* **SetWrapMode** (wrap As **GpWrapMode**, rgb&, clamp As **Boolean** = False)
 * **SetWrapMode** (wrap As **GpWrapMode**, color As **Color**, clamp As **Boolean** = False)
 
 ### Other
@@ -1990,7 +2006,7 @@ A UDT describing an image codec.
 
 ### Image Format GUIDs
 
-These functions return the well-known **UUID** values identifying image file formats. They are used with **Image.RawFormat** and related APIs.
+These functions return the well-known **UUID** values identifying image file formats. They are used with **GdiPlusImage.RawFormat** and related APIs.
 
 * **ImageFormatUndefined** () As **UUID**
 * **ImageFormatMemoryBMP** () As **UUID**
@@ -2008,7 +2024,7 @@ These functions return the well-known **UUID** values identifying image file for
 
 ### Frame Dimension GUIDs
 
-These functions return the well-known **UUID** values identifying frame dimensions in multi-frame images. They are used with **Image.FrameCount** and **Image.SelectActiveFrame**.
+These functions return the well-known **UUID** values identifying frame dimensions in multi-frame images. They are used with **GdiPlusImage.FrameCount** and **GdiPlusImage.SelectActiveFrame**.
 
 * **FrameDimensionTime** () As **UUID**
 * **FrameDimensionResolution** () As **UUID**
@@ -2021,7 +2037,7 @@ These functions return the well-known **UUID** values identifying frame dimensio
 
 ### Encoder Parameter GUIDs
 
-These functions return the well-known **UUID** values identifying encoder parameters. They are used when constructing **GpEncoderParameter** arrays for **Image.Save**.
+These functions return the well-known **UUID** values identifying encoder parameters. They are used when constructing **GpEncoderParameter** arrays for **GdiPlusImage.Save**.
 
 * **EncoderCompression** () As **UUID**
 * **EncoderColorDepth** () As **UUID**
@@ -2039,7 +2055,7 @@ These functions return the well-known **UUID** values identifying encoder parame
 
 ### Image Codec GUIDs
 
-These functions return the well-known encoder **UUID** values for the built-in image codecs. They can be passed directly as the *clsIdEncoder* argument to **Image.Save**.
+These functions return the well-known encoder **UUID** values for the built-in image codecs. They can be passed directly as the *clsIdEncoder* argument to **GdiPlusImage.Save**.
 
 * **ImageCodecBMP** () As **UUID**
 * **ImageCodecJPG** () As **UUID**
@@ -2104,7 +2120,7 @@ A custom line cap for use with [**Pen**](#pen).
 
 ### Constructors
 
-* **CustomLineCap** (fillPath As **GraphicsPath**, strokePath As **GraphicsPath**, baseCap As **GpLineCap** = LineCapFlat, baseInset& = 0)
+* **CustomLineCap** (fillPath As **GraphicsPath**, strokePath As **GraphicsPath**, baseCap As **GpLineCap** = LineCapFlat, baseInset! = 0)
 * **Clone** ()
 
 ### Properties
@@ -2290,8 +2306,8 @@ All effect classes inherit from **Effect** and expose a **Parameters** property 
 
 #### RedEyeCorrectionParams
 
-* **numberOfAreas** As **UINT**
-* **areas** As **LongPtr** - pointer to an array of **RECT**
+* <sup>get</sup> **numberOfAreas** As **Long**
+* **areas** () As **GpRect**
 
 ---
 
@@ -2310,9 +2326,11 @@ A Visual Basic compatible graphics interface that provides `Line`, `Circle`, and
 * **VBGraphicsFromHWND** (hwnd As **LongPtr**)
 * **VBGraphicsFromHWNDWithICM** (hwnd As **LongPtr**)
 * **BufferedVBGraphicsFromHWND** (hwnd As **LongPtr**)
-* **VBGraphicsFromImage** (image As **Image**)
+* **VBGraphicsFromImage** (image As **GdiPlusImage**)
 
 ### Drawing Methods
+
+The methods draw as their VB6 counterparts do. The optional *color* is a VB color, such as `vbRed` or `RGB(...)`. Without it, the methods use **ForeColor**.
 
 * **Line** [**Step**] **(** x1!**,** y1! **)** [**Step**] **-** **(** x2!**,** y2! **)** [ **,** color& ] [**,** \[ **B** ][ **F** ] ] - usage
   **Line** (flags As **VBPaintFlags**, x1!, y1!, x2!, y2!, clr&) - implementation
@@ -2321,15 +2339,20 @@ A Visual Basic compatible graphics interface that provides `Line`, `Circle`, and
 * **PSet** [**Step**] **(** x!**,** y! **),** [*color*] - usage
   **PSet** (flags As **VBPaintFlags**, x!, y!, clr&) - implementation
 
+With `B`, **Line** draws a box, whose corners can be given in any order. With `BF`, the box is filled with the line's color.
+
+The angles *start* and *end* of **Circle** are in radians, counterclockwise. A negative angle also draws the radius to that end of the arc. The shape is filled only if it is a whole ellipse, or if both angles are negative. An angle beyond 2&pi; or a negative radius raises error 5.
+
+There are two differences from VB6. An arc from 0 to 2&pi; is the whole circle, where VB6 draws one pixel. A line of **DrawWidth** 1 includes its last pixel.
+
 ### Properties
 
 * **CurrentX**!, **CurrentY**!
   **Current** As **GpPointF** - the current drawing position
-* **DrawWidth**!
+* **DrawWidth**& - the width of lines, outlines and dots in pixels, whatever the scale. A value below 1 raises error 380.
 * **ForeColor** As **Color**
 * **FillColor** As **Color**
 * **FillStyle** As **FillStyleConstants**
-* **UseTransparentAlpha** As **Boolean**
 
 ---
 

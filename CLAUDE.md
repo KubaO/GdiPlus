@@ -38,14 +38,14 @@ The package is licensed under the MIT License and is maintained at https://githu
 ### Platform & Base Types
 - **`Platform.twin`** - Raw GDI+ C-style structs: `GDIP_UUID`, `GDIP_POINT`, `GDIP_RECT`, `GDIP_RECTF`, `GDIP_SIZE`, `GDIP_BOOL`
 - **`Types.twin`** - TwinBasic-specific types and wrappers: `GpPoint[F]`, `GpSize[F]`, `GpRect[F]` UDTs with methods; `GpStatus` enum; callback delegates; `ITransformable`, `IDeviceContext`, `GdiPlusAbort` interfaces
-- **`Native.twin`** - Internal module providing `GetNative()` overloaded accessors for extracting native handles from GdiPlus wrapper objects (used internally, not part of the public API)
+- **`Native.twin`** - The private module `GdipNative`, providing `GetNative()` overloaded accessors for extracting native handles from GdiPlus wrapper objects (used internally, not part of the public API)
 
 ### Graphics & Rendering
-- **`GdiPlusBase.twin`** - Base class for all GdiPlus objects; provides `LastResult`/`GetLastResult`, error handling hooks, and GdipAlloc/Free
+- **`GdiPlusBase.twin`** - Base class for all GdiPlus objects; provides `LastResult`/`GetLastResult`, error handling hooks, and GdipAlloc/Free; a method decides by the status that `SetStatus` returns, never by `LastResult`
 - **`GdiPlusUser.twin`** - GDI+ initialization and lifetime management; also defines `GdiplusStartupInput`, `GdiplusStartupOutput`, startup param enums
 - **`Graphics.twin`** (133KB) - Main rendering class; creates Graphics objects from HDC, HWND, or Image; provides all drawing methods
 - **`VBGraphics.twin`** - VB6-compatible graphics interface (`Line`, `Circle`, `PSet` methods); created via `VBGraphicsFromHWND`, `BufferedVBGraphicsFromHWND`, etc.
-- **`Implementation.twin`** - Private internal module with `ArrayLen`, `ArrayPtr`, `SetStaticSA`, `StaticSA` helpers
+- **`Implementation.twin`** - Private internal helpers: `ArrayLen`, `ArrayPtr`, `CopyToBytes`; `GdipLibraryHold`, which keeps GDI+ running; `GdipAbortAdapter`, the C++ object behind `SetAbort`
 
 ### Geometric Primitives (UDTs with methods in `Types.twin`)
 - **`GpPointF`** / **`GpPoint`** - Floating-point / integer 2D coordinates; support Add, Sub, Scale, Normalize, Transpose, DotProd, Sum, Diff, Prod, Quot
@@ -67,11 +67,11 @@ The package is licensed under the MIT License and is maintained at https://githu
 - **`Pen.twin`** (20KB) - Pen styling and line drawing
 
 ### Colors
-- **`Color.twin`** (19KB) - `Color` UDT (ARGB, with A/R/G/B properties, HSL conversion, IsNull); `CColor` enum with named constants (e.g., `CColor.Red`, `CColor.White`); factory functions `Color(r, g, b)`, `Color(a, r, g, b)`, `Color(argb)`, `NoColor()`
+- **`Color.twin`** (19KB) - `Color` UDT (ARGB, with A/R/G/B properties, HSL conversion, IsNull); `Colors` module with the named colors as `Color` properties (e.g., `Colors.Red`); factory functions `Color(r, g, b)`, `Color(a, r, g, b)`, `ColorFromARGB(argb)`, `ColorFromVB(oleColor)`, `NoColor()`
 - **`ColorMatrix.twin`** - `ColorMatrix` type (5x5 Single matrix), `ColorChannelLUT`, `HistogramFormat` enum, `ColorMatrixFlags`, `ColorAdjustType`
 
 ### Typography
-- **`Font.twin`** - Font object and font properties
+- **`Font.twin`** - `GdiPlusFont` (so named that it does not hide `VB.Font`) and font properties
 - **`FontFamily.twin`** - Font family definitions
 - **`FontCollection.twin`** - Font collection management
 - **`InstalledFontCollection.twin`** - System installed fonts
@@ -79,7 +79,7 @@ The package is licensed under the MIT License and is maintained at https://githu
 - **`StringFormat.twin`** (33KB) - Text formatting: alignment, trimming, hotkey prefix, tab stops, digit substitution, measurable character ranges; convenience boolean properties and setters for each option
 
 ### Image & Bitmap Operations
-- **`Image.twin`** (30KB) - Base image class and operations
+- **`Image.twin`** (30KB) - `GdiPlusImage` (so named that it does not hide `VB.Image`), the base image class, and operations
 - **`Bitmap.twin`** (30KB) - Bitmap-specific operations and properties
 - **`Metafile.twin`** (30KB) - Vector graphic metafile support
 - **`CachedBitmap.twin`** - Cached bitmap optimization
@@ -108,7 +108,7 @@ The package is licensed under the MIT License and is maintained at https://githu
 ## Key Classes & Interfaces
 
 ### Initialization & Lifecycle
-- **`GdiPlusUser`** - Must be instantiated to activate GDI+; manages library initialization and cleanup; reference-counted so multiple instances are safe; auto-selects GDI+ version 1 or 2 based on OS
+- **`GdiPlusUser`** - Must be instantiated to activate GDI+; starts the library; multiple instances are safe; GDI+ stops when the last instance and the last object of the package are gone; auto-selects GDI+ version 1 or 2 based on OS
 - **`GdiPlusBase`** - Base class for all GdiPlus objects; provides `LastResult`, `GetLastResult`, `ClearResult`, `Status`, `StatusNL`
 
 ### Graphics Operations
@@ -118,7 +118,7 @@ The package is licensed under the MIT License and is maintained at https://githu
 - **`Matrix`** - Affine transformations (scale, rotate, translate, shear)
 
 ### Geometric Types (TwinBasic UDTs, not COM classes)
-These are `Type` definitions with methods, not COM classes. They are value types (passed by value, no `Set`/`Nothing`).
+These are `Type` definitions with methods, not COM classes. They are value types (no `Set`/`Nothing`), and every parameter takes them by reference: a 32-bit build corrupts the stack when an array element or a `ByRef` parameter is passed to a `ByVal` one.
 - **`GpPoint`** / **`GpPointF`** - Integer and floating-point coordinates
 - **`GpSize`** / **`GpSizeF`** - Integer and floating-point dimensions
 - **`GpRect`** / **`GpRectF`** - Integer and floating-point rectangles
@@ -133,13 +133,13 @@ These are `Type` definitions with methods, not COM classes. They are value types
 - **`HatchBrush`** - Hatch patterns
 
 ### Images & Bitmaps
-- **`Image`** - Base class for all image types
+- **`GdiPlusImage`** - Base class for all image types
 - **`Bitmap`** - Raster image operations
 - **`Metafile`** - Vector graphic metafiles
 - **`CachedBitmap`** - Pre-rendered bitmap caching
 
 ### Text & Fonts
-- **`Font`** - Font definition with family, size, style
+- **`GdiPlusFont`** - Font definition with family, size, style
 - **`FontFamily`** - Font family properties and metrics
 - **`FontCollection`** - Base class for font collections
 - **`InstalledFontCollection`** - System fonts
@@ -148,7 +148,7 @@ These are `Type` definitions with methods, not COM classes. They are value types
 - **`VBGraphics`** - VB6-compatible text drawing interface
 
 ### Color & Effects
-- **`Color`** - ARGB color UDT with A/R/G/B properties and HSL support; named constants via `CColor` enum
+- **`Color`** - ARGB color UDT with A/R/G/B properties and HSL support; named colors in the `Colors` module
 - **`ColorMatrix`** - 5x5 color transformation matrix UDT; `ColorChannelLUT`, `ColorMatrixFlags`, `ColorAdjustType`, `HistogramFormat` enums
 - **`ImageAttributes`** - Color remapping, gamma, threshold, color key transparency, output channel, wrap mode adjustments
 - **`Effects`** - Image filters: Blur, Sharpen, BrightnessContrast, HueSaturationLightness, Levels, Tint, ColorBalance, ColorMatrixEffect, ColorLUT, ColorCurve, RedEyeCorrection
@@ -165,8 +165,8 @@ All GdiPlus objects inherit from `GdiPlusBase` and store the last GDI+ status. T
 
 | Strategy | Behavior |
 |---|---|
-| `IgnoreErrors` | Errors stored in `LastResult` only (default) |
-| `RaiseErrors` | Calls `Err.Raise` with code `GdipErrorCodeBase + GpStatus` |
+| `IgnoreErrors` | Errors stored in `LastResult` only |
+| `RaiseErrors` | Calls `Err.Raise` with code `GdipErrorCodeBase + GpStatus` (default) |
 | `HandleErrors` | Calls the `GdipErrorHandler` callback if set |
 | `StopOnErrors` | Executes `Stop` for debugging |
 
@@ -183,7 +183,7 @@ Check `obj.LastResult` (non-clearing) or `obj.GetLastResult()` (clears to `Ok`) 
 
 ## Version History
 
-Current version: **0.9.0.43** (as of March 2026)
+Published version: **0.9.45.0**. The branch `rework` holds the next one, with breaking changes; its version is not set yet.
 
 ### Recent Changes
 - **0.9.0.43** - Expand members and conversions for GpPoint[F], GpSize[F], GpRect[F] (Breaking: Add/Sub are now modifying; use Sum/Diff instead)
@@ -226,7 +226,7 @@ End Class
 2. `Graphics` objects are transient - create, use, and destroy them quickly
 3. Prefer buffered graphics (`BufferedGraphicsFromHWND`, `BufferedGraphicsFromHDC`) for flicker-free drawing
 4. Always set forms to `ScaleMode = vbPixels` before using GDI+
-5. `GpPoint`, `GpRect`, etc. are value types (UDTs) — no `Set`/`Nothing`, passed by value
+5. `GpPoint`, `GpRect`, etc. are value types (UDTs) — no `Set`/`Nothing`
 
 ---
 
@@ -242,16 +242,19 @@ End Class
 
 ### Architecture Principles
 - **Object-oriented design** - COM classes wrap native GDI+ handles
-- **Resource management** - Objects implement `Class_Terminate` for cleanup
-- **Native handle types** - Each class has a companion `Type` (e.g., `GpBrush`, `GpGraphics`, `GpToken`) that holds the native `LongPtr` handle and embeds `Declare` P/Invoke members using `ByVal Me` as the first argument, making native calls look like method calls on the handle
-- **Factory functions** - Each class has a corresponding module-level factory function (e.g., `SolidBrush(...)`, `Pen(...)`, `Color(r, g, b)`) rather than exposing constructors directly
+- **Resource management** - Objects implement `Class_Terminate` for cleanup. Every class has its own field `_hold As GdipLibraryHold`, also when its base class has one; a new class needs one too
+- **Native handle types** - Each class has a companion `Type` (e.g., `GpBrush`, `GpGraphics`) that holds the native `LongPtr` handle and embeds `Declare` P/Invoke members using `ByVal Me` as the first argument, making native calls look like method calls on the handle
+- **Factory functions** - Each class has a corresponding module-level factory function (e.g., `SolidBrush(...)`, `Pen(...)`, `Color(r, g, b)`) rather than exposing constructors directly. A form that takes a handle is a named factory (`BitmapFromHICON`, `FontFromHDC`, `RegionFromHRGN`)
 - **VB compatibility** - Provides familiar VB6-like interfaces alongside native GDI+ features
 - **Modular structure** - Each GDI+ concept (brushes, fonts, effects, etc.) in separate files
-- **1-based arrays** - `Types.twin` and `Matrix.twin` use `Option Base 1`; `StaticSA` arrays also use `lLbound = 1`
+- **Arrays** - A returned array starts at 0 and holds a copy of the data; an array passed in may start anywhere
 
 ---
 
 ## Important Breaking Changes
+
+### The next version
+See the top section of `GdiPlus/CHANGELOG.md`.
 
 ### Version 0.9.0.43
 The `Add` and `Sub` methods on geometric types (GpPoint[F], GpSize[F], GpRect[F]) changed from non-modifying to modifying. Use `Sum` and `Diff` instead for non-modifying operations.

@@ -93,6 +93,9 @@ the rules for the test cases while the API changes.
     `NotificationHookProc` and `NotificationUnhookProc` as `LongPtr`; and say that the module
     function `NotificationHook` works, and returns `GenericError` in a process that has started
     GDI+ with its background thread, as the IDE has;
+  - say in `GdiPlusUser.md` that GDI+ stops when the last user and the last object of the package are
+    gone, in whatever order, and that an instance made while GDI+ runs ignores its arguments, in
+    place of its two notes of 0.9.45.0; and drop `GpToken` from `index.md`'s `symbols:`;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -121,47 +124,16 @@ the rules for the test cases while the API changes.
 8. **`Graphics.New(options, h1, h2)` and `VBGraphics.New(options, h1, h2)` stay public**, beside the
    named factories that call them.
 9. **`VBGraphics.DrawWidth` is in pixels**, whatever the scale, as in VB.
+10. **GDI+ stops when the last `GdiPlusUser` and the last object of the package are gone**, so that an
+    object may outlive the user. Each class has a field `_hold` for it (`GdipLibraryHold`).
 
 ## The work left, in order
 
-Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
-against this tree before it is committed.
-
-1. **The samples, `README.md` and `Documentation/index.md`** follow the API:
-   - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
-     and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
-     now `GdiPlusFont`;
-   - `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places, names the
-     classes `Font` and `Image` throughout, and gives the handle forms of `Bitmap` and `Region`
-     as constructors and `FromHRGN`;
-   - `CLAUDE.md`'s version and architecture notes (the 1-based arrays, the default strategy,
-     `CColor`, the classes `Font` and `Image`, the module `Native`, now the private
-     `GdipNative`) and `GdiPlus/CHANGELOG.md` follow when the version is set. The changelog
-     names each breaking change, among them the factories that replace the handle forms:
-     `BitmapFromHBITMAP`, `BitmapFromHICON`, `BitmapFromResource`, `FontFromHDC`,
-     `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`, `MetafileFromHMETAFILE`,
-     `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); the functions
-     `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
-     `GraphicsFrom...` factories; `GdiplusStartupInputEx` for the forms of `GdiplusStartupInput` with
-     startup parameters or a version, the `LongPtr` tokens of the notification hooks, and
-     `Graphics.SetAbort`, which takes an object instead of an address; and the default
-     `GdipErrorHandlingStrategy`, now `RaiseErrors`, under which a failed constructor raises an error and returns no object; and the
-     changes to the arrays, which the list of the section's rewrite above gives (the dummy
-     element 0 of an encoder parameter array has to go, since every element is a parameter). Old
-     code that wrote `Metafile(hEmf, True)` still compiles, as the recording form
-     `Metafile(referenceHdc, type)`: the changelog says so.
-
-## Open question for the owner
-
-**GDI+ is never shut down.** `gdiPlusToken.Startup(...)`, a `Declare` member with `Me` by reference,
-fills a copy, so the token stays -1: every `GdiPlusUser` starts GDI+ again, and none stops it. A
-plain `LongPtr` token cures that, but then GDI+ faults in an exe (win32 and win64) when an object is
-released after the last `GdiPlusUser`, which is what a procedure that declares its user first does.
-So the fix was tried and taken back. The choices:
-
-- every object keeps GDI+ running, and it stops when the last user and the last object are gone:
-  correct and safe, at the cost of one more small object, or a count, for each object of the package;
-- GDI+ runs until the process ends, on purpose: start it once, and drop the token and the count.
+1. **The version.** The owner sets it and publishes. Then `GdiPlus/CHANGELOG.md`'s section
+   *Unreleased*, which lists every breaking change, and `CLAUDE.md`'s version history get the
+   number, `GdiPlus.twinproj` is packed from the sources, and the samples' reference to the package,
+   still 0.9.0.44, is brought up to it.
+2. **The section of the documentation repository** is rewritten for that version, as listed above.
 
 ## How to test
 
@@ -185,7 +157,7 @@ documentation repository:
   each run's `result.json` (the log's last lines name the folder) holds every case, under
   `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
   in the run before may fail. The last step's run ended with nothing broken and every case
-  passing, 1266 results.
+  passing, 1278 results.
 - **A few cases** take half a minute: stage the test project with the package embedded, as
   `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
   --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
@@ -267,6 +239,10 @@ documentation repository:
   first method of its table. `GdipAbortAdapter` (`Implementation.twin`) builds the C++ object.
 - **A test case runs in the IDE's process**, where GDI+ is already started, with its background
   thread. What depends on how GDI+ was started goes in the `exe` project.
+- **twinBASIC releases the base class first**: its `Class_Terminate` and its fields go before
+  `Class_Terminate` of the derived class runs. And **the initializers of a base class's fields do not
+  run when the base class has constructors**. So `_hold` is a field of every class, not of
+  `GdiPlusBase`; a new class without one lets GDI+ stop under its object, which crashes.
 - **A structure that GDI+ fills with pointers into its own block** is read into a byte buffer, and
   each item copies its values (`CopyToBytes`). A pointer kept into a buffer dangles as soon as the
   item is copied out of its array.
