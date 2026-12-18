@@ -2,7 +2,9 @@
 
 ## Scope
 
-**Only source files under `GdiPlus/Sources/` and documentation under `Documentation` is in scope for this project.** Do not modify or suggest changes to source files in `Samples/`, `Experiments/`, or any other directory outside `GdiPlus/Sources/`.
+**In scope: the sources under `GdiPlus/Sources/`, the documentation under `Documentation/`, `README.md`, and the samples in `Samples/`**, which change along with the API. Do not modify or suggest changes to `Experiments/` or any other directory.
+
+**A rework of the package is under way on the branch `rework`. Read [RESUME.md](RESUME.md) before working on it.**
 
 ---
 
