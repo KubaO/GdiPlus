@@ -129,10 +129,11 @@ the rules for the test cases while the API changes.
 
 ## The work left, in order
 
-1. **The version.** The owner sets it and publishes. Then `GdiPlus/CHANGELOG.md`'s section
-   *Unreleased*, which lists every breaking change, and `CLAUDE.md`'s version history get the
-   number, `GdiPlus.twinproj` is packed from the sources, and the samples' reference to the package,
-   still 0.9.0.44, is brought up to it.
+1. **Publishing.** The version is set to 1.0.0 (owner, 2026-12-19) in `GdiPlus/Settings`, the
+   packed `GdiPlus.twinproj`, the changelog and the samples' reference to the package. The owner
+   publishes it. The samples' reference still has the publishing date of 0.9.0.44: bring
+   `publishedDate` and `publishedTime` up to date then. Pack `GdiPlus.twinproj` again after any
+   change to the sources, from a copy of `GdiPlus/` without its `Packages/` and `References/`.
 2. **The section of the documentation repository** is rewritten for that version, as listed above.
 
 ## How to test

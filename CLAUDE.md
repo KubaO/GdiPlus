@@ -183,9 +183,12 @@ Check `obj.LastResult` (non-clearing) or `obj.GetLastResult()` (clears to `Ok`) 
 
 ## Version History
 
-Published version: **0.9.45.0**. The branch `rework` holds the next one, with breaking changes; its version is not set yet.
+Current version: **1.0.0**, the first with breaking changes to the whole API. The last version before it is 0.9.0.45, which TWINSERV calls 0.9.45.0.
+
+**Semantic Versioning from 1.0.0 on**: a breaking change raises *Major*, an addition *Minor*, a fix *Patch*. In `GdiPlus/Settings` these are `versionMajor`, `versionMinor` and `versionRevision`; `versionBuild` stays 0. TWINSERV writes version 1.2.3 as 1.2.3.0, and the IDE as 1.2.0.3.
 
 ### Recent Changes
+- **1.0.0** - Breaking: colors, errors raised by default, `GdiPlusFont` and `GdiPlusImage`, named factories for handles, arrays from 0; see the changelog
 - **0.9.0.43** - Expand members and conversions for GpPoint[F], GpSize[F], GpRect[F] (Breaking: Add/Sub are now modifying; use Sum/Diff instead)
 - **0.9.0.42** - Fix NoColor constructor, add Color.IsNull
 - **0.9.0.41** - Fix invalid Gdip import names
@@ -253,7 +256,7 @@ End Class
 
 ## Important Breaking Changes
 
-### The next version
+### Version 1.0.0
 See the top section of `GdiPlus/CHANGELOG.md`.
 
 ### Version 0.9.0.43

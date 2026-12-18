@@ -1,4 +1,6 @@
-## Unreleased
+## 1.0.0
+From this version on, the package follows [Semantic Versioning](https://semver.org): a breaking change raises the first number, an addition the second, and a fix the third.
+
 ### Breaking Changes
 - **Errors.** `GdipErrorHandlingStrategy` is `RaiseErrors` by default. A failed call raises an error, and a failed constructor returns no object. Set it to `IgnoreErrors` for the former behavior.
 - **Colors.** Every color parameter takes a `Color`, never a `Long`. The enum `CColor` is replaced by `Colors`, whose members need the prefix: `Colors.Red`. `Color(argb)` becomes `ColorFromARGB`, and `FromCOLORREF` becomes `ColorFromVB`, which translates system colors. `Color.BGR` becomes `ColorFromVB` and `Color.ToVB`. The properties `RGB`, `LinearRGBs`, `CenterRGB` and `VBGraphics.UseTransparentAlpha` are gone.
