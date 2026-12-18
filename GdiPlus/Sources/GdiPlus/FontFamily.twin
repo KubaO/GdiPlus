@@ -105,9 +105,13 @@ Module GdipFontFamily
         Declare PtrSafe Function Clone Lib "gdiplus" Alias "GdipCloneFontFamily" (ByVal Me As GpFontFamily, clonedFontFamily As GpFontFamily) As GpStatus
         
         Function GetFamilyName(name$, ByVal language% = 0) As GpStatus
-            Dim result$ = Space$(GDIP_LF_FACESIZE)
+            Dim result$ = String$(GDIP_LF_FACESIZE, 0)
             Dim status As Any = Me.GetFamilyName2(result, language)
-            If status = Ok Then name = RTrim$(result)
+            If status = Ok Then
+                Dim nul As Long = InStr(result, vbNullChar)
+                If nul > 0 Then result = Left$(result, nul - 1)
+                name = result
+            End If
             Return status
         End Function
         

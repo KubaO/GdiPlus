@@ -229,6 +229,7 @@ Module GdipColor
                 Me.GetHSL(h, s, l)
                 h = GdipModS(h + by, 360!)
                 If h < 0! Then h += 360!
+                RotatedHue.argb = Me.argb   ' SetHSL keeps the alpha it finds
                 RotatedHue.SetHSL(h, s, l)
             Else
                 RotatedHue.argb = Me.argb
@@ -432,7 +433,7 @@ Module GdipColor
         DarkOrchid = &hFF9932CC
         DarkRed = &hFF8B0000
         DarkSalmon = &hFFE9967A
-        DarkSeaGreen = &hFF8FBC8B
+        DarkSeaGreen = &hFF8FBC8F
         DarkSlateBlue = &hFF483D8B
         DarkSlateGray = &hFF2F4F4F
         DarkTurquoise = &hFF00CED1

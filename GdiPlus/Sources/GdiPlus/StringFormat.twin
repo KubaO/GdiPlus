@@ -519,7 +519,7 @@ Module GdipStringFormat
         [UseGetLastError(False)]
         Public Declare PtrSafe Function SetAlignment Lib "gdiplus" Alias "GdipSetStringFormatAlign" (ByVal Me As GpStringFormat, ByVal align As GpStringAlignment) As GpStatus
         [UseGetLastError(False)]
-        Public Declare PtrSafe Function GetAlignment Lib "gdiplus" Alias "GdipGetStringFormatAlign" (ByVal Me As GpStringFormat, ByVal align As GpStringAlignment) As GpStatus
+        Public Declare PtrSafe Function GetAlignment Lib "gdiplus" Alias "GdipGetStringFormatAlign" (ByVal Me As GpStringFormat, align As GpStringAlignment) As GpStatus
                 
         Function IsAlignmentNear(value As Boolean) As GpStatus
             value = Me.GetAlignmentImpl(IsAlignmentNear) = StringAlignmentNear
@@ -663,7 +663,7 @@ Module GdipStringFormat
         [UseGetLastError(False)]
         Public Declare PtrSafe Function GetTabStopCount Lib "gdiplus" Alias "GdipGetStringFormatTabStopCount" (ByVal Me As GpStringFormat, count As Long) As GpStatus
         
-        Function GetTabStops(ByVal firstTabOffset!, tabStops() As Single) As GpStatus
+        Function GetTabStops(firstTabOffset!, tabStops() As Single) As GpStatus
             Dim count&
             GetTabStops = Me.GetTabStopCount(count)
             If GetTabStops = Ok Then
@@ -682,11 +682,13 @@ Module GdipStringFormat
         Public Declare PtrSafe Function GetDigitSubstitution Lib "gdiplus" Alias "GdipGetStringFormatDigitSubstitution" (ByVal Me As GpStringFormat, language%, substitute As GpStringDigitSubstitute) As GpStatus
 
         Function GetDigitSubstitutionLanguage(language%) As GpStatus
-            Return Me.GetDigitSubstitutionImpl(language)
+            Dim subst As GpStringDigitSubstitute
+            Return Me.GetDigitSubstitution(language, subst)
         End Function
         
         Function GetDigitSubstitutionMethod(subst As GpStringDigitSubstitute) As GpStatus
-            Return Me.GetDigitSubstitutionImpl(, subst)
+            Dim lang%
+            Return Me.GetDigitSubstitution(lang, subst)
         End Function
         
         Function IsDigitSubstitutionUser(value As Boolean) As GpStatus
@@ -706,27 +708,27 @@ Module GdipStringFormat
         End Function
         
         Function SetDigitSubstitutionLanguage(ByVal language%) As GpStatus
-            Return Me.SetDigitSubstitutionImpl(language)
+            Return Me.SetDigitSubstitutionLanguageImpl(language)
         End Function
         
         Function SetDigitSubstitutionMethod(ByVal subst As GpStringDigitSubstitute) As GpStatus
-            Return Me.SetDigitSubstitutionImpl(, subst)
+            Return Me.SetDigitSubstitutionMethodImpl(subst)
         End Function
 
         Function SetDigitSubstitutionUser() As GpStatus
-            Return Me.SetDigitSubstitutionImpl(, StringDigitSubstituteUser)
+            Return Me.SetDigitSubstitutionMethodImpl(StringDigitSubstituteUser)
         End Function
         
         Function SetDigitSubstitutionNone() As GpStatus
-            Return Me.SetDigitSubstitutionImpl(, StringDigitSubstituteNone)
+            Return Me.SetDigitSubstitutionMethodImpl(StringDigitSubstituteNone)
         End Function
 
         Function SetDigitSubstitutionNational() As GpStatus
-            Return Me.SetDigitSubstitutionImpl(, StringDigitSubstituteNational)
+            Return Me.SetDigitSubstitutionMethodImpl(StringDigitSubstituteNational)
         End Function
 
         Function SetDigitSubstitutionTraditional() As GpStatus
-            Return Me.SetDigitSubstitutionImpl(, StringDigitSubstituteTraditional)
+            Return Me.SetDigitSubstitutionMethodImpl(StringDigitSubstituteTraditional)
         End Function
         
         [UseGetLastError(False)]
@@ -767,27 +769,22 @@ Module GdipStringFormat
             status = Me.GetHotkeyPrefix(GetHotkeyPrefixImpl)
         End Function
         
-        Private Function GetDigitSubstitutionImpl1(status As GpStatus, Optional language%) As GpStringDigitSubstitute
-            status = Me.GetDigitSubstitutionImpl(language, GetDigitSubstitutionImpl1)
+        Private Function GetDigitSubstitutionImpl1(status As GpStatus) As GpStringDigitSubstitute
+            Dim lang%
+            status = Me.GetDigitSubstitution(lang, GetDigitSubstitutionImpl1)
         End Function
         
-        Private Function GetDigitSubstitutionImpl(Optional language%, Optional substitute As GpStringDigitSubstitute) As GpStatus
+        ' Each setter keeps the other half of the setting: GDI+ sets the language and the method together.
+        Private Function SetDigitSubstitutionLanguageImpl(ByVal language%) As GpStatus
             Dim lang%, subst As GpStringDigitSubstitute
-            GetDigitSubstitutionImpl = Me.GetDigitSubstitution(lang, subst)
-            If GetDigitSubstitutionImpl = Ok Then
-                If Not IsMissing(language) Then language = lang
-                If Not IsMissing(substitute) Then substitute = subst
-            End If
+            SetDigitSubstitutionLanguageImpl = Me.GetDigitSubstitution(lang, subst)
+            If SetDigitSubstitutionLanguageImpl = Ok Then Return Me.SetDigitSubstitution(language, subst)
         End Function
         
-        Private Function SetDigitSubstitutionImpl(Optional ByVal language%, Optional ByVal substitute As GpStringDigitSubstitute) As GpStatus
+        Private Function SetDigitSubstitutionMethodImpl(ByVal substitute As GpStringDigitSubstitute) As GpStatus
             Dim lang%, subst As GpStringDigitSubstitute
-            SetDigitSubstitutionImpl = Me.GetDigitSubstitution(lang, subst)
-            If SetDigitSubstitutionImpl = Ok Then
-                If Not IsMissing(substitute) Then subst = substitute
-                If Not IsMissing(language) Then lang = language
-                Return Me.SetDigitSubstitution(lang, subst)
-            End If
+            SetDigitSubstitutionMethodImpl = Me.GetDigitSubstitution(lang, subst)
+            If SetDigitSubstitutionMethodImpl = Ok Then Return Me.SetDigitSubstitution(lang, substitute)
         End Function
     End Type
     

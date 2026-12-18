@@ -73,8 +73,8 @@ Class Matrix
         SetStatus(mx.SetOffsetX(ofsX))
     End Property
 
-    Property Let OffsetY(ByVal ofsX!)
-        SetStatus(mx.SetOffsetX(ofsX))
+    Property Let OffsetY(ByVal ofsY!)
+        SetStatus(mx.SetOffsetY(ofsY))
     End Property
 
     Property Let Offset(ByVal ofs As GpPointF)
@@ -269,15 +269,15 @@ Module GdipMatrix
         End Function
         
         Function SetOffsetX(ByVal ofsX!) As GpStatus
-            Return SetOffsetImpl(Me, ofsX)
+            Return SetOffsetImpl(Me, True, ofsX, False, 0!)
         End Function
 
         Function SetOffsetY(ByVal ofsY!) As GpStatus
-            Return SetOffsetImpl(Me, , ofsY)
+            Return SetOffsetImpl(Me, False, 0!, True, ofsY)
         End Function
         
         Function SetOffset(ByVal ofs As GpPointF) As GpStatus
-            Return SetOffsetImpl(Me, ofs.X, ofs.Y)
+            Return SetOffsetImpl(Me, True, ofs.X, True, ofs.Y)
         End Function
         
         Function GetTo(ByVal other As GpMatrix) As GpStatus
@@ -404,12 +404,13 @@ Module GdipMatrix
         Return status
     End Function
     
-    Private Function SetOffsetImpl(ByVal mx As GpMatrix, Optional ByVal ofsX!, Optional ByVal ofsY!) As GpStatus
+    ' IsMissing cannot tell an omitted Single: the caller says which offsets it sets.
+    Private Function SetOffsetImpl(ByVal mx As GpMatrix, ByVal setX As Boolean, ByVal ofsX!, ByVal setY As Boolean, ByVal ofsY!) As GpStatus
         Dim elts(6) As Single
         Dim status As Any = mx.GetElements2(elts(1))
         If status = Ok Then status = mx.SetElements2(elts(1), elts(2), elts(3), elts(4), _
-            If(IsMissing(ofsX), elts(5), ofsX), _
-            If(IsMissing(ofsY), elts(6), ofsY))
+            If(setX, ofsX, elts(5)), _
+            If(setY, ofsY, elts(6)))
         Return status
     End Function
     

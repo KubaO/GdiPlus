@@ -134,8 +134,8 @@ Module GdipGdiPlusUser
         GdiplusStartupNoSetRound = 1
         GdiplusStartupSetPSValue = 2
         GdiplusStartupReserved0 = 4
-        GdiplusStartupReserved1
-        GdiplusStartupReserved2
+        GdiplusStartupReserved1 = 8
+        GdiplusStartupReserved2 = 16
         GdiplusStartupTransparencyMask = &hFF00_0000
     End Enum
     

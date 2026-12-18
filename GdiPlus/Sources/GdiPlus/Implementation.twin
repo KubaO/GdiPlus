@@ -336,39 +336,56 @@ Private Module GdipImplementation
     
     Function ASCIIToString(ByVal address As LongPtr, ByVal length As Long = -1) As String
         Dim bytes() As Byte
+        If address = 0 Then Return vbNullString
         If length < 0 Then length = CStrLen(address)
-        ReDim bytes(1 To length + 1)
-        vbaCopyBytes(length, VarPtr(bytes(1)), address)
-        Return StrConv(bytes, vbFromUTF8)
+        If length = 0 Then Return vbNullString
+        ReDim bytes(0 To length - 1)
+        vbaCopyBytes(length, VarPtr(bytes(0)), address)
+        Return UpToNul(StrConv(bytes, vbFromUTF8))
     End Function
-    
+
+    ' A string given with its length may still end in its terminating NUL (a property item of
+    ' type ASCII counts it): the result ends before the first NUL.
+    Private Function UpToNul(ByRef s As String) As String
+        Dim nul As Long = InStr(s, vbNullChar)
+        If nul = 0 Then Return s
+        Return Left$(s, nul - 1)
+    End Function
+
     Function WCharToString(ByVal address As LongPtr, ByVal length As Long = -1) As String
+        If address = 0 Then Return vbNullString
         If length < 0 Then length = WCStrLen(address)
+        If length = 0 Then Return vbNullString
         WCharToString = String$(length, 0)
         vbaCopyBytes(length * 2, StrPtr(WCharToString), address)
+        WCharToString = UpToNul(WCharToString)
     End Function
-    
+
+    ' The number of characters before the terminating NUL; the NUL is not counted.
     Function CStrLen(ByVal address As LongPtr) As Long
         Dim ch As Byte
         Dim length As Long = 0
-        While True
+        If address = 0 Then Return 0
+        Do
             GetMem1(address, ch)
+            If ch = 0 Then Exit Do
             length += 1
             address += 1
-            If ch = 0 Then Exit While
-        Wend
+        Loop
         Return length
     End Function
-    
+
+    ' The number of UTF-16 code units before the terminating NUL; the NUL is not counted.
     Function WCStrLen(ByVal address As LongPtr) As Long
         Dim ch%
         Dim length As Long = 0
-        While True
+        If address = 0 Then Return 0
+        Do
             GetMem2(address, ch)
+            If ch = 0 Then Exit Do
             length += 1
             address += 2
-            If ch = 0 Then Exit While
-        Wend
+        Loop
         Return length
     End Function
     

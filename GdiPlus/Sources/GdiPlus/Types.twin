@@ -272,8 +272,8 @@ Module Types
     End Function
 
     Function GpSizeFFrom(ByVal size As GDIP_SIZE) As GpSizeF ' name due to a tB issue
-        GpSizeF.Width = CSng(size.cx)
-        GpSizeF.Height = CSng(size.cy)
+        GpSizeFFrom.Width = CSng(size.cx)
+        GpSizeFFrom.Height = CSng(size.cy)
     End Function
 
     [Description("Represents a dimension in a 2D coordinate system (integer coordinates)")]
@@ -363,8 +363,8 @@ Module Types
     End Function
     
     Function GpSizeFrom(ByVal size As GDIP_SIZE) As GpSize
-        GpSize.Width = size.cx
-        GpSize.Height = size.cy
+        GpSizeFrom.Width = size.cx
+        GpSizeFrom.Height = size.cy
     End Function
     
     [Description("Represents a location in a 2D coordinate system (floating-point coordinates)")]
@@ -568,7 +568,7 @@ Module Types
         End Function
         
         Function DotProd(ByVal pt As GpPoint) As LongLong
-            Return Me.X * pt.X + Me.Y * pt.Y
+            Return CLngLng(Me.X) * pt.X + CLngLng(Me.Y) * pt.Y
         End Function
                 
         Function Equals(ByVal pt As GpPoint) As Boolean
@@ -867,10 +867,10 @@ Module Types
     End Function
     
     Function GpRectFFrom(rect As GDIP_RECT) As GpRectF
-        GpRectF.X = rect.Left
-        GpRectF.Y = rect.Top
-        GpRectF.Width = rect.Right - rect.Left
-        GpRectF.Height = rect.Bottom - rect.Top
+        GpRectFFrom.X = rect.Left
+        GpRectFFrom.Y = rect.Top
+        GpRectFFrom.Width = rect.Right - rect.Left
+        GpRectFFrom.Height = rect.Bottom - rect.Top
     End Function
     
     Function GpRectF(rect As GpRect) As GpRectF

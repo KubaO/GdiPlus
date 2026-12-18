@@ -66,7 +66,14 @@ Module GdipPixelFormats
     '--------------------------------------------------------------------------
     
     Function IsCanonicalPixelFormat(pixfmt As PixelFormat) As Boolean
-        Return (pixfmt And PixelFormatCanonical) <> 0
+        ' The canonical formats are 32bppARGB, 32bppPARGB, 64bppARGB and 64bppPARGB, as the GDI+
+        ' documentation lists them; the C++ header tests PixelFormatCanonical, which the premultiplied
+        ' formats do not carry.
+        Select Case pixfmt
+            Case PixelFormat32bppARGB, PixelFormat32bppPARGB, PixelFormat64bppARGB, PixelFormat64bppPARGB
+                Return True
+        End Select
+        Return False
     End Function
     
     '#If (GDIPVER >= 0x0110)
