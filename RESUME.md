@@ -76,29 +76,66 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
-   blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with
-   encoder parameters, palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list
-   `1 To numSought`, an error for an empty collection), and the codec lists that never return.
-   `StringFormat.GetTabStops` and the indexed `ASCII` property of the property items count
-   from 1. `Property Let Palette` (`Image.twin`) calls `GetPalette` where it means
-   `SetPalette`. `Palette` sizes its array by `GetPaletteSize`, which counts bytes, not entries.
-   On win32, `Br_PathDataTests`' cases that read or write outside the array
-   (`Type_Get_OutOfRange_ReturnsZero`, `Point_Let_...` and `Type_Let_OutOfRange_...`) ended in an
-   access violation in one run and not in the next, with the same package: judge them by
-   more than one run. A `GraphicsPath` made from a `PathData`, from typed points or from points
-   and types (`Br_PathTests.New_...`) does not work, and the cause is not known: on win32 it is
-   empty with no error (from `GpPoint`s, an access violation), and on win64 it is empty in one
-   run and fails with `OutOfMemory` in the next. `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames`
-   also changes between runs on win64, between `Win32Error` and an access violation.
+1. **Arrays** (decision 4). It is the largest step, and can be committed in parts, each with its
+   cases:
+   - **The hand-made descriptors** are in `Implementation.twin`. Their users: `PathData.twin`
+     (the arrays and the views `Points` and `Types`, which become copies), `Effects.twin` (the
+     areas of `RedEyeCorrectionParams`), `Image.twin` (property items and encoder parameters),
+     `ImageCodec.twin` (the codec lists, which never return) and `Imaging.twin` (the signature
+     patterns and masks of a codec).
+   - **Arrays returned from 1**, by `ReDim ...(1 To n)`: `Bitmap` (the histogram), `Effects`,
+     `FontCollection`, `Graphics` (the regions of the character ranges), `GraphicsPath`, `Image`
+     (the frame dimensions, the property identifiers, `Palette`), `Imaging`, both gradient
+     brushes, `Matrix`, `PathIterator`, `Pen`, `Region` and `StringFormat`. `Option Base 1` is in
+     `Matrix.twin` and `Types.twin`: every `Dim x(n)` there changes its meaning with it. The
+     indexed `ASCII` property of the property items also counts from 1.
+   - **The effects**: `Parameters` read without a size fails for every effect, and setting the
+     parameters by the constructor function is an access violation for most.
+   - **The gradients**: `SetBlend` and `SetInterpolationColors` with two arrays are access
+     violations, and reading `SurroundColors` overflows the stack.
+   - **Palettes**: `Property Let Palette` (`Image.twin`) calls `GetPalette` where it means
+     `SetPalette`. `Palette` sizes its array by `GetPaletteSize`, which counts bytes, not entries,
+     and reading it overflows the stack or runs out of memory.
+   - **`FontCollection.Families`**: `GetFamilyListImpl` sizes the list `1 To numSought`, an error
+     for an empty collection.
+   - **A `GraphicsPath` made from a `PathData`, from typed points or from points and types**
+     (`Br_PathTests.New_...`) does not work, and the cause is not known: on win32 it is empty with
+     no error (from `GpPoint`s, an access violation), and on win64 it is empty in one run and
+     fails with `OutOfMemory` in the next.
+   - **The cases that hold the old rule** change with it: `Br_PathDataTests.Points_AndTypes_...`,
+     `Br_PathIteratorTests.Enumerate_Direct_...`, `Br_PathTests.GetPoints_ListsThePoints...`, the
+     lower bounds in `Br_PenTests`, `Fx_FontCollectionTests` and `Fx_StringFormatTests`, the
+     elements `e(1)` to `e(6)` in `Gr_MatrixTests`, and
+     `Im_ImageTests.Save_ParameterArrayStartingAtOneIsRefused`, which has to work. Search the
+     cases for other literal indexes.
+   - **Some outcomes change from run to run** with the same package, so judge them by more than
+     one run: on win32, `Br_PathDataTests`' cases that read or write outside the array
+     (`Type_Get_OutOfRange_...`, `Point_Let_...` and `Type_Let_OutOfRange_...`); on win64,
+     `Br_PathTests.New_...` and `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames`.
 2. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
    which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
    until it is fixed.
 3. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
-   repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-4. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+   repository's `WIP.BugHunt.md` on the current BETA before writing a workaround. `DrawImage`
+   with three points and a source part fails on win64 as well.
+4. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
+   0.9.45.0, so a run does not list them. No cause has been looked for, nor whether the case
+   is right:
+   - `Fx_CompileTests`' `LevelsParamsHighlightField` (the field is spelled `highight`);
+   - `Fx_EffectTests`: the three `ColorLUT...FourArrays...` cases (the alpha table is not
+     `lutA`);
+   - `Im_TypeTests.GpPropertyItem_...`: the signed types, `Double` and the signed rational;
+   - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
+   - `Br_CapTests.CustomLineCap_New_BaseInset_KeepsTheFraction`;
+   - `Br_GradientBrushTests.Path_New_SinglePoint_ReportsTheFailure`;
+   - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`;
+   - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`;
+   - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
+     `Function_VersionFormGivesThatVersion` (win32), `ModuleFunctions_HookAndUnhook...`, and
+     `NotificationHookProc_DoesNotWriteBeyondTheToken` (win64).
+5. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -114,10 +151,15 @@ against this tree before it is committed.
      `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); the functions
      `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
      `GraphicsFrom...` factories; and the default `GdipErrorHandlingStrategy`, now
-     `RaiseErrors`, under which a failed constructor raises an error and returns no object. Old code that wrote `Metafile(hEmf, True)` still compiles, as
-     the recording form `Metafile(referenceHdc, type)`: the changelog says so.
+     `RaiseErrors`, under which a failed constructor raises an error and returns no object. Old
+     code that wrote `Metafile(hEmf, True)` still compiles, as the recording form
+     `Metafile(referenceHdc, type)`: the changelog says so.
 
-## Open question for the owner
+## Open questions for the owner
+
+- **`Transform` read from a `Matrix` through `ITransformable` returns a copy**, as it does from
+  every other class. The old getter was written to return the matrix itself, and returned
+  `Nothing`. Until the owner says otherwise, it is a copy.
 
 - **`Graphics.New(options, h1, h2)` and `VBGraphics.New(options, h1, h2)` are kept.** They are
   public constructors that take handles, a form the constructor step made a named factory
@@ -138,11 +180,18 @@ documentation repository:
   seconds each.
 - **The cases:** from the worktree `.claude/worktrees/gdiplus-rework`, `node
   scripts/package_tests.mjs GdiPlus --drover --package-from D:\OCP\wc\GdiPlus\GdiPlus`, five to
-  seven minutes. Its log ends in a list of every case not as `expect.json` says; the run's
-  `verdicts.json`, beside its `result.json`, gives every case's outcome, new cases included. A case the rework fixes reports *fixed*; a case it breaks, or a new case that
-  fails, reports *changed*. Look at the log after two minutes: if the test project does not
-  compile, every unit says so with `{ERROR}` lines, and the run is stopped with `python -m
-  drover stop J-<n> --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's).
+  seven minutes. Look at the log after two minutes: if the test project does not compile, every
+  unit says so with `{ERROR}` lines, and the run is stopped with `python -m drover stop J-<n>
+  --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's).
+- **Reading a run.** Its log ends in a list of every case not as `expect.json` says: a case the
+  rework fixes reports *fixed*; a case it breaks, a new case that fails, or a known defect that
+  now fails in another way reports *changed*. A known defect that fails as before is *documented*
+  and is not listed. So **compare the run with the one before it**: the `verdicts.json` beside
+  each run's `result.json` (the log's last lines name the folder) holds every case, under
+  `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
+  in the run before may fail. The last step's run ended with nothing broken.
+- **`test.bat`** in the worktree stops at `check_package_tests`, which fails until the section is
+  rewritten. Run the gates listed after it in `test.bat` one by one; they all pass.
 
 ## What to watch for
 
