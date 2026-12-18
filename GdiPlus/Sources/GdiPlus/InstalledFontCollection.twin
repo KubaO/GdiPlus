@@ -9,17 +9,14 @@ Class InstalledFontCollection
     Inherits FontCollection
     
     Sub New()
-        SetStatus(Native.Create())
+        Dim nativeCollection As GpInstalledFontCollection
+        SetStatus(nativeCollection.Create())
+        fc.Native = nativeCollection.Native
     End Sub
     
     Sub Class_Terminate()
         ' empty
     End Sub
-    
-    Protected Property Get Native() As GpInstalledFontCollection
-        Debug.Assert TypeOf (Me) Is InstalledFontCollection
-        Native.Native = fc.Native
-    End Property
     
     Protected Sub New(ByVal nativeCollection As GpInstalledFontCollection, ByVal status As GpStatus = Ok)
         SetStatus(status)

@@ -61,6 +61,11 @@ Module GdipFontCollection
         Dim status As Any = GdipGetFontCollectionFamilyList(Me, numSought, list(1), numFound)
         If status = Ok Then
             ReDim Preserve list(1 To numFound)
+            ' The families belong to the collection: each FontFamily deletes its own, so it gets a clone.
+            For i As Long = 1 To numFound
+                If status = Ok Then status = list(i).Clone(list(i)) Else list(i).Native = 0
+            Next i
+            If status <> Ok Then Erase list
         Else
             Erase list
         End If

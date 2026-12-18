@@ -28,10 +28,6 @@ Class Region
         SetStatus(rg.CreateFromRgnDataInto(regionData, size, rg))
     End Sub
     
-    Sub New(ByVal hRgn As LongPtr)
-        SetStatus(rg.CreateFromHrgnInto(hRgn, rg))
-    End Sub
-
     Function Clone() As Region
         Return CloneImpl(Of Region)(rg)
     End Function
@@ -243,7 +239,8 @@ Class Region
         Return SetStatus(rg.GetScansI(rects, count, GetNative(matrix)))
     End Function
     
-    Sub New(ByVal nativeRegion As GpRegion)
+    Sub New(ByVal nativeRegion As GpRegion, ByVal status As GpStatus = Ok)
+        SetStatus(status)
         rg = nativeRegion
     End Sub
     
@@ -273,12 +270,11 @@ Module GdipRegion
         Return New Region(regionData, size)
     End Function
     
-    Function Region(ByVal hRgn As LongPtr) As Region
-        Return New Region(hRgn)
-    End Function
-    
-    Function FromHRGN(ByVal hRgn As LongPtr) As Region
-        Return New Region(hRgn)
+    ' The form that takes a region handle is named, as the handle is a whole number.
+    Function RegionFromHRGN(ByVal hRgn As LongPtr) As Region
+        Dim nativeRegion As GpRegion
+        Dim status As GpStatus = nativeRegion.CreateFromHrgnInto(hRgn, nativeRegion)
+        Return New Region(nativeRegion, status)
     End Function
     
     Type GpRegion

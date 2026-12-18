@@ -92,7 +92,7 @@ Class Pen
     Property Get CustomStartCap() As CustomLineCap
         Dim customCap As GpCustomLineCap
         SetStatus(pn.GetCustomStartCap(customCap))
-        If LastResult = Ok Then Set CustomStartCap = CustomLineCap(customCap)
+        If LastResult = Ok Then Set CustomStartCap = CustomLineCapFromNative(customCap)
     End Property
     
     Property Let CustomEndCap(customCap As CustomLineCap)
@@ -102,7 +102,7 @@ Class Pen
     Property Get CustomEndCap() As CustomLineCap
         Dim customCap As GpCustomLineCap
         SetStatus(pn.GetCustomEndCap(customCap))
-        If LastResult = Ok Then Set CustomStartCap = CustomLineCap(customCap)
+        If LastResult = Ok Then Set CustomEndCap = CustomLineCapFromNative(customCap)
     End Property
     
     Property Let MiterLimit(ByVal miterLimit!)

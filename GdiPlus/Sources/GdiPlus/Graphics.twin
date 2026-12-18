@@ -37,6 +37,7 @@ Class Graphics
                 ' h1 is hWND, h2 is an optional pointer to BP_PAINTPARAMS
                 If h1 = 0 Then
                     SetStatus(InvalidParameter)
+                    GoTo error
                 End If
                 hWND = h1
                 If BeginPaint(h1, ps) = 0 Then GoTo error
@@ -55,11 +56,13 @@ Class Graphics
     End Sub
     
     Sub New(image As GdiPlusImage)
-        If image IsNot Nothing Then
-            Set resource = image
-            SetStatus(gr.GetImageGraphicsContext(GetNative(image), gr))
-            If LastResult <> Ok Then Set resource = Nothing
+        If image Is Nothing Then
+            SetStatus(InvalidParameter)
+            Exit Sub
         End If
+        Set resource = image
+        SetStatus(gr.GetImageGraphicsContext(GetNative(image), gr))
+        If LastResult <> Ok Then Set resource = Nothing
     End Sub
     
     Sub Class_Terminate()
@@ -1245,10 +1248,7 @@ Module GdipGraphics
     Function Graphics(image As GdiPlusImage) As Graphics
         Return New Graphics(image)
     End Function
-    
-    Function Graphics(ByVal options As GraphicsCreationOptions, ByVal h1&, ByVal h2&) As Graphics
-        Return New Graphics(options, h1, h2)
-    End Function
+
     
     Type GpGraphics
         Native As LongPtr

@@ -98,7 +98,8 @@ Module GdipLineCap
         Return New CustomLineCap(fillPath, strokePath, baseCap, baseInset)
     End Function
     
-    Function CustomLineCap(ByVal native As GpCustomLineCap) As CustomLineCap
+    ' Wraps a cap that GDI+ returned in the class of its type: an ArrowCap or a CustomLineCap.
+    Function CustomLineCapFromNative(ByVal native As GpCustomLineCap) As CustomLineCap
         Dim capType As GpCustomLineCapType
         Dim status As Any = native.GetType(capType)
         If status = Ok Then
@@ -167,11 +168,11 @@ Module GdipLineCap
         Dim status As GpStatus
         If Not (startCap = -1 AndAlso endCap = -1) Then
             If startCap = -1 Then
-                status = Me.GetStrokeCaps(startCap, dummyCap)
+                status = Me.GetStrokeCaps2(startCap, dummyCap)
             ElseIf endCap = -1 Then
-                status = Me.GetStrokeCaps(dummyCap, endCap)
+                status = Me.GetStrokeCaps2(dummyCap, endCap)
             End If
-            If status = Ok Then status = Me.SetStrokeCaps(startCap, endCap)
+            If status = Ok Then status = Me.SetStrokeCaps2(startCap, endCap)
         End If
         Return status
     End Function

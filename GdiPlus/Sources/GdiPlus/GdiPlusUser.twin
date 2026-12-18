@@ -55,11 +55,11 @@ Class GdiPlusUser
     End Sub
     
     Function TestControlForceBilinear(ByVal force As Boolean) As GpStatus
-        Return SetStatus(TestControlForceBilinear(force))
+        Return SetStatus(GdipGdiPlusUser.TestControlForceBilinear(force))
     End Function
     
     Function TestControlNoICM(ByVal noICM As Boolean) As GpStatus
-        Return SetStatus(TestControlNoICM(noICM))
+        Return SetStatus(GdipGdiPlusUser.TestControlNoICM(noICM))
     End Function
     
     Function GetBuildNumber() As Long

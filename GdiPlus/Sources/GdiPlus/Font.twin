@@ -10,30 +10,6 @@ Class GdiPlusFont
     Dim ft As GpFont
     Protected metrics As Metrics
 
-    Sub New(ByVal hdc As LongPtr)
-        SetStatus(ft.CreateFromDCInto(hdc, ft))
-    End Sub
-
-    Sub New(ByVal hdc As LongPtr, ByVal hfont As LongPtr)
-        SetStatus(ft.CreateFrom(hdc, hfont))
-    End Sub
-
-    Sub New(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTA)
-        If VarPtr(logfont) <> 0 Then
-            SetStatus(ft.CreateFromLogfontAInto(hdc, logfont, ft))
-        Else
-            SetStatus(ft.CreateFromDCInto(hdc, ft))
-        End If
-    End Sub
-
-    Sub New(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTW)
-        If VarPtr(logfont) <> 0 Then
-            SetStatus(ft.CreateFromLogfontWInto(hdc, logfont, ft))
-        Else
-            SetStatus(ft.CreateFromDCInto(hdc, ft))
-        End If
-    End Sub
-
     Sub New(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
             ByVal unit As GpUnit = UnitPoint)
         SetStatus(ft.CreateInto(GetNative(family), emSize, style, unit, ft))
@@ -168,30 +144,35 @@ Class GdiPlusFont
 End Class
 
 Module GdipFont
-    Function GdiPlusFont(ByVal hdc As LongPtr) As GdiPlusFont
-        Return New GdiPlusFont(hdc)
+    ' The forms that take a device context or a font handle are named, as the handles are whole numbers.
+
+    Function FontFromHDC(ByVal hdc As LongPtr) As GdiPlusFont
+        Dim nativeFont As GpFont
+        Dim status As GpStatus = nativeFont.CreateFromDCInto(hdc, nativeFont)
+        Return New GdiPlusFont(nativeFont, status)
     End Function
     
-    Function GdiPlusFont(ByVal hdc As LongPtr, ByVal hfont As LongPtr) As GdiPlusFont
-        Return New GdiPlusFont(hdc, hfont)
+    Function FontFromHFONT(ByVal hdc As LongPtr, ByVal hfont As LongPtr) As GdiPlusFont
+        Dim nativeFont As GpFont
+        Dim status As GpStatus = nativeFont.CreateFrom(hdc, hfont)
+        Return New GdiPlusFont(nativeFont, status)
     End Function
     
-    Function GdiPlusFont(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTA) As GdiPlusFont
-        Return New GdiPlusFont(hdc, logfont)
+    Function FontFromLOGFONTA(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTA) As GdiPlusFont
+        Dim nativeFont As GpFont
+        Dim status As GpStatus = nativeFont.CreateFromLogfontAInto(hdc, logfont, nativeFont)
+        Return New GdiPlusFont(nativeFont, status)
     End Function
     
-    Function GdiPlusFont(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTW) As GdiPlusFont
-        Return New GdiPlusFont(hdc, logfont)
+    Function FontFromLOGFONTW(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTW) As GdiPlusFont
+        Dim nativeFont As GpFont
+        Dim status As GpStatus = nativeFont.CreateFromLogfontWInto(hdc, logfont, nativeFont)
+        Return New GdiPlusFont(nativeFont, status)
     End Function
     
     Function GdiPlusFont(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
                 ByVal unit As GpUnit = UnitPoint) As GdiPlusFont
         Return New GdiPlusFont(family, emSize, style, unit)
-    End Function
-    
-    Function GdiPlusFont(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
-                ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection) As GdiPlusFont
-        Return New GdiPlusFont(family, emSize, style, unit, fontCollection)
     End Function
     
     Function GdiPlusFont(ByVal familyName$, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _

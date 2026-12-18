@@ -4,7 +4,7 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
-Module Native
+Private Module GdipNative
     Function GetNative(for As GraphicsPath) As GpPath
         If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
     End Function
@@ -74,14 +74,6 @@ Module Native
     End Function
     
     Public Function GetNative(for As FontCollection) As GpFontCollection
-        If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
-    End Function
-    
-    Public Function GetNative(for As InstalledFontCollection) As GpInstalledFontCollection
-        If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
-    End Function
-    
-    Public Function GetNative(for As PrivateFontCollection) As GpPrivateFontCollection
         If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
     End Function
     

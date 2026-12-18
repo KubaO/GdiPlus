@@ -56,18 +56,6 @@ Class Bitmap
         SetStatus(Native.CreateFromGdiDibInto(gdiBitmapInfo, gdiBitmapData, im))
     End Sub
 
-    Sub New(ByVal hbm As LongPtr, ByVal hpal As LongPtr)
-        SetStatus(Native.CreateFromHBITMAPInto(hbm, hpal, im))
-    End Sub
-    
-    Sub New(ByVal hicon As LongPtr)
-        SetStatus(Native.CreateFromHICONInto(hicon, im))
-    End Sub
-    
-    Sub New(ByVal hInstance As LongPtr, ByVal bitmapName As String)
-        SetStatus(Native.CreateFromResourceInto(hInstance, StrPtr(bitmapName), im))
-    End Sub
-    
     Private Sub NewImpl1(ByVal width!, ByVal height!, target As Graphics)
         SetStatus(Native.CreateFromGraphicsInto(width, height, GetNative(target), im))
     End Sub
@@ -165,8 +153,9 @@ Class Bitmap
         Native.Native = im.Native
     End Property
 
-    ' Used by freestanding ApplyEffect
-    Public Sub New(ByVal nativeBitmap As GpBitmap)
+    ' Used by freestanding ApplyEffect and by the factories that take a handle
+    Public Sub New(ByVal nativeBitmap As GpBitmap, ByVal status As GpStatus = Ok)
+        SetStatus(status)
         im.Native = nativeBitmap.Native
     End Sub
 
@@ -216,16 +205,25 @@ Module GdipBitmap
         Return New Bitmap(gdiBitmapInfo, gdiBitmapData)
     End Function
     
-    Function Bitmap(hbm As LongPtr, hpal As LongPtr) As Bitmap
-        Return New Bitmap(hbm, hpal)
+    ' The forms that take a handle are named, so that no overload of Bitmap is told apart from
+    ' another by a whole-number type alone: Bitmap(64, 64) is a bitmap of 64 by 64 pixels.
+
+    Function BitmapFromHBITMAP(ByVal hbm As LongPtr, ByVal hpal As LongPtr) As Bitmap
+        Dim nativeBitmap As GpBitmap
+        Dim status As GpStatus = nativeBitmap.CreateFromHBITMAPInto(hbm, hpal, nativeBitmap)
+        Return New Bitmap(nativeBitmap, status)
     End Function
-    
-    Function Bitmap(hicon As LongPtr) As Bitmap
-        Return New Bitmap(hicon)
+
+    Function BitmapFromHICON(ByVal hicon As LongPtr) As Bitmap
+        Dim nativeBitmap As GpBitmap
+        Dim status As GpStatus = nativeBitmap.CreateFromHICONInto(hicon, nativeBitmap)
+        Return New Bitmap(nativeBitmap, status)
     End Function
-    
-    Function Bitmap(hInstance As LongPtr, ByVal bitmapName As String) As Bitmap
-        Return New Bitmap(hInstance, bitmapName)
+
+    Function BitmapFromResource(ByVal hInstance As LongPtr, ByVal bitmapName As String) As Bitmap
+        Dim nativeBitmap As GpBitmap
+        Dim status As GpStatus = nativeBitmap.CreateFromResourceInto(hInstance, StrPtr(bitmapName), nativeBitmap)
+        Return New Bitmap(nativeBitmap, status)
     End Function
        
     Type GpBitmap

@@ -54,39 +54,36 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Constructors**: a form that takes a handle becomes a named factory (`FromHBITMAP`,
-   `FromHdc`), not an overload of `New`. Each factory function is one `Return New X(...)`, and
-   none may call itself (`GdiPlusUser.TestControlNoICM` and `TestControlForceBilinear` do).
-   Each must also match a constructor: `GdiPlusFont(family As FontFamily, ..., Optional
-   fontCollection)` (`Font.twin`) calls `New GdiPlusFont` with five arguments, and no
-   constructor takes a `FontFamily` and a collection.
-   The module `Native` gets a name nothing else has, since it hides the `Native` property
-   (`InstalledFontCollection.New` gets error 438). The overloads told apart only by a
-   whole-number type go: `Bitmap(64, 64)` takes the HBITMAP form, `Metafile(filename)` is a type
-   mismatch.
-2. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
+1. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
    their own status.
-3. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
-   `Transform` getter, `Graphics.Clip`, `GraphicsPath.PathData`, `Pen.CustomEndCap` and
-   `ArrowCap.Clone`.
-4. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
+2. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
+   `Transform` getter, `Graphics.Clip` and `GraphicsPath.PathData`.
+3. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
    blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with encoder parameters,
-   palettes, and the codec lists that never return. `StringFormat.GetTabStops` and the indexed
+   palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list `1 To numSought`,
+   an error for an empty collection), and the codec lists that never return. `StringFormat.GetTabStops` and the indexed
    `ASCII` property of the property items count from 1.
-5. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+4. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end.
-6. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+5. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-7. **The samples, `README.md` and `Documentation/index.md`** follow the API, the colour API
+6. **The samples, `README.md` and `Documentation/index.md`** follow the API, the colour API
    first: the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`, and
    `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places. The same
    three samples and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or
    `GdiPlus.Font(...)`, which are now `GdiPlusFont`; `Documentation/index.md` names the classes
-   `Font` and `Image` throughout. `CLAUDE.md`'s version and
+   `Font` and `Image` throughout, and gives the handle forms of `Bitmap` and `Region` as
+   constructors and `FromHRGN`. `CLAUDE.md`'s version and
    architecture notes (the 1-based arrays, the default strategy, `CColor`, the classes `Font`
    and `Image`) and
-   `GdiPlus/CHANGELOG.md` follow when the version is set.
+   `GdiPlus/CHANGELOG.md` follow when the version is set. The changelog names each breaking change, among
+   them the factories that replace the handle forms: `BitmapFromHBITMAP`, `BitmapFromHICON`,
+   `BitmapFromResource`, `FontFromHDC`, `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`,
+   `MetafileFromHMETAFILE`, `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`);
+   and `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)` are gone, for the named
+   `GraphicsFrom...` factories. Old code that wrote `Metafile(hEmf, True)` still compiles, as
+   the recording form `Metafile(referenceHdc, type)`: the changelog says so.
 
 ## How to test
 
@@ -107,6 +104,14 @@ documentation repository:
 
 ## What to watch for
 
+- **A `Declare` that takes a string as `ByVal ... As LongPtr`** must be passed `StrPtr(...)`. A
+  `String` passed to it is a type mismatch at run time, error 13, and the compiler says nothing:
+  every constructor of `Metafile` that takes a file name or a description failed so.
+- **A derived class that declares a `Native` property beside its base class's** answers
+  `Native.X` with error 438: `PrivateFontCollection` did. Give the derived one a name of its own.
+- **An error raised in `Class_Terminate` is lost**, so a broken call there goes unseen until
+  the error before it is fixed. Fixing that 438 exposed `GdipDeletePrivateFontCollection`,
+  which takes the address of the handle and was declared to take the handle.
 - **The compiler reports a project's errors in rounds.** Fixing the errors of one run of the
   cases can bring more to light in the next; before a run, search the cases for every spelling
   the change removes, not only the ones the last run named.

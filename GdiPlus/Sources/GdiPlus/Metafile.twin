@@ -8,27 +8,13 @@
 Class Metafile
     Inherits GdiPlusImage
     
-    ' Playback a metafile from a HMETAFILE
-    ' If deleteWmf is TRUE, then when the metafile is deleted,
-    ' the hWmf will also be deleted.  Otherwise, it won't be.
-    Sub New(ByVal hWmf As LongPtr, wmfPlaceableFileHeader As WmfPlaceableFileHeader, ByVal deleteWmf As Boolean = False)
-        SetStatus(Native.CreateFromWmfInto(hWmf, deleteWmf, wmfPlaceableFileHeader, im))
-    End Sub
-    
-    ' Playback a metafile from a HENHMETAFILE
-    ' If deleteEmf is TRUE, then when the metafile is deleted,
-    ' the hEmf will also be deleted.  Otherwise, it won't be.
-    Sub New(ByVal hEmf As LongPtr, ByVal deleteWmf As Boolean = False)
-        SetStatus(Native.CreateFromEmfInto(hEmf, deleteWmf, im))
-    End Sub
-    
     Sub New(ByVal filename$)
-        SetStatus(Native.CreateFromFileInto(filename, im))
+        SetStatus(Native.CreateFromFileInto(StrPtr(filename), im))
     End Sub
     
     ' Playback a WMF metafile from a file.
     Sub New(ByVal filename$, wmfPlaceableFileHeader As WmfPlaceableFileHeader)
-        SetStatus(Native.CreateFromWmfFileInto(filename, wmfPlaceableFileHeader, im))
+        SetStatus(Native.CreateFromWmfFileInto(StrPtr(filename), wmfPlaceableFileHeader, im))
     End Sub
     
     Sub New(stream As GDIP_IStream)
@@ -37,53 +23,53 @@ Class Metafile
     
     ' Record a metafile to memory.
     Sub New(ByVal referenceHdc As LongPtr, ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordInto(referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, description, im))
+        SetStatus(Native.RecordInto(referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, StrPtr(description), im))
     End Sub
 
     ' Record a metafile to memory.
     Sub New(ByVal referenceHdc As LongPtr, frameRect As GpRectF, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordInto(referenceHdc, type, frameRect, MetafileFrameUnitGdi, description, im))
+        SetStatus(Native.RecordInto(referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
 
     ' Record a metafile to memory.
     Sub New(ByVal referenceHdc As LongPtr, frameRect As GpRect, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordIntoI(referenceHdc, type, frameRect, frameUnit, description, im))
+        SetStatus(Native.RecordIntoI(referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
     
     Sub New(ByVal fileName$, ByVal referenceHdc As LongPtr, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordFileNameInto(fileName, referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, description, im))
+        SetStatus(Native.RecordFileNameInto(StrPtr(fileName), referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, StrPtr(description), im))
     End Sub
     
     Sub New(ByVal fileName$, ByVal referenceHdc As LongPtr, _
             frameRect As GpRectF, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordFileNameInto(fileName, referenceHdc, type, frameRect, frameUnit, description, im))
+        SetStatus(Native.RecordFileNameInto(StrPtr(fileName), referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
     
     Sub New(ByVal fileName$, ByVal referenceHdc As LongPtr, _
             frameRect As GpRect, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordFileNameIntoI(fileName, referenceHdc, type, frameRect, frameUnit, description, im))
+        SetStatus(Native.RecordFileNameIntoI(StrPtr(fileName), referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
     
     Sub New(stream As GDIP_IStream, ByVal referenceHdc As LongPtr, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordStreamInto(stream, referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, description, im))
+        SetStatus(Native.RecordStreamInto(stream, referenceHdc, type, ByVal vbNullPtr, MetafileFrameUnitGdi, StrPtr(description), im))
     End Sub
     
     Sub New(stream As GDIP_IStream, ByVal referenceHdc As LongPtr, _
             frameRect As GpRectF, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordStreamInto(stream, referenceHdc, type, frameRect, frameUnit, description, im))
+        SetStatus(Native.RecordStreamInto(stream, referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
     
     Sub New(stream As GDIP_IStream, ByVal referenceHdc As LongPtr, _
             frameRect As GpRect, ByVal frameUnit As GpMetafileFrameUnit = MetaFileFrameUnitGdi, _
             ByVal type As GpEmfType = EmfTypeEmfPlusDual, Optional ByVal description$)
-        SetStatus(Native.RecordStreamIntoI(stream, referenceHdc, type, frameRect, frameUnit, description, im))
+        SetStatus(Native.RecordStreamIntoI(stream, referenceHdc, type, frameRect, frameUnit, StrPtr(description), im))
     End Sub
     
     Function Clone() As Metafile
@@ -124,7 +110,7 @@ Class Metafile
     Function ConvertToEmfPlus(refGraphics As Graphics, _
         Optional conversionFailureFlag&, ByVal emfType As GpEmfType = EmfTypeEmfPlusOnly, Optional ByVal description$) As GpStatus
         Dim metafile As GpMetafile
-        Dim status As Any = Native.ConvertToEmfPlus(GetNative(refGraphics), Native, conversionFailureFlag, emfType, description, metafile)
+        Dim status As Any = Native.ConvertToEmfPlus(GetNative(refGraphics), Native, conversionFailureFlag, emfType, StrPtr(description), metafile)
         ReplaceNative(metafile, status)
         Return status
     End Function
@@ -168,12 +154,22 @@ Class Metafile
 End Class
 
 Module GdipMetafile
-    Function Metafile(ByVal hWmf As LongPtr, wmfPlaceableFileHeader As WmfPlaceableFileHeader, ByVal deleteWmf As Boolean = False) As Metafile
-        Return New Metafile(hWmf, wmfPlaceableFileHeader, deleteWmf)
+    ' Playback a metafile from a HMETAFILE.
+    ' If deleteWmf is True, then when the metafile is deleted,
+    ' the hWmf will also be deleted.  Otherwise, it won't be.
+    Function MetafileFromHMETAFILE(ByVal hWmf As LongPtr, wmfPlaceableFileHeader As WmfPlaceableFileHeader, ByVal deleteWmf As Boolean = False) As Metafile
+        Dim nativeMetafile As GpMetafile
+        Dim status As GpStatus = nativeMetafile.CreateFromWmfInto(hWmf, deleteWmf, wmfPlaceableFileHeader, nativeMetafile)
+        Return New Metafile(nativeMetafile, status)
     End Function
 
-    Function Metafile(ByVal hEmf As LongPtr, ByVal deleteWmf As Boolean = False) As Metafile
-        Return New Metafile(hEmf, deleteWmf)
+    ' Playback a metafile from a HENHMETAFILE.
+    ' If deleteEmf is True, then when the metafile is deleted,
+    ' the hEmf will also be deleted.  Otherwise, it won't be.
+    Function MetafileFromHENHMETAFILE(ByVal hEmf As LongPtr, ByVal deleteEmf As Boolean = False) As Metafile
+        Dim nativeMetafile As GpMetafile
+        Dim status As GpStatus = nativeMetafile.CreateFromEmfInto(hEmf, deleteEmf, nativeMetafile)
+        Return New Metafile(nativeMetafile, status)
     End Function
 
     Function Metafile(ByVal filename$) As Metafile

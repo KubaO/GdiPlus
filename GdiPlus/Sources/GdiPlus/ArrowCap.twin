@@ -52,7 +52,7 @@ Class ArrowCap
     End Property
     
     Property Get MiddleInset() As Single
-        SetStatus(Native.GetMiddleInset(Width))
+        SetStatus(Native.GetMiddleInset(MiddleInset))
     End Property
     
     Property Get FillState() As Boolean
@@ -65,7 +65,7 @@ Class ArrowCap
             
     Sub New(ByVal nativeArrowCap As GpArrowCap, ByVal status As GpStatus = Ok)
         SetStatus(status)
-        Native.Native = nativeArrowCap.Native
+        lc.Native = nativeArrowCap.Native
     End Sub
     
     Protected Property Get Native() As GpArrowCap

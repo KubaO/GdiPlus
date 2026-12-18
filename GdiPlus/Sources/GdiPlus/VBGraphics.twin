@@ -269,8 +269,5 @@ Module GdipVBGraphics
     Function VBGraphics(image As GdiPlusImage) As VBGraphics
         Return New VBGraphics(image)
     End Function
-    
-    Function VBGraphics(ByVal options As GraphicsCreationOptions, ByVal h1&, ByVal h2&) As VBGraphics
-        Return New VBGraphics(options, h1, h2)
-    End Function
+
 End Module
