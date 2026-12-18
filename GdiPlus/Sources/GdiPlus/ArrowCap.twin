@@ -10,6 +10,7 @@ Alias GpAdjustableArrowCap As GpArrowCap
 [COMCreatable(False)]
 Class ArrowCap
     Inherits CustomLineCap
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New(ByVal height!, ByVal width!, ByVal isFilled As Boolean = True)
         SetStatus(Native.CreateInto(height, width, isFilled, lc))

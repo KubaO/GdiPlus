@@ -8,6 +8,7 @@
 [Description("Texture Brush Fill Object")]
 Class TextureBrush
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Implements IBrush, ITransformable
     Protected br As GpTexture
     

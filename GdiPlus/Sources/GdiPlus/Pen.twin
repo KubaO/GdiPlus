@@ -7,6 +7,7 @@
 [COMCreatable(False)]
 Class Pen
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Dim pn As GpPen
     
     Sub New(ByVal color As Color, ByVal width! = 1.0!, ByVal unit As GpUnit = UnitWorld)

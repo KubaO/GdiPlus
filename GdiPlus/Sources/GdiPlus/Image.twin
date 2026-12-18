@@ -8,6 +8,7 @@
 [Description("Base class of Bitmap and Metafile")]
 Class GdiPlusImage
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Protected im As GpImage
     Protected loadStatus As GpStatus
     Private _abort As GdipAbortAdapter ' what GDI+ calls, while the image lives

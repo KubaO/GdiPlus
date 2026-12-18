@@ -5,8 +5,11 @@
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
 [COMCreatable(False)]
+' Starts GDI+, unless it is running. GDI+ stops when the last user and the last object of the
+' package are gone (GdipLibraryHold), so objects may outlive the user.
 Class GdiPlusUser
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
 
     Sub New(ByRef input As GdiplusStartupInput)
         NewImpl1(input, ByVal vbNullPtr)
@@ -21,39 +24,28 @@ Class GdiPlusUser
     End Sub
     
     Private Sub NewImpl1(ByRef input As GdiplusStartupInput, /* optional */ ByRef output As GdiplusStartupOutput)
-        gdiPlusRefCount += 1
-        If gdiPlusRefCount = 1 Or gdiPlusToken.value = -1 Then
-            SetStatus(gdiPlusToken.Startup(input, output))
-        End If
+        If gdiPlusToken <> 0 Then Exit Sub
+        Dim token As LongPtr
+        Dim status As GpStatus = GdiplusStartup(token, input, output)
+        If status = Ok Then gdiPlusToken = token
+        SetStatus(status)
     End Sub
     
     Private Sub NewImpl2(ByVal startupParams As GdiplusStartupParams)
-        gdiPlusRefCount += 1
-        If gdiPlusRefCount = 1 Or gdiPlusToken.value = -1 Then
-            Dim gsi As GdiplusStartupInput
-            ' First try the version available on win10 build 20348
-            gsi.GdiplusVersion = 2
-            gsi.StartupParameters = startupParams
-            Dim started As GpStatus = gdiPlusToken.Startup(gsi, ByVal vbNullPtr)
-            If started = UnsupportedGdiplusVersion Then
-                ' fall back to version 1 available from XP up
-                gsi.GdiplusVersion = 1
-                started = gdiPlusToken.Startup(gsi, ByVal vbNullPtr)
-            End If
-            SetStatus(started)
+        If gdiPlusToken <> 0 Then Exit Sub
+        Dim token As LongPtr
+        Dim gsi As GdiplusStartupInput
+        ' First try the version available on win10 build 20348
+        gsi.GdiplusVersion = 2
+        gsi.StartupParameters = startupParams
+        Dim status As GpStatus = GdiplusStartup(token, gsi, ByVal vbNullPtr)
+        If status = UnsupportedGdiplusVersion Then
+            ' fall back to version 1 available from XP up
+            gsi.GdiplusVersion = 1
+            status = GdiplusStartup(token, gsi, ByVal vbNullPtr)
         End If
-    End Sub
-    
-    Sub Class_Terminate()
-        gdiPlusRefCount -= 1
-        If gdiPlusRefCount <= 0 And gdiPlusToken.value <> -1 Then
-            Set GenericSansSerifFF = Nothing
-            Set GenericSerifFF = Nothing
-            Set GenericMonospaceFF = Nothing
-            SetStatus(gdiPlusToken.Shutdown())
-            gdiPlusToken.value = -1
-            gdiPlusRefCount = 0
-        End If
+        If status = Ok Then gdiPlusToken = token
+        SetStatus(status)
     End Sub
     
     Function TestControlForceBilinear(ByVal force As Boolean) As GpStatus
@@ -177,20 +169,8 @@ Module GdipGdiPlusUser
     [UseGetLastError(False)]
     Public Declare PtrSafe Function TestControl Lib "gdiplus" Alias "GdipTestControl" (ByVal control As GpTestControlEnum, param As Any) As GpStatus
     
-    Type GpToken
-        value As LongPtr
-        
-        Sub Type_Initialize()
-            Me.value = -1
-        End Sub
-        
-        Sub Release()
-            If Me.value <> -1 Then Me.Shutdown
-        End Sub
-        
-        [UseGetLastError(False)]
-        Declare PtrSafe Function Startup Lib "gdiplus" Alias "GdiplusStartup" (Me As GpToken, input As GdiplusStartupInput, /*Optional*/ output As GdiplusStartupOutput) As GpStatus
-        [UseGetLastError(False)]
-        Declare PtrSafe Function Shutdown Lib "gdiplus" Alias "GdiplusShutdown" (ByVal Me As GpToken) As GpStatus
-    End Type
+    [UseGetLastError(False)]
+    Declare PtrSafe Function GdiplusStartup Lib "gdiplus" (token As LongPtr, input As GdiplusStartupInput, /*Optional*/ output As GdiplusStartupOutput) As GpStatus
+    [UseGetLastError(False)]
+    Declare PtrSafe Sub GdiplusShutdown Lib "gdiplus" (ByVal token As LongPtr)
 End Module

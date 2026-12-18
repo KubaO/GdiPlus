@@ -7,6 +7,7 @@
 [COMCreatable(False)]
 Class Effect
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Protected fx As GpEffect
     Protected _auxDataSize&
     Protected _auxData As LongPtr
@@ -55,6 +56,7 @@ End Class
 [COMCreatable(False)]
 Class Blur
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(BlurEffectGuid))
@@ -83,6 +85,7 @@ End Class
 [COMCreatable(False)]
 Class Sharpen
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(SharpenEffectGuid))
@@ -111,6 +114,7 @@ End Class
 [COMCreatable(False)]
 Class RedEyeCorrection
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(RedEyeCorrectionEffectGuid))
@@ -133,6 +137,7 @@ End Class
 [COMCreatable(False)]
 Class BrightnessContrast
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(BrightnessContrastEffectGuid))
@@ -161,6 +166,7 @@ End Class
 [COMCreatable(False)]
 Class HueSaturationLightness
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(HueSaturationLightnessEffectGuid))
@@ -189,6 +195,7 @@ End Class
 [COMCreatable(False)]
 Class Levels
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(LevelsEffectGuid))
@@ -217,6 +224,7 @@ End Class
 [COMCreatable(False)]
 Class Tint
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(TintEffectGuid))
@@ -245,6 +253,7 @@ End Class
 [COMCreatable(False)]
 Class ColorBalance
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(ColorBalanceEffectGuid))
@@ -273,6 +282,7 @@ End Class
 [COMCreatable(False)]
 Class ColorMatrixEffect
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(ColorMatrixEffectGuid))
@@ -296,6 +306,7 @@ End Class
 [COMCreatable(False)]
 Class ColorLUT
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(ColorLUTEffectGuid))
@@ -324,6 +335,7 @@ End Class
 [COMCreatable(False)]
 Class ColorCurve
     Inherits Effect
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         SetStatus(fx.Create(ColorCurveEffectGuid))

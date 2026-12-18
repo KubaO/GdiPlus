@@ -6,6 +6,7 @@
 
 Class Region
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Dim rg As GpRegion
     
     Sub New()

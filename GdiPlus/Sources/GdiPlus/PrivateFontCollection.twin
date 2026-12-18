@@ -7,6 +7,7 @@
 [COMCreatable(False)]
 Class PrivateFontCollection
     Inherits FontCollection
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Sub New()
         Dim nativeCollection As GpPrivateFontCollection

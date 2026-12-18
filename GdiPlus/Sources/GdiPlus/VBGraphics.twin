@@ -1,6 +1,7 @@
 [COMCreatable(False)]
 Class VBGraphics
     Inherits Graphics
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     
     Private Enum VBPaintFlags
         StepOnFirstCoords = 1

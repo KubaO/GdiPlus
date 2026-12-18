@@ -25,6 +25,7 @@
 [COMCreatable(False)]
 Class ImageAttributes
     Inherits GdiPlusBase
+    Private _hold As GdipLibraryHold = New GdipLibraryHold
     Dim ia As GpImageAttributes
     
     Sub New()

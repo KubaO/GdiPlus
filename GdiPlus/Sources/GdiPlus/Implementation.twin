@@ -4,6 +4,21 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
+' Keeps GDI+ running while it exists. Every class of the package has a field of its own for one,
+' _hold, also when its base class has one. twinBASIC releases the base class, with its fields, before
+' it runs Class_Terminate of the derived class, and does not run the initializers of a base class
+' that has constructors. So only a field of the object's own class is there, and goes last.
+[COMCreatable(False)]
+Private Class GdipLibraryHold
+    Sub New()
+        gdiPlusHolds += 1
+    End Sub
+
+    Sub Class_Terminate()
+        ReleaseLibrary()
+    End Sub
+End Class
+
 ' A GdiplusAbort as GDI+ expects one: a C++ object whose table holds the one method Abort, with
 ' no IUnknown before it, so that a twinBASIC object cannot stand for it.
 [COMCreatable(False)]
@@ -458,8 +473,33 @@ Private Module GdipImplementation
         Return objects
     End Function
     
-    Public gdiPlusRefCount& = 0
-    Public gdiPlusToken As GpToken
+    Public gdiPlusToken As LongPtr  ' 0 while GDI+ is not running
+    Public gdiPlusHolds As Long     ' the users and the objects that exist
+    Private releasingFamilies As Boolean
+
+    ' Stops GDI+ when nothing needs it. The font families below are the package's own copies, and
+    ' do not count: they go when they are all that is left.
+    Sub ReleaseLibrary()
+        gdiPlusHolds -= 1
+        If gdiPlusToken = 0 Then Exit Sub
+        If gdiPlusHolds > 0 Then
+            Dim cached As Long
+            If Not GenericSansSerifFF Is Nothing Then cached += 1
+            If Not GenericSerifFF Is Nothing Then cached += 1
+            If Not GenericMonospaceFF Is Nothing Then cached += 1
+            If releasingFamilies Or gdiPlusHolds <> cached Then Exit Sub
+            releasingFamilies = True
+            Set GenericSansSerifFF = Nothing
+            Set GenericSerifFF = Nothing
+            Set GenericMonospaceFF = Nothing
+            releasingFamilies = False
+            ' the last of them has stopped GDI+, unless the program holds one too
+            Exit Sub
+        End If
+        Dim token As LongPtr = gdiPlusToken
+        gdiPlusToken = 0
+        GdiplusShutdown(token)
+    End Sub
     
     Public GenericSansSerifFF As FontFamily
     Public GenericSerifFF As FontFamily
