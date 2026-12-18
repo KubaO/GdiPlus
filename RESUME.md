@@ -68,6 +68,13 @@ the rules for the test cases while the API changes.
   - give the effects' `Parameters` no size argument; make `RedEyeCorrectionParams` an ordinary
     array `areas` with `numberOfAreas` read-only, without `Allocate`, `Free`, `Area`, `GetAreas`
     and `GetGpAreas`; and spell the field `highlight` of `LevelsParams`;
+  - describe `VBGraphics` as VB draws: `DrawWidth` a `Long` of pixels whatever the scale, with error
+    380 below 1; `BF` and `B` with the corners in any order, the outline whole over the inside;
+    wide lines with round ends; `PSet` a round dot of `DrawWidth` pixels; `Circle` with *start* and
+    *end*, in radians counterclockwise, a negative one with its radius, filled only when both are
+    negative, and error 5 for more than 2 * Pi or a negative radius. Two things differ from VB:
+    from 0 to 2 * Pi is the whole circle, where VB6 draws one pixel, and a line of `DrawWidth` 1
+    includes its last pixel. A translucent **ForeColor** is drawn twice along the edge of `BF`;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -92,33 +99,35 @@ the rules for the test cases while the API changes.
 5. **Names.** `Font` becomes `GdiPlusFont`, and `Image` becomes `GdiPlusImage`, so that neither
    hides `VB.Font` or `VB.Image`.
 6. **Scope.** The samples, `README.md` and `Documentation/` change along with the API.
+7. **`Transform` read from a `Matrix` through `ITransformable` is a copy**, as for every other class.
+8. **`Graphics.New(options, h1, h2)` and `VBGraphics.New(options, h1, h2)` stay public**, beside the
+   named factories that call them.
+9. **`VBGraphics.DrawWidth` is in pixels**, whatever the scale, as in VB.
 
 ## The work left, in order
 
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
-   start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
-   which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
-   until it is fixed.
-2. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+1. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround. `DrawImage`
    with three points and a source part fails on win64 as well. Two crashes met in the arrays step
    came from a structure of 16 bytes passed `ByVal`, and went when it was passed by reference:
    try that first, as C++ takes these structures by reference.
-3. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
-   0.9.45.0, so a run does not list them. No cause has been looked for, nor whether the case
-   is right:
+2. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
+   0.9.45.0, so a run does not list them. But for the matrix, no cause has been
+   looked for, nor whether the case is right:
    - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
    - `Br_CapTests.CustomLineCap_New_BaseInset_KeepsTheFraction`;
-   - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`;
+   - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`: not tried, but
+     `GdipCreateMatrix3` takes an array of three points, the corners of a parallelogram, and the
+     package passes one, so GDI+ reads beyond it;
    - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`;
    - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
      `Function_VersionFormGivesThatVersion` (win32), `ModuleFunctions_HookAndUnhook...`, and
      `NotificationHookProc_DoesNotWriteBeyondTheToken` (win64).
-4. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+3. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -140,19 +149,6 @@ against this tree before it is committed.
      code that wrote `Metafile(hEmf, True)` still compiles, as the recording form
      `Metafile(referenceHdc, type)`: the changelog says so.
 
-## Open questions for the owner
-
-- **`Transform` read from a `Matrix` through `ITransformable` returns a copy**, as it does from
-  every other class. The old getter was written to return the matrix itself, and returned
-  `Nothing`. Until the owner says otherwise, it is a copy.
-
-- **`Graphics.New(options, h1, h2)` and `VBGraphics.New(options, h1, h2)` are kept.** They are
-  public constructors that take handles, a form the constructor step made a named factory
-  everywhere else; here the named factories (`GraphicsFromHDC`, `GraphicsFromHWND`,
-  the buffered ones) already exist and call them. No other overload is told apart from them by a
-  whole-number type. Removing them needs another way for a factory to put the buffered-paint
-  state (`hBP`, `hWND`, `ps`) into the object. Until the owner says otherwise, they stay.
-
 ## How to test
 
 Every run goes under Drover (the documentation repository's `WIP.md`, Lanes). From the
@@ -165,7 +161,7 @@ documentation repository:
   seconds each.
 - **The cases:** from the worktree `.claude/worktrees/gdiplus-rework`, `node
   scripts/package_tests.mjs GdiPlus --drover --package-from D:\OCP\wc\GdiPlus\GdiPlus`, five to
-  seven minutes. Look at the log after two minutes: if the test project does not compile, every
+  eight minutes. Look at the log after two minutes: if the test project does not compile, every
   unit says so with `{ERROR}` lines, and the run is stopped with `python -m drover stop J-<n>
   --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's).
 - **Reading a run.** Its log ends in a list of every case not as `expect.json` says: a case the
@@ -174,7 +170,11 @@ documentation repository:
   and is not listed. So **compare the run with the one before it**: the `verdicts.json` beside
   each run's `result.json` (the log's last lines name the folder) holds every case, under
   `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
-  in the run before may fail. The last step's run ended with nothing broken.
+  in the run before may fail. The last step's run ended with nothing broken,
+  and 26 of its 1250 results failing: the cases that steps 1 and 2 name, and no other.
+- **A few cases** take half a minute: stage the test project with the package embedded, as
+  `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
+  --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
 - **`test.bat`** in the worktree stops at `check_package_tests`, which fails until the section is
   rewritten. Run the gates listed after it in `test.bat` one by one; they all pass.
 
@@ -220,6 +220,11 @@ documentation repository:
   omitted argument from a given one takes an explicit flag, as `SetOffsetImpl` (`Matrix.twin`)
   does. The `Optional` outputs in `LineCap.twin` and `Implementation.twin` only write a temporary
   when omitted, which is harmless; a redesign of those helpers should still drop the pattern.
+- **What VB draws is measured, not remembered**: VB6 is on the owner's machine, and a `PictureBox`
+  with `AutoRedraw` answers `Point(x, y)`. The rows in `Gr_VBGraphicsTests` come from it. The
+  documentation repository's `scripts/lib/vb6.mjs` builds a module with a form (`buildBatch` with
+  `FORM1` in its `support`).
+- **GDI+ draws nothing for a line that is too short**, in pixels or in the units in force.
 - **An address given as `ByVal` to a by-reference parameter of a built-in type is converted to
   that type, not passed on.** `br.SetBlend(ByVal ArrayPtr(factors), ...)` with `blend As Single`
   was an access violation, and so was `GetMem8(source, ByVal VarPtr(x))` on win32. Pass the first

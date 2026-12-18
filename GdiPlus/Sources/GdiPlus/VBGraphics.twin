@@ -19,9 +19,12 @@ Class VBGraphics
         vbFSTransparent = 1
     End Enum
     
+    Private Const TwoPi As Double = 6.28318530717959
+    
     Dim _foreColor As Color
     Dim _fillColor As Color
     Dim _fillStyle As FillStyleConstants
+    Dim _drawWidth As Long
     Dim pen As GpPen
     Dim brush As GpSolidFill
     Dim pos As GpPointF
@@ -45,12 +48,14 @@ Class VBGraphics
         _foreColor= Colors.Black
         _fillColor= Colors.White
         _fillStyle= vbFSTransparent
+        _drawWidth = 1
     End Sub
     
     ' The colour of Line, Circle and PSet is a VB colour, as in VB: vbRed, RGB(...), or a system colour.
     Protected Function InitPenBrush(ByVal flags As VBPaintFlags, ByVal clr As OLE_COLOR) As Color
         If pen.Native = 0 Then
-            SetStatus(pen.Create1(_foreColor, 1.0))
+            SetStatus(pen.Create1(_foreColor, _drawWidth, UnitPixel))
+            SetStatus(pen.SetLineCap(LineCapRound, LineCapRound, DashCapFlat))
         End If
         If brush.Native = 0 Then
             SetStatus(brush.Create(_fillColor))
@@ -66,14 +71,16 @@ Class VBGraphics
         BaseBrush.Native = brush.Native
     End Property
     
-    [Description("Retrieves the width of the pen used by Line, in world units")]
-    Property Get DrawWidth() As Single
-        SetStatus(pen.GetWidth(DrawWidth))
+    [Description("The width of what Line, Circle and PSet draw, in pixels whatever the scale, as in VB.")]
+    Property Get DrawWidth() As Long
+        Return _drawWidth
     End Property
     
-    [Description("Sets the width of the pen used by Line, in world units.")]
-    Property Let DrawWidth(ByVal width As Single)
-        SetStatus(pen.SetWidth(width))
+    [Description("Sets the width of what Line, Circle and PSet draw, in pixels whatever the scale. A width below 1 is error 380, as in VB.")]
+    Property Let DrawWidth(ByVal width As Long)
+        If width < 1 Then Err.Raise 380
+        _drawWidth = width
+        If pen.Native <> 0 Then SetStatus(pen.SetWidth(width))
     End Property
     
     Property Get ForeColor() As Color
@@ -150,32 +157,32 @@ Class VBGraphics
             Y2 += Y1
         End If
         
-        If Flags And BoxFilled Then
-            ' The box is drawn and filled with the given color, or ForeColor by default
-            SetStatus(pen.SetColor(c))
-            SetStatus(gr.DrawRectangle(pen, X1, Y1, X2 - X1, Y2 - Y1))
-            SetStatus(brush.SetColor(c))
-            SetStatus(gr.FillRectangle(BaseBrush, X1, Y2, X2 - X1, Y2 - Y1))
-        ElseIf Flags And Box Then
-            ' The box is drawn with the given color, or ForeColor by default
-            SetStatus(pen.SetColor(c))
-            SetStatus(gr.DrawRectangle(pen, X1, Y1, X2 - X1, Y2 - Y1))
-            If _fillStyle= vbFSSolid Then
-                ' The box is filled using FillColor and FillStyle
-                SetStatus(brush.SetColor(_fillColor))
-                SetStatus(gr.FillRectangle(BaseBrush, X1, Y1, X2 - X1, Y2 - Y1))
+        SetStatus(pen.SetColor(c))
+        If Flags And (Box Or BoxFilled) Then
+            ' The corners come in any order, and GDI+ draws no rectangle of a negative size.
+            Dim x!, y!, width!, height!
+            x = GdipMin(X1, X2)
+            y = GdipMin(Y1, Y2)
+            width = Abs(X2 - X1)
+            height = Abs(Y2 - Y1)
+            ' BF fills with the colour of the outline, B with FillColor when FillStyle is solid.
+            ' The outline goes over the inside.
+            If (Flags And BoxFilled) <> 0 Or _fillStyle = vbFSSolid Then
+                If (Flags And BoxFilled) = 0 Then c = _fillColor
+                SetStatus(brush.SetColor(c))
+                SetStatus(gr.FillRectangle(BaseBrush, x, y, width, height))
             End If
+            SetStatus(gr.DrawRectangle(pen, x, y, width, height))
         Else
-            ' The line is drawn with the given color, or ForeColor by default
-            SetStatus(pen.SetColor(c))
             SetStatus(gr.DrawLine(pen, X1, Y1, X2, Y2))
         End If
         pos.X = X2
         pos.Y = Y2
     End Sub
     
-    [Description("Draws a circle or an ellipse." & vbCrLf _
-        & "[For details, see this page](https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-basic-6/aa230478(v=vs.60)")]
+    [Description("Draws a circle, an ellipse, an arc or a pie. Start and End are angles in radians from -2 * Pi to 2 * Pi," & vbCrLf _
+        & "counterclockwise from the right; a negative one also draws the radius to its point." & vbCrLf _
+        & "[For details, see this page](https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-basic-6/aa230478(v=vs.60))")]
     Public Sub Circle(ByVal Flags As VBPaintFlags, _
                         ByVal X!, ByVal Y!, ByVal Radius!, ByVal Clr&, _
                         ByVal Start!, ByVal _End!, ByVal Aspect!)
@@ -188,10 +195,11 @@ Class VBGraphics
         If (Flags And AspectSpecified) = 0 Then
             Aspect = 1.0!
         End If
-        If Flags And (StartSpecified Or EndSpecified) Then
-            SetStatus(NotImplemented)
-            Exit Sub
-        End If
+        If Radius < 0 Then Err.Raise 5
+        If (Flags And StartSpecified) = 0 Then Start = 0
+        If (Flags And EndSpecified) = 0 Then _End = TwoPi
+        ' a Single that holds 2 * Pi is a little above it
+        If Abs(Start) > TwoPi + 0.000001 Or Abs(_End) > TwoPi + 0.000001 Then Err.Raise 5
         
         Dim rect As GpRectF, xRadius!, yRadius!
         xRadius = Radius
@@ -213,17 +221,71 @@ Class VBGraphics
         rect.Height = 2 * yRadius
         
         SetStatus(pen.SetColor(c))
-        SetStatus(gr.DrawEllipseR(pen, rect))
-        If _fillStyle= vbFSSolid Then
-            SetStatus(brush.SetColor(_fillColor))
-            SetStatus(gr.FillEllipseR(BaseBrush, rect))
+        SetStatus(brush.SetColor(_fillColor))
+        If (Flags And (StartSpecified Or EndSpecified)) = 0 Then
+            If _fillStyle = vbFSSolid Then SetStatus(gr.FillEllipseR(BaseBrush, rect))
+            SetStatus(gr.DrawEllipseR(pen, rect))
+        Else
+            ' GDI+ measures clockwise, in degrees.
+            Dim first! = EllipseAngle(Abs(Start), xRadius, yRadius)
+            Dim last! = EllipseAngle(Abs(_End), xRadius, yRadius)
+            Dim sweep! = last - first
+            If Abs(_End) - Abs(Start) > TwoPi - 0.00001 Then sweep = 360
+            If sweep <= 0 Then sweep += 360
+            ' Only a pie, closed by both its radii, is filled.
+            If Start < 0 And _End < 0 Then
+                If _fillStyle = vbFSSolid Then SetStatus(gr.FillPieR(BaseBrush, rect, -first, -sweep))
+                SetStatus(gr.DrawPieR(pen, rect, -first, -sweep))
+            Else
+                SetStatus(gr.DrawArcR(pen, rect, -first, -sweep))
+                If Start < 0 Then SetStatus(gr.DrawLine(pen, X, Y, X + xRadius * Cos(Start), Y + yRadius * Sin(Start)))
+                If _End < 0 Then SetStatus(gr.DrawLine(pen, X, Y, X + xRadius * Cos(_End), Y + yRadius * Sin(_End)))
+            End If
         End If
         
         pos.X = X
         pos.Y = Y
     End Sub
     
-    [Description("Draws a single point." & vbCrLf _
+    ' VB's angle gives the point (xRadius * Cos, yRadius * Sin) of an ellipse, and GDI+ takes the
+    ' angle at which that point is seen from the centre: in degrees from 0 to 360.
+    Private Function EllipseAngle(ByVal angle!, ByVal xRadius!, ByVal yRadius!) As Single
+        Dim x As Double = xRadius * Cos(angle)
+        Dim y As Double = yRadius * Sin(angle)
+        Dim result As Double
+        If Abs(x) <= 0.000001 * xRadius Then
+            result = If(y < 0, 270, 90)
+        Else
+            result = Atn(y / x) * 360 / TwoPi
+            If x < 0 Then result += 180
+            If result < 0 Then result += 360
+        End If
+        Return CSng(result)
+    End Function
+    
+    ' The dot of PSet. It is a line of no visible length, whose round ends make it. GDI+ draws nothing
+    ' for a line that is too short in the units in force, so it is drawn in pixels, without the scale.
+    Private Function DrawDot(ByVal x!, ByVal y!) As GpStatus
+        Dim pts() As GpPointF
+        ReDim pts(0 To 0)
+        pts(0) = GpPointF(x, y)
+        Dim status As GpStatus = gr.TransformPoints(CoordinateSpaceDevice, CoordinateSpaceWorld, pts)
+        If status <> Ok Then Return status
+        Dim state&
+        status = gr.Save(state)
+        If status <> Ok Then Return status
+        status = gr.ResetWorldTransform()
+        If status = Ok Then status = gr.ResetPageTransform()
+        If status = Ok Then status = gr.SetPageUnit(UnitPixel)
+        ' inside a container, what is left is the container's own transformation
+        If status = Ok Then status = gr.TransformPoints(CoordinateSpaceWorld, CoordinateSpaceDevice, pts)
+        If status = Ok Then status = gr.DrawLine(pen, pts(0).X, pts(0).Y, pts(0).X + 0.02!, pts(0).Y)
+        Dim restored As GpStatus = gr.Restore(state)
+        If status = Ok Then status = restored
+        Return status
+    End Function
+    
+    [Description("Draws a single point: a round dot DrawWidth pixels wide, and one pixel for a DrawWidth of 1." & vbCrLf _
         & "[For details, see this page](https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-basic-6/aa230482(v=vs.60))")]
     Public Sub PSet(ByVal Flags As VBPaintFlags, ByVal X!, ByVal Y!, ByVal Clr&)
         Dim c As Color = InitPenBrush(Flags, Clr)
@@ -233,7 +295,7 @@ Class VBGraphics
             Y += pos.Y
         End If
         SetStatus(pen.SetColor(c))
-        SetStatus(gr.DrawLine(pen, X, Y, X, Y + 1))
+        SetStatus(DrawDot(X, Y))
         pos.X = X
         pos.Y = Y
     End Sub
