@@ -25,12 +25,12 @@ Class PathIterator
     End Function
     
     Function NextSubpathPath() As SubPathPath
-        Dim gpsp As GpSubPathPath
-        If SetStatus(pi.NextSubpathPath(gpsp)) = Ok Then
-            NextSubpathPath.path = New GraphicsPath(gpsp.path)
-            NextSubpathPath.isClosed = gpsp.isClosed
-            NextSubpathPath.resultCount = gpsp.resultCount
+        Dim result As SubPathPath
+        Dim figure As GraphicsPath = New GraphicsPath()
+        If SetStatus(pi.NextSubpathPathDirect(result.resultCount, GetNative(figure), result.isClosed)) = Ok Then
+            Set result.path = figure
         End If
+        Return result
     End Function
     
     Function NextPathType() As PathType
@@ -42,11 +42,12 @@ Class PathIterator
     End Function
     
     Function NextMarkerPath() As MarkerPath
-        Dim mpp As GpMarkerPath
-        If SetStatus(pi.NextMarkerPath(mpp)) = Ok Then
-            NextMarkerPath.path = New GraphicsPath(mpp.path)
-            NextMarkerPath.resultCount = mpp.resultCount
+        Dim result As MarkerPath
+        Dim section As GraphicsPath = New GraphicsPath()
+        If SetStatus(pi.NextMarkerPathDirect(result.resultCount, GetNative(section))) = Ok Then
+            Set result.path = section
         End If
+        Return result
     End Function
     
     Function Enumerate(ByVal startIndex& = -1, ByVal endIndex& = -1) As TypedPoints
@@ -66,9 +67,9 @@ Class PathIterator
     End Function
     
     Function NextSubpathPath(path As GraphicsPath, isClosed As Boolean) As Long
-        Dim gpa As GpPath
-        If SetStatus(pi.NextSubpathPathDirect(NextSubpathPath, gpa, isClosed)) = Ok Then
-            Set path = New GraphicsPath(gpa)
+        Dim figure As GraphicsPath = New GraphicsPath()
+        If SetStatus(pi.NextSubpathPathDirect(NextSubpathPath, GetNative(figure), isClosed)) = Ok Then
+            Set path = figure
         End If
     End Function
     
@@ -81,9 +82,9 @@ Class PathIterator
     End Function
     
     Function NextMarkerPath(path As GraphicsPath) As Long
-        Dim gpa As GpPath
-        If SetStatus(pi.NextMarkerPathDirect(NextMarkerPath, gpa)) = Ok Then
-            Set path = New GraphicsPath(gpa)
+        Dim section As GraphicsPath = New GraphicsPath()
+        If SetStatus(pi.NextMarkerPathDirect(NextMarkerPath, GetNative(section))) = Ok Then
+            Set path = section
         End If
     End Function
     
@@ -172,7 +173,8 @@ Module GdipPathIterator
             isClosed = booln
         End Function
         
-        Function NextSubpathPathDirect(resultCount&, path As GpPath, isClosed As Boolean) As GpStatus
+        ' GDI+ fills a path that exists: the caller creates it, here and in NextMarkerPath.
+        Function NextSubpathPathDirect(resultCount&, ByVal path As GpPath, isClosed As Boolean) As GpStatus
             Dim booln As GDIP_BOOL
             NextSubpathPathDirect = Me.NextSubpathPath2(resultCount&, path, booln)
             isClosed = booln
@@ -183,7 +185,7 @@ Module GdipPathIterator
         [UseGetLastError(False)]
         Declare PtrSafe Function NextMarkerDirect Lib "gdiplus" Alias "GdipPathIterNextMarker" (ByVal Me As GpPathIterator, resultCount&, startIndex&, endIndex&) As GpStatus
         [UseGetLastError(False)]
-        Declare PtrSafe Function NextMarkerPathDirect Lib "gdiplus" Alias "GdipPathIterNextMarkerPath" (ByVal Me As GpPathIterator, resultCount&, path As GpPath) As GpStatus
+        Declare PtrSafe Function NextMarkerPathDirect Lib "gdiplus" Alias "GdipPathIterNextMarkerPath" (ByVal Me As GpPathIterator, resultCount&, ByVal path As GpPath) As GpStatus
         
         [UseGetLastError(False)]
         Declare PtrSafe Function GetCount Lib "gdiplus" Alias "GdipPathIterGetCount" (ByVal Me As GpPathIterator, count As Long) As GpStatus
@@ -260,7 +262,7 @@ Module GdipPathIterator
         [UseGetLastError(False)]
         Declare PtrSafe Function HasCurve2 Lib "gdiplus" Alias "GdipPathIterHasCurve" (ByVal Me As GpPathIterator, hasCurve As GDIP_BOOL) As GpStatus
         [UseGetLastError(False)]
-        Declare PtrSafe Function NextMarkerPath2 Lib "gdiplus" Alias "GdipPathIterNextMarkerPath" (ByVal Me As GpPathIterator, resultCount As Long, path As GpPath) As GpStatus
+        Declare PtrSafe Function NextMarkerPath2 Lib "gdiplus" Alias "GdipPathIterNextMarkerPath" (ByVal Me As GpPathIterator, resultCount As Long, ByVal path As GpPath) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function Enumerate2 Lib "gdiplus" Alias "GdipPathIterEnumerate" (ByVal Me As GpPathIterator, resultCount As Long, points As GpPointF, types As PathPointType, ByVal count As Long) As GpStatus
         [UseGetLastError(False)]

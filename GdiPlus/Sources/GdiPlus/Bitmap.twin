@@ -418,7 +418,7 @@ Module GdipBitmap
         End Function
                 
         [UseGetLastError(False)]
-        Declare PtrSafe Function GetGraphicsContext Lib "gdiplus" Alias "GdipGetImageGraphicsContext" (ByVal Me As GpBitmap, ByVal Graphics As GpGraphics) As GpStatus
+        Declare PtrSafe Function GetGraphicsContext Lib "gdiplus" Alias "GdipGetImageGraphicsContext" (ByVal Me As GpBitmap, Graphics As GpGraphics) As GpStatus
         [UseGetLastError(False)]
         [Description("⛔This API is not implemented in GdiPlus 1.0 nor 1.1." & vbCrLf _
             & "⛔NOTE: This API is a placeholder until tB supports no-vtable interfaces")]

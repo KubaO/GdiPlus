@@ -186,8 +186,8 @@ Class Graphics
     
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
-        Dim nativeMatrix As GpMatrix
-        If SetStatus(gr.GetWorldTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
+        Dim result As Matrix = New Matrix()
+        If SetStatus(gr.GetWorldTransform(GetNative(result))) = Ok Then Set Transform = result
     End Property
     
     Function GetTransform(matrix As Matrix) As GpStatus _
@@ -1066,8 +1066,8 @@ Class Graphics
     '-----------------------------------------------------------------------'
     
     Property Get Clip() As Region
-        Dim nativeRegion As GpRegion
-        If SetStatus(gr.GetClip(nativeRegion)) = Ok Then Set Clip = New Region(nativeRegion)
+        Dim result As Region = New Region()
+        If SetStatus(gr.GetClip(GetNative(result))) = Ok Then Set Clip = result
     End Property
     
     '-----------------------------------------------------------------------'

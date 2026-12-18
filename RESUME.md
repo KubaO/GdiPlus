@@ -2,7 +2,7 @@
 
 What a session needs to carry the rework of the package on. This file holds only what is ahead:
 the decisions in force, the work left, how to test, and what to watch for. What was done is in
-git (`git log main..rework`). Bring the file up to date in the same commit as the work that
+git (`git log d7f8a16..rework`). Bring the file up to date in the same commit as the work that
 changes it, and delete an item when it is done instead of marking it done.
 
 The tests and the documentation of the package are in the twinBASIC documentation repository
@@ -11,8 +11,9 @@ the rules for the test cases while the API changes.
 
 ## Where the work is
 
-- **This repository:** branch `rework`, off `main`. Nothing is pushed: pushing is the owner's.
-  The `printcore` branch is not part of this work.
+- **This repository:** commit on the branch `rework`, and push nothing. The owner moves `main` up
+  to it and pushes `main`, so `main` may lag `rework` by the last step. The `printcore` branch is
+  not part of this work.
 - **Edit the exported sources under `GdiPlus/Sources/`.** `GdiPlus.twinproj` and the samples'
   `.twinproj` files are binary and go stale as the sources change. Pack `GdiPlus.twinproj` from
   the sources with the documentation repository's `node scripts/impexp.mjs` before a version is
@@ -40,6 +41,11 @@ the rules for the test cases while the API changes.
     names `Gr_BaseTests.GdipErrorHandlingStrategy_Default_IgnoresErrors`, now
     `GdipErrorHandlingStrategy_Default_RaisesErrors`, beside the new
     `IgnoreErrors_AFailedCall_RaisesNothing` and `RaiseErrors_AGoodCallAfterARaisedError_RaisesNothing`;
+  - say that `Transform` of every class, `Clip` and `PathData` return a copy of what GDI+ holds, a
+    `Matrix` read through `ITransformable` included, and that `NextSubpathPath` and
+    `NextMarkerPath` return a new path at each call, an empty one with a count of 0 at the end;
+    `index.md`, `ITransformable.md`, `PathIterator.md`, `Types/MarkerPath.md` and
+    `Types/SubPathPath.md` say they do not work;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -70,13 +76,7 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
-   `Transform` getter, `Graphics.Clip` and `GraphicsPath.PathData`. Three cases make their
-   earlier failure by reading `Transform`: `Br_BrushTests.TextureBrush_Image_AfterEarlierFailure_ReturnsTheImage`,
-   `Br_PenTests.Brush_AfterEarlierFailure_ReturnsTheBrush` and
-   `Br_PenTests.CustomStartCap_AfterEarlierFailure_ReturnsTheCap`. Once `Transform` works, give
-   each another call that fails.
-2. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
+1. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
    blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with
    encoder parameters, palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list
    `1 To numSought`, an error for an empty collection), and the codec lists that never return.
@@ -86,15 +86,19 @@ against this tree before it is committed.
    On win32, `Br_PathDataTests`' cases that read or write outside the array
    (`Type_Get_OutOfRange_ReturnsZero`, `Point_Let_...` and `Type_Let_OutOfRange_...`) ended in an
    access violation in one run and not in the next, with the same package: judge them by
-   more than one run.
-3. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+   more than one run. A `GraphicsPath` made from a `PathData`, from typed points or from points
+   and types (`Br_PathTests.New_...`) does not work, and the cause is not known: on win32 it is
+   empty with no error (from `GpPoint`s, an access violation), and on win64 it is empty in one
+   run and fails with `OutOfMemory` in the next. `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames`
+   also changes between runs on win64, between `Win32Error` and an access violation.
+2. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
    which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
    until it is fixed.
-4. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+3. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-5. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+4. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -150,6 +154,14 @@ documentation repository:
 - **A method that reads a count before it acts decides by the count's own status.** Reading
   it through a property (`Dim count& = BlendCount`) leaves only `LastResult` to test; call the
   native getter and keep what it returns, as `GetBlend` and `GetInterpolationColors` now do.
+- **A getter whose object GDI+ fills** makes the wrapper first and passes its handle:
+  `Dim result As Matrix = New Matrix()`, then `GetNative(result)`. The object owns the handle, so
+  nothing leaks when the call raises.
+- **A pen or brush that must fail in a case** is given a matrix with no inverse:
+  `pen.Transform = Matrix(1, 1, 1, 1, 0, 0)` is `InvalidParameter`. `MultiplyTransform Nothing` is
+  not refused by GDI+: a pen and a texture brush answer `Ok`.
+- **An object put into a member of a user-defined type needs `Set`**: without it the compiler
+  fails to generate the code, and the case that calls it ends as *aborted*.
 - **A `Declare` that takes a string as `ByVal ... As LongPtr`** must be passed `StrPtr(...)`. A
   `String` passed to it is a type mismatch at run time, error 13, and the compiler says nothing:
   every constructor of `Metafile` that takes a file name or a description failed so.

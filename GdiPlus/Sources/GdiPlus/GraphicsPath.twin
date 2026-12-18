@@ -54,8 +54,15 @@ Class GraphicsPath
     End Property
     
     Property Get PathData() As PathData
-        Dim pd As GpPathData
-        If SetStatus(pa.GetData(pd)) = Ok Then Set PathData = New PathData(pd)
+        ' GDI+ copies into arrays that are there already, and their size has to be the path's.
+        Dim count&
+        If SetStatus(pa.GetPointCount(count)) <> Ok Then Exit Property
+        Dim result As PathData = New PathData()
+        If SetStatus(result.Allocate(count)) <> Ok Then Exit Property
+        If count > 0 Then
+            If SetStatus(pa.GetData(result.pd)) <> Ok Then Exit Property
+        End If
+        Set PathData = result
     End Property
     
     Function StartFigure() As GpStatus

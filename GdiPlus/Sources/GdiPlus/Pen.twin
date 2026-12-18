@@ -124,8 +124,8 @@ Class Pen
     End Property
     
     Property Get Transform() As Matrix
-        Dim nativeMatrix As GpMatrix
-        If SetStatus(pn.GetTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
+        Dim result As Matrix = New Matrix()
+        If SetStatus(pn.GetTransform(GetNative(result))) = Ok Then Set Transform = result
     End Property
         
     Function ResetTransform() As GpStatus

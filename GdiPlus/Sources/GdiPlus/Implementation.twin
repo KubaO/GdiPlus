@@ -252,9 +252,12 @@ Private Module GdipImplementation
     Function ShearImpl(Of T)(ByVal obj As T, ByVal shearX!, ByVal shearY!, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
         Dim status As GpStatus
         Dim transform As GpMatrix
+        status = transform.CreateInto(transform)
+        If status <> Ok Then Return status
         status = obj.GetTransform(transform)
         If status = Ok Then status = transform.Shear(shearX, shearY, order)
         If status = Ok Then status = obj.SetTransform(transform)
+        transform.Delete
         Return status
     End Function
     

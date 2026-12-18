@@ -173,8 +173,8 @@ Class PathGradientBrush
 
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
-        Dim nativeTransform As GpMatrix
-        If SetStatus(br.GetTransform(nativeTransform)) = Ok Then Set Transform = New Matrix()
+        Dim result As Matrix = New Matrix()
+        If SetStatus(br.GetTransform(GetNative(result))) = Ok Then Set Transform = result
     End Property
     
     Property Let Transform(matrix As Matrix) _

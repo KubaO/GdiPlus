@@ -82,8 +82,8 @@ Class TextureBrush
     
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
-        Dim nativeMatrix As GpMatrix
-        If SetStatus(br.GetTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
+        Dim result As Matrix = New Matrix()
+        If SetStatus(br.GetTransform(GetNative(result))) = Ok Then Set Transform = result
     End Property
     
     Function GetTransform(outMatrix As Matrix) As GpStatus _

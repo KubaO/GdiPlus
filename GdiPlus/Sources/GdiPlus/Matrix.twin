@@ -81,9 +81,10 @@ Class Matrix
         SetStatus(mx.SetOffset(ofs))
     End Property
     
+    ' A copy, as Transform of the other classes is. Inside this getter Me is its return value.
     Property Get Me() As Matrix _
         Implements ITransformable.Transform
-        Return Me
+        Return Clone()
     End Property
     
     Property Let Me(newValue As Matrix) _
