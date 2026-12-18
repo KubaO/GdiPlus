@@ -70,8 +70,9 @@ Class LinearGradientBrush
     End Function
     
     Property Get LinearColors() As Color()
-        Dim result(2) As Color
-        SetStatus(br.GetLinearColors(result(1)))
+        ' The start colour, then the end colour, from index 0.
+        Dim result(0 To 1) As Color
+        SetStatus(br.GetLinearColors(result(0)))
         If LastResult = Ok Then LinearColors = result
     End Property
         

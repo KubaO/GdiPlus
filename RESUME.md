@@ -38,41 +38,40 @@ how to run the cases, and `test/package-tests/GdiPlus/` holds the cases.
 
 ## The work left, in order
 
-1. **Colours, the test cases** (decision 2). The package compiles with the new colour API:
-   `Colors.<Name>` (a `[MustBeQualified]` property returning a `Color`), `ColorFromARGB`,
-   `ColorFromVB`, `Color.ToVB`, `Color()` as opaque black, palette entries as `Color`, and the VB
-   syntax of `VBGraphics` (`Line`, `Circle`, `PSet`) taking a VB colour. The test project's cases
-   still use the old spellings (`CColor.`, `SolidBrush(vbRed)`, `.RGB`, `UseTransparentAlpha`):
-   rewrite them, run them against the local tree, and check each colour case's meaning survives.
-   Where the rewritten cases live while 0.9.45.0 is still the published version is the owner's
-   question (see the documentation repository's `WIP.GdiPlus.md`).
-2. **Names** (decision 5): rename the classes, their factory functions and the modules
+1. **Names** (decision 5): rename the classes, their factory functions and the modules
    `GdipFont` and `GdipImage` if they then read wrongly. Compile case `NewFontWithoutPrefix` and
    run-time case `Font_VariableDeclaredAsFont` check this.
-3. **Constructors**: a form that takes a handle becomes a named factory (`FromHBITMAP`,
+2. **Constructors**: a form that takes a handle becomes a named factory (`FromHBITMAP`,
    `FromHdc`), not an overload of `New`. Each factory function is one `Return New X(...)`, and
-   none may call itself (`HatchBrush(...)`, `GdiPlusUser.TestControlNoICM` and
-   `TestControlForceBilinear` do now). The module `Native` gets a name nothing else has, since
-   it hides the `Native` property (`InstalledFontCollection.New` gets error 438). The overloads
-   told apart only by a whole-number type go: `Bitmap(64, 64)` takes the HBITMAP form,
-   `Metafile(filename)` is a type mismatch.
-4. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
+   none may call itself (`GdiPlusUser.TestControlNoICM` and `TestControlForceBilinear` do now).
+   The module `Native` gets a name nothing else has, since it hides the `Native` property
+   (`InstalledFontCollection.New` gets error 438). The overloads told apart only by a
+   whole-number type go: `Bitmap(64, 64)` takes the HBITMAP form, `Metafile(filename)` is a type
+   mismatch.
+3. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
    their own status.
-5. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
+4. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
    `Transform` getter, `Graphics.Clip`, `GraphicsPath.PathData`, `Pen.CustomEndCap` and
    `ArrowCap.Clone`.
-6. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
-   blends, `Image.Save` with encoder parameters, palettes, and the codec lists that never return.
-   `StringFormat.GetTabStops` and the indexed `ASCII` property of the property items count from
-   1 today.
-7. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+5. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
+   blends (`SurroundColors`, the interpolation colours), `Image.Save` with encoder parameters,
+   palettes, and the codec lists that never return. `StringFormat.GetTabStops` and the indexed
+   `ASCII` property of the property items count from 1 today.
+6. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end.
-8. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+7. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-9. **The samples, `README.md`, `Documentation/index.md` and `CLAUDE.md`** follow the API. Update
-   `CLAUDE.md`'s version, its architecture notes (the 1-based arrays, the default strategy) and
-   `GdiPlus/CHANGELOG.md` when the version is set.
+8. **The samples, `README.md`, `Documentation/index.md` and `CLAUDE.md`** follow the API,
+   starting with the colour API that is in place. Update `CLAUDE.md`'s version, its architecture notes (the 1-based arrays,
+   the default strategy, `CColor`) and `GdiPlus/CHANGELOG.md` when the version is set.
+
+Each step also rewrites its test cases on the documentation repository's `gdiplus-rework` branch
+(worktree `.claude/worktrees/gdiplus-rework`), where the cases already use the colour API. That
+branch's section pages still document 0.9.45.0, so its `check_package_tests.mjs` fails until the
+section is rewritten for the new version: `CColor.md` becomes a page for `Colors`, the `Long`
+colour forms leave the brush, `Pen`, `Graphics`, `ImageAttributes`, `Color` and `VBGraphics` pages,
+and the markers name the renamed cases.
 
 ## What to watch for
 

@@ -62,7 +62,7 @@ End Class
 
 Module GdipHatch
     Function HatchBrush(ByVal hatchStyle As GpHatchStyle, ByVal foreColor As Color, ByVal backColor As Color) As HatchBrush
-        Return HatchBrush(hatchStyle, foreColor, backColor)
+        Return New HatchBrush(hatchStyle, foreColor, backColor)
     End Function
 
     Type GpHatch
