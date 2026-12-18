@@ -462,8 +462,54 @@ Module GdipMetafile
     Public Declare PtrSafe Function GdipGetMetafileHeaderFromStream Lib "gdiplus" (ByVal stream As GDIP_IStream, header As MetafileHeader) As GpStatus
     [UseGetLastError(False)]
     Public Declare PtrSafe Function GdipEmfToWmfBits Lib "gdiplus" (ByVal hemf As LongPtr, ByVal cbData16 As Long, pData16 As Byte, ByVal iMapMode As Long, ByVal eFlags As Long) As Long
+    ' gdiplus.dll exports GdipCreateStreamOnFile, but it returns NotImplemented for any argument, so
+    ' the stream is made by the Shell instead. access takes GENERIC_READ and GENERIC_WRITE, as the
+    ' flat API's does: read alone opens an existing file; any write access creates the file, or
+    ' empties one that exists. The file is shared for reading, not for writing.
+    Public Function GdipCreateStreamOnFile(ByVal filename As LongPtr, ByVal access As Long, stream As GDIP_IStream) As GpStatus
+        Set stream = Nothing
+        If filename = 0 Then Return InvalidParameter
+        Dim mode As Long, create As Long
+        Select Case access
+            Case GDIP_GENERIC_READ
+                mode = GDIP_STGM_READ Or GDIP_STGM_SHARE_DENY_WRITE
+            Case GDIP_GENERIC_WRITE
+                mode = GDIP_STGM_WRITE Or GDIP_STGM_SHARE_DENY_WRITE Or GDIP_STGM_CREATE
+                create = 1
+            Case GDIP_GENERIC_READ Or GDIP_GENERIC_WRITE
+                mode = GDIP_STGM_READWRITE Or GDIP_STGM_SHARE_DENY_WRITE Or GDIP_STGM_CREATE
+                create = 1
+            Case Else
+                Return InvalidParameter
+        End Select
+        Dim hr As Long = SHCreateStreamOnFileEx(filename, mode, GDIP_FILE_ATTRIBUTE_NORMAL, create, 0, stream)
+        Select Case hr
+            Case 0: Return Ok
+            Case GDIP_E_INVALIDARG: Return InvalidParameter
+            Case GDIP_E_OUTOFMEMORY: Return OutOfMemory
+            Case GDIP_HR_FILE_NOT_FOUND, GDIP_HR_PATH_NOT_FOUND: Return FileNotFound
+            Case GDIP_HR_ACCESS_DENIED, GDIP_HR_SHARING_VIOLATION: Return AccessDenied
+            Case Else: Return Win32Error
+        End Select
+    End Function
+
     [UseGetLastError(False)]
-    Public Declare PtrSafe Function GdipCreateStreamOnFile Lib "gdiplus" (ByVal filename As LongPtr, ByVal access As Long, stream As GDIP_IStream) As GpStatus
+    Private Declare PtrSafe Function SHCreateStreamOnFileEx Lib "shlwapi" (ByVal pszFile As LongPtr, ByVal grfMode As Long, ByVal dwAttributes As Long, ByVal fCreate As Long, ByVal pstmTemplate As LongPtr, ppstm As GDIP_IStream) As Long
+
+    Private Const GDIP_GENERIC_READ As Long = &H80000000
+    Private Const GDIP_GENERIC_WRITE As Long = &H40000000
+    Private Const GDIP_STGM_READ As Long = &H0
+    Private Const GDIP_STGM_WRITE As Long = &H1
+    Private Const GDIP_STGM_READWRITE As Long = &H2
+    Private Const GDIP_STGM_SHARE_DENY_WRITE As Long = &H20
+    Private Const GDIP_STGM_CREATE As Long = &H1000&
+    Private Const GDIP_FILE_ATTRIBUTE_NORMAL As Long = &H80
+    Private Const GDIP_E_INVALIDARG As Long = &H80070057
+    Private Const GDIP_E_OUTOFMEMORY As Long = &H8007000E
+    Private Const GDIP_HR_FILE_NOT_FOUND As Long = &H80070002
+    Private Const GDIP_HR_PATH_NOT_FOUND As Long = &H80070003
+    Private Const GDIP_HR_ACCESS_DENIED As Long = &H80070005
+    Private Const GDIP_HR_SHARING_VIOLATION As Long = &H80070020
     
     Private Enum GDIP_MappingModes
         MM_TEXT = 1
