@@ -136,7 +136,7 @@ Class Pen
         Return SetStatus(pn.MultiplyTransform(GetNative(matrix), order))
     End Function
     
-    Function TranslateTransform(ByVal delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+    Function TranslateTransform(delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
         Return SetStatus(pn.TranslateTransform(delta.X, delta.Y, order))
     End Function
     

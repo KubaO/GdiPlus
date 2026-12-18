@@ -99,7 +99,7 @@ Class GraphicsPath
         SetStatus(pa.GetPathLastPoint(LastPoint))
     End Property
     
-    Function AddLine(ByVal pt1 As GpPointF, ByVal pt2 As GpPointF) As GpStatus
+    Function AddLine(pt1 As GpPointF, pt2 As GpPointF) As GpStatus
         Return SetStatus(pa.AddLineP(pt1, pt2))
     End Function
     
@@ -139,7 +139,7 @@ Class GraphicsPath
         Return SetStatus(pa.AddArcI(x, y, width, height, startAngle, sweepAngle))
     End Function
     
-    Function AddBezier(ByVal pt1 As GpPointF, ByVal pt2 As GpPointF, ByVal pt3 As GpPointF, ByVal pt4 As GpPointF) As GpStatus
+    Function AddBezier(pt1 As GpPointF, pt2 As GpPointF, pt3 As GpPointF, pt4 As GpPointF) As GpStatus
         Return SetStatus(pa.AddBezierP(pt1, pt2, pt3, pt4))
     End Function
     
@@ -151,7 +151,7 @@ Class GraphicsPath
         Return SetStatus(pa.AddBeziers(points))
     End Function
         
-    Function AddBezier(ByVal pt1 As GpPoint, ByVal pt2 As GpPoint, ByVal pt3 As GpPoint, ByVal pt4 As GpPoint) As GpStatus
+    Function AddBezier(pt1 As GpPoint, pt2 As GpPoint, pt3 As GpPoint, pt4 As GpPoint) As GpStatus
         Return SetStatus(pa.AddBezierPI(pt1, pt2, pt3, pt4))
     End Function
     
@@ -351,7 +351,7 @@ Class GraphicsPath
         Return SetStatus(pa.GetPointsI(points))
     End Function
             
-    Function IsVisible(ByVal point As GpPointF, Optional g As Graphics) As Boolean
+    Function IsVisible(point As GpPointF, Optional g As Graphics) As Boolean
         SetStatus(pa.IsVisibleP(point, GetNative(g), IsVisible))
     End Function
     
@@ -359,7 +359,7 @@ Class GraphicsPath
         SetStatus(pa.IsVisible(x, y, GetNative(g), IsVisible))
     End Function
 
-    Function IsVisible(ByVal point As GpPoint, Optional g As Graphics) As Boolean
+    Function IsVisible(point As GpPoint, Optional g As Graphics) As Boolean
         SetStatus(pa.IsVisiblePI(point, GetNative(g), IsVisible))
     End Function
     
@@ -367,7 +367,7 @@ Class GraphicsPath
         SetStatus(pa.IsVisibleI(x, y, GetNative(g), IsVisibleI))
     End Function
         
-    Function IsOutlineVisible(ByVal point As GpPointF, pen As Pen, Optional g As Graphics) As Boolean
+    Function IsOutlineVisible(point As GpPointF, pen As Pen, Optional g As Graphics) As Boolean
         SetStatus(pa.IsOutlineVisibleP(point, GetNative(pen), GetNative(g), IsOutlineVisible))
     End Function
     
@@ -375,7 +375,7 @@ Class GraphicsPath
         SetStatus(pa.IsOutlineVisible(x, y, GetNative(pen), GetNative(g), IsOutlineVisible))
     End Function
     
-    Function IsOutlineVisible(ByVal point As GpPoint, pen As Pen, Optional g As Graphics) As Boolean
+    Function IsOutlineVisible(point As GpPoint, pen As Pen, Optional g As Graphics) As Boolean
         SetStatus(pa.IsOutlineVisiblePI(point, GetNative(pen), GetNative(g), IsOutlineVisible))
     End Function
     
@@ -566,7 +566,7 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function GetPathLastPoint Lib "gdiplus" Alias "GdipGetPathLastPoint" (ByVal Me As GpPath, lastPoint As GpPointF) As GpStatus
         
-        Function AddLineP(ByVal pt1 As GpPointF, ByVal pt2 As GpPointF) As GpStatus
+        Function AddLineP(pt1 As GpPointF, pt2 As GpPointF) As GpStatus
             Return Me.AddLine(pt1.X, pt1.Y, pt2.X, pt2.Y)
         End Function
         
@@ -574,7 +574,7 @@ Module GdipGraphicsPath
             Return Me.AddLines2(ByVal ArrayPtr(points), ArrayLen(points))
         End Function
 
-        Function AddLinePI(ByVal pt1 As GpPoint, ByVal pt2 As GpPoint) As GpStatus
+        Function AddLinePI(pt1 As GpPoint, pt2 As GpPoint) As GpStatus
             Return Me.AddLineI(pt1.X, pt1.Y, pt2.X, pt2.Y)
         End Function
         
@@ -604,11 +604,11 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function AddArcI Lib "gdiplus" Alias "GdipAddPathArcI" (ByVal Me As GpPath, ByVal X&, ByVal Y&, ByVal Width&, ByVal Height&, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         
-        Function AddBezierP(ByVal pt1 As GpPointF, ByVal pt2 As GpPointF, ByVal pt3 As GpPointF, ByVal pt4 As GpPointF) As GpStatus
+        Function AddBezierP(pt1 As GpPointF, pt2 As GpPointF, pt3 As GpPointF, pt4 As GpPointF) As GpStatus
             Return Me.AddBezier(pt1.X, pt1.Y, pt2.X, pt2.Y, pt3.X, pt3.Y, pt4.X, pt4.Y)
         End Function
 
-        Function AddBezierPI(ByVal pt1 As GpPoint, ByVal pt2 As GpPoint, ByVal pt3 As GpPoint, ByVal pt4 As GpPoint) As GpStatus
+        Function AddBezierPI(pt1 As GpPoint, pt2 As GpPoint, pt3 As GpPoint, pt4 As GpPoint) As GpStatus
             Return Me.AddBezierI(pt1.X, pt1.Y, pt2.X, pt2.Y, pt3.X, pt3.Y, pt4.X, pt4.Y)
         End Function
         
@@ -759,7 +759,7 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function AddPath Lib "gdiplus" Alias "GdipAddPathPath" (ByVal Me As GpPath, ByVal addingPath As GpPath, ByVal bConnect&) As GpStatus
         
-        Function AddString(ByVal string$, family As GpFontFamily, ByVal style&, ByVal emSize!, ByVal origin As GpPointF, format As GpStringFormat) As GpStatus
+        Function AddString(ByVal string$, family As GpFontFamily, ByVal style&, ByVal emSize!, origin As GpPointF, format As GpStringFormat) As GpStatus
             Dim rect As GpRectF = GpRectF(origin.X, origin.Y, 0.0!, 0.0!)
             Return Me.AddStringX(string, Len(string), family, style, emSize, rect, format)
         End Function
@@ -768,7 +768,7 @@ Module GdipGraphicsPath
             Return Me.AddStringX(string, Len(string), family, style, emSize, layoutRect, format)
         End Function
         
-        Function AddStringI(ByVal string$, family As GpFontFamily, ByVal style&, ByVal emSize!, ByVal origin As GpPoint, format As GpStringFormat) As GpStatus
+        Function AddStringI(ByVal string$, family As GpFontFamily, ByVal style&, ByVal emSize!, origin As GpPoint, format As GpStringFormat) As GpStatus
             Dim rect As GpRect = GpRect(origin.X, origin.Y, 0, 0)
             Return Me.AddStringXI(string, Len(string), family, style, emSize, rect, format)
         End Function
@@ -785,7 +785,7 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function Outline Lib "gdiplus" Alias "GdipWindingModeOutline" (ByVal Me As GpPath, ByVal matrix As GpMatrix, Optional ByVal flatness! = 0.25) As GpStatus
         
-        Function IsVisibleP(ByVal point As GpPointF, ByVal g As GpGraphics, result As Boolean) As GpStatus
+        Function IsVisibleP(point As GpPointF, ByVal g As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsVisible(point.X, point.Y, g, result)
         End Function
 
@@ -796,7 +796,7 @@ Module GdipGraphicsPath
             Return status
         End Function
 
-        Function IsVisiblePI(ByVal point As GpPoint, ByVal g As GpGraphics, result As Boolean) As GpStatus
+        Function IsVisiblePI(point As GpPoint, ByVal g As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsVisibleI(point.X, point.Y, g, result)
         End Function
 
@@ -812,7 +812,7 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function IsVisiblePointI Lib "gdiplus" Alias "GdipIsVisiblePathPointI" (ByVal Me As GpPath, ByVal X&, ByVal Y&, ByVal Graphics As GpGraphics, result As GDIP_BOOL) As GpStatus
 
-        Function IsOutlineVisibleP(ByVal pt As GpPointF, pen As GpPen, gr As GpGraphics, result As Boolean) As GpStatus
+        Function IsOutlineVisibleP(pt As GpPointF, pen As GpPen, gr As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsOutlineVisible(pt.X, pt.Y, pen, gr, result)
         End Function
 
@@ -823,7 +823,7 @@ Module GdipGraphicsPath
             Return status
         End Function
 
-        Function IsOutlineVisiblePI(ByVal pt As GpPoint, pen As GpPen, gr As GpGraphics, result As Boolean) As GpStatus
+        Function IsOutlineVisiblePI(pt As GpPoint, pen As GpPen, gr As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsOutlineVisibleI(pt.X, pt.Y, pen, gr, result)
         End Function
 

@@ -124,7 +124,7 @@ Class VBGraphics
         
     [Description("Sets the current position, in world units. It is used for Print," & vbcrlf _
         & "and for Line when the starting coordinates are not given.")]
-    Property Let Current(ByVal pt As GpPointF)
+    Property Let Current(pt As GpPointF)
         pos = pt
     End Property
 

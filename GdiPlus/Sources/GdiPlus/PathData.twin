@@ -58,7 +58,7 @@ Class PathData
         If IsIndex(index) Then Return pd.TypedPoint(index)
     End Property
         
-    Property Let Point(ByVal index&, ByVal point As GpPointF)
+    Property Let Point(ByVal index&, point As GpPointF)
         If IsIndex(index) Then pd.Point(index) = point
     End Property
 
@@ -159,7 +159,7 @@ Module GdipPathData
             TypedPoint.type = Me.Type(index)
         End Property
         
-        Property Let Point(ByVal index&, ByVal point As GpPointF)
+        Property Let Point(ByVal index&, point As GpPointF)
             Dim dst As LongPtr = Me.Points + index * LenB(Of GpPointF)
             vbaCopyBytesRef(LenB(Of GpPointF), ByVal dst, point)
         End Property

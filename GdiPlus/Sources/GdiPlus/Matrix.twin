@@ -19,11 +19,11 @@ Class Matrix
         SetStatus(mx.CreateFromElementsInto(m11, m12, m21, m22, dx, dy, mx))
     End Sub
     
-    Sub New(rect As GpRectF, ByVal dstplg As GpPointF)
+    Sub New(rect As GpRectF, dstplg As GpPointF)
         SetStatus(mx.CreateFromRectPointInto(rect, dstplg, mx))
     End Sub
 
-    Sub New(rect As GpRect, ByVal dstplg As GpPoint)
+    Sub New(rect As GpRect, dstplg As GpPoint)
         SetStatus(mx.CreateFromRectPointIntoI(rect, dstplg, mx))
     End Sub
 
@@ -77,7 +77,7 @@ Class Matrix
         SetStatus(mx.SetOffsetY(ofsY))
     End Property
 
-    Property Let Offset(ByVal ofs As GpPointF)
+    Property Let Offset(ofs As GpPointF)
         SetStatus(mx.SetOffset(ofs))
     End Property
     
@@ -116,7 +116,7 @@ Class Matrix
         Return SetStatus(mx.Translate(offsetX, offsety, order))
     End Function
     
-    Function Translate(ByVal offset As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function Translate(offset As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.TranslateTransform
         Return SetStatus(mx.TranslateP(offset, order))
     End Function
@@ -131,7 +131,7 @@ Class Matrix
         Return SetStatus(mx.Rotate(angle, order))
     End Function
     
-    Function RotateAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function RotateAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.RotateTransformAt
         Return SetStatus(mx.RotateAt(angle, center, order))
     End Function
@@ -208,11 +208,11 @@ Module GdipMatrix
         Return New Matrix(m11, m12, m21, m22, dx, dy)
     End Function
     
-    Function Matrix(rect As GpRectF, ByVal dstplg As GpPointF) As Matrix
+    Function Matrix(rect As GpRectF, dstplg As GpPointF) As Matrix
         Return New Matrix(rect, dstplg)
     End Function
     
-    Function Matrix(rect As GpRect, ByVal dstplg As GpPoint) As Matrix
+    Function Matrix(rect As GpRect, dstplg As GpPoint) As Matrix
         Return New Matrix(rect, dstplg)
     End Function
     
@@ -283,7 +283,7 @@ Module GdipMatrix
             Return SetOffsetImpl(Me, False, 0!, True, ofsY)
         End Function
         
-        Function SetOffset(ByVal ofs As GpPointF) As GpStatus
+        Function SetOffset(ofs As GpPointF) As GpStatus
             Return SetOffsetImpl(Me, True, ofs.X, True, ofs.Y)
         End Function
         
@@ -299,7 +299,7 @@ Module GdipMatrix
             Return Me.SetElements2(1, 0, 0, 1, 0, 0)
         End Function
         
-        Function TranslateP(ByVal by As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function TranslateP(by As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return Me.Translate(by.X, by.Y, order)
         End Function
         
@@ -369,7 +369,7 @@ Module GdipMatrix
         [UseGetLastError(False)]
         Public Declare PtrSafe Function Shear Lib "gdiplus" Alias "GdipShearMatrix" (ByVal Me As GpMatrix, ByVal shearX As Single, ByVal shearY As Single, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
 
-        Function RotateAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function RotateAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return RotateAtImpl(Me, angle, center, order)
         End Function
         

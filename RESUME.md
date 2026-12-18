@@ -75,6 +75,9 @@ the rules for the test cases while the API changes.
     negative, and error 5 for more than 2 * Pi or a negative radius. Two things differ from VB:
     from 0 to 2 * Pi is the whole circle, where VB6 draws one pixel, and a line of `DrawWidth` 1
     includes its last pixel. A translucent **ForeColor** is drawn twice along the edge of `BF`;
+  - give the points, sizes and rectangles as taken by reference in every syntax line, without
+    `ByVal`, and drop the advice to copy an element of an array into a variable before it is passed
+    as a point or a size; calling a method of an element still needs the copy;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -109,13 +112,7 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
-   `GpPointF`): check the compiler's UDT leads in the documentation
-   repository's `WIP.BugHunt.md` on the current BETA before writing a workaround. `DrawImage`
-   with three points and a source part fails on win64 as well. Two crashes met in the arrays step
-   came from a structure of 16 bytes passed `ByVal`, and went when it was passed by reference:
-   try that first, as C++ takes these structures by reference.
-2. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
+1. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
    0.9.45.0, so a run does not list them. But for the matrix, no cause has been
    looked for, nor whether the case is right:
    - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
@@ -123,11 +120,13 @@ against this tree before it is committed.
    - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`: not tried, but
      `GdipCreateMatrix3` takes an array of three points, the corners of a parallelogram, and the
      package passes one, so GDI+ reads beyond it;
-   - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`;
+   - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`: not tried, but `pIAbort As Any` passes
+     the address of the variable, not the object, and C++'s `GdiplusAbort` has no `IUnknown`, so
+     GDI+ calls the first method of the table, which is `QueryInterface` in a twinBASIC object;
    - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
      `Function_VersionFormGivesThatVersion` (win32), `ModuleFunctions_HookAndUnhook...`, and
      `NotificationHookProc_DoesNotWriteBeyondTheToken` (win64).
-3. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+2. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -171,7 +170,7 @@ documentation repository:
   each run's `result.json` (the log's last lines name the folder) holds every case, under
   `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
   in the run before may fail. The last step's run ended with nothing broken,
-  and 26 of its 1250 results failing: the cases that steps 1 and 2 name, and no other.
+  and 21 of its 1256 results failing: the cases that step 1 names, and no other.
 - **A few cases** take half a minute: stage the test project with the package embedded, as
   `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
   --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
@@ -232,10 +231,15 @@ documentation repository:
   `As Any`.
 - **A count that GDI+ takes by value, declared without `ByVal`**, hands GDI+ an address: that was
   why no `GraphicsPath` could be made from points.
+- **A structure of more than 4 bytes is taken by reference, never `ByVal`**: the points, sizes and
+  rectangles above all, in public methods and native ones. A 32-bit build corrupts the stack when
+  the argument for a `ByVal` one is an element of an array, or is itself a parameter taken by
+  reference, and the caller crashes or never returns (the entry
+  `udt-array-element-byval-argument-stack` of the documentation repository's
+  `BUGS-TO-REPORT.md`). `Color` and the handle types fit in 4 bytes there, and stay `ByVal`; so
+  does the GUID of `GdipCreateEffect`, which the C function takes by value.
 - **An element of an array of a user-defined type** goes into a variable before a method of it is
-  called or it is passed `ByVal`: both crash or never return in a 32-bit build (the entries
-  `udt-array-element-...` of the documentation repository's `BUGS-TO-REPORT.md`). A public method
-  takes such a structure by reference where it can, as `FrameCount` and `SelectActiveFrame` do.
+  called: the call crashes (the entry `udt-array-element-method-call-crash`).
 - **A method of a user-defined type cannot use a fixed-size local array**: `Dim elts(0 To 5)`
   there is TB5078 wherever `elts` is used. Put the code into a function of the module, as
   `GetOffsetImpl` is. A dynamic array works.

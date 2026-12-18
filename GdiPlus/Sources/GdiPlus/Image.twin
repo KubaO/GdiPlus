@@ -131,7 +131,7 @@ Class GdiPlusImage
     
     '---------------------------------------------------------------'    
 
-    Function GetThumbnail(ByVal thumbSize As GpSize, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
+    Function GetThumbnail(thumbSize As GpSize, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
         Dim thumbImage As GpImage
         If SetStatus(im.GetThumbnail(thumbSize, thumbImage, callback, callbackData)) = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage)
     End Function
@@ -317,7 +317,7 @@ Module GdipImage
         [UseGetLastError(False)]
         Declare PtrSafe Function SetPalette Lib "gdiplus" Alias "GdipSetImagePalette" (ByVal Me As GpImage, palette As ColorPalette) As GpStatus
         
-        Function GetThumbnail(ByVal thumbSize As GpSize, thumbImage As GpImage, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
+        Function GetThumbnail(thumbSize As GpSize, thumbImage As GpImage, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
             Return Me.GetThumbnail2(thumbSize.Width, thumbSize.Height, thumbImage, callback, callbackData)
         End Function
         [UseGetLastError(False)]

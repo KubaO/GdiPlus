@@ -18,11 +18,11 @@ Class LinearGradientBrush
         SetStatus(br.CreateIntoI(rect.TopLeft, rect.BottomRight, color1, color2, WrapModeTile, br))
     End Sub
     
-    Sub New(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color)
+    Sub New(point1 As GpPointF, point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateInto(point1, point2, color1, color2, WrapModeTile, br))
     End Sub
     
-    Sub New(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color)
+    Sub New(point1 As GpPoint, point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateIntoI(point1, point2, color1, color2, WrapModeTile, br))
     End Sub
     
@@ -190,7 +190,7 @@ Class LinearGradientBrush
         Return SetStatus(br.MultiplyTransform(GetNative(matrix), order))
     End Function
     
-    Function TranslateTransform(ByVal delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function TranslateTransform(delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.TranslateTransform
         Return SetStatus(br.TranslateTransform(delta.X, delta.Y, order))
     End Function
@@ -210,7 +210,7 @@ Class LinearGradientBrush
         Return SetStatus(br.RotateTransform(angle, order))
     End Function
     
-    Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.RotateTransformAt
         Return SetStatus(br.RotateTransformAt(angle, center, order))
     End Function
@@ -247,11 +247,11 @@ Module GdipLineGradient
         Return New LinearGradientBrush(rect, color1, color2)
     End Function
     
-    Function LinearGradientBrush(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
+    Function LinearGradientBrush(point1 As GpPointF, point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(point1, point2, color1, color2)
     End Function
 
-    Function LinearGradientBrush(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
+    Function LinearGradientBrush(point1 As GpPoint, point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(point1, point2, color1, color2)
     End Function
 
@@ -282,11 +282,11 @@ Module GdipLineGradient
             Me.Native = 0
         End Function
         
-        Function Create(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color, ByVal wrapMode As GpWrapMode) As GpStatus
+        Function Create(point1 As GpPointF, point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color, ByVal wrapMode As GpWrapMode) As GpStatus
             Return Me.CreateInto(point1, point2, color1, color2, wrapMode, Me)
         End Function
 
-        Function CreateI(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color, ByVal wrapMode As GpWrapMode) As GpStatus
+        Function CreateI(point1 As GpPoint, point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color, ByVal wrapMode As GpWrapMode) As GpStatus
             Return Me.CreateIntoI(point1, point2, color1, color2, wrapMode, Me)
         End Function
         
@@ -374,7 +374,7 @@ Module GdipLineGradient
         [UseGetLastError(False)]
         Declare PtrSafe Function RotateTransform Lib "gdiplus" Alias "GdipRotateLineTransform" (ByVal Me As GpLineGradient, ByVal angle As Single, ByVal order As GpMatrixOrder) As GpStatus
         
-        Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return RotateAtImpl(Me, angle, center, order)
         End Function
         

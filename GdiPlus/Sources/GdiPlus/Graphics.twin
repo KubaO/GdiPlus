@@ -103,7 +103,7 @@ Class Graphics
     ' Rendering modes
     '------------------------------------------------------------------------
     
-    Property Let RenderingOrigin(ByVal origin As GpPoint)
+    Property Let RenderingOrigin(origin As GpPoint)
         SetStatus(gr.SetRenderingOriginP(origin))
     End Property
     
@@ -210,7 +210,7 @@ Class Graphics
         Return SetStatus(gr.TranslateWorldTransform(dx, dy, order))
     End Function
     
-    Function TranslateTransform(ByVal offset As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function TranslateTransform(offset As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.TranslateTransform
         Return SetStatus(gr.TranslateWorldTransformP(offset, order))
     End Function
@@ -225,7 +225,7 @@ Class Graphics
         Return SetStatus(gr.RotateWorldTransform(angle, order))
     End Function
     
-    Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.RotateTransformAt
         Return SetStatus(gr.RotateTransformAt(angle, center, order))
     End Function
@@ -288,7 +288,7 @@ Class Graphics
         Return SetStatus(gr.DrawLine(GetNative(pen), x1, y1, x2, y2))
     End Function
     
-    Function DrawLine(pen As Pen, ByVal pt1 As GpPointF, ByVal pt2 As GpPointF) As GpStatus
+    Function DrawLine(pen As Pen, pt1 As GpPointF, pt2 As GpPointF) As GpStatus
         Return SetStatus(gr.DrawLineP(GetNative(pen), pt1, pt2))
     End Function
     
@@ -304,7 +304,7 @@ Class Graphics
         Return SetStatus(gr.DrawLineI(GetNative(pen), x1, y1, x2, y2))
     End Function
     
-    Function DrawLine(pen As Pen, ByVal pt1 As GpPoint, ByVal pt2 As GpPoint) As GpStatus
+    Function DrawLine(pen As Pen, pt1 As GpPoint, pt2 As GpPoint) As GpStatus
         Return SetStatus(gr.DrawLinePI(GetNative(pen), pt1, pt2))
     End Function
 
@@ -322,7 +322,7 @@ Class Graphics
         Return SetStatus(gr.DrawArc(GetNative(pen), x, y, width, height, startAngle, sweepAngle))
     End Function
 
-    Function DrawArc(pen As Pen, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function DrawArc(pen As Pen, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.DrawArcPS(GetNative(pen), pt, size, startAngle, sweepAngle))
     End Function
     
@@ -334,7 +334,7 @@ Class Graphics
         Return SetStatus(gr.DrawArcI(GetNative(pen), x, y, width, height, startAngle, sweepAngle))
     End Function
     
-    Function DrawArc(pen As Pen, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function DrawArc(pen As Pen, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.DrawArcPSI(GetNative(pen), pt, size, startAngle, sweepAngle))
     End Function
     
@@ -349,7 +349,7 @@ Class Graphics
         Return SetStatus(gr.DrawBezier(GetNative(pen), x1, y1, x2, y2, x3, y3, x4, y4))
     End Function
 
-    Function DrawBezier(pen As Pen, ByVal pt1 As GpPointF, ByVal pt2 As GpPointF, ByVal pt3 As GpPointF, ByVal pt4 As GpPointF) As GpStatus
+    Function DrawBezier(pen As Pen, pt1 As GpPointF, pt2 As GpPointF, pt3 As GpPointF, pt4 As GpPointF) As GpStatus
         Return SetStatus(gr.DrawBezierP(GetNative(pen), pt1, pt2, pt3, pt4))
     End Function
     
@@ -361,7 +361,7 @@ Class Graphics
         Return SetStatus(gr.DrawBezierI(GetNative(pen), x1, y1, x2, y2, x3, y3, x4, y4))
     End Function
 
-    Function DrawBezier(pen As Pen, ByVal pt1 As GpPoint, ByVal pt2 As GpPoint, ByVal pt3 As GpPoint, ByVal pt4 As GpPoint) As GpStatus
+    Function DrawBezier(pen As Pen, pt1 As GpPoint, pt2 As GpPoint, pt3 As GpPoint, pt4 As GpPoint) As GpStatus
         Return SetStatus(gr.DrawBezierPI(GetNative(pen), pt1, pt2, pt3, pt4))
     End Function
     
@@ -375,7 +375,7 @@ Class Graphics
         Return SetStatus(gr.DrawRectangleR(GetNative(pen), rect))
     End Function
 
-    Function DrawRectangle(pen As Pen, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+    Function DrawRectangle(pen As Pen, pt As GpPointF, size As GpSizeF) As GpStatus
         Return SetStatus(gr.DrawRectanglePS(GetNative(pen), pt, size))
     End Function
     
@@ -391,7 +391,7 @@ Class Graphics
         Return SetStatus(gr.DrawRectangleRI(GetNative(pen), rect))
     End Function
 
-    Function DrawRectangle(pen As Pen, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+    Function DrawRectangle(pen As Pen, pt As GpPoint, size As GpSize) As GpStatus
         Return SetStatus(gr.DrawRectanglePSI(GetNative(pen), pt, size))
     End Function
     
@@ -409,7 +409,7 @@ Class Graphics
         Return SetStatus(gr.DrawEllipseR(GetNative(pen), rect))
     End Function
 
-    Function DrawEllipse(pen As Pen, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+    Function DrawEllipse(pen As Pen, pt As GpPointF, size As GpSizeF) As GpStatus
         Return SetStatus(gr.DrawEllipsePS(GetNative(pen), pt, size))
     End Function
     
@@ -421,7 +421,7 @@ Class Graphics
         Return SetStatus(gr.DrawEllipseRI(GetNative(pen), rect))
     End Function
 
-    Function DrawEllipse(pen As Pen, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+    Function DrawEllipse(pen As Pen, pt As GpPoint, size As GpSize) As GpStatus
         Return SetStatus(gr.DrawEllipsePSI(GetNative(pen), pt, size))
     End Function
     
@@ -435,7 +435,7 @@ Class Graphics
         Return SetStatus(gr.DrawPieR(GetNative(pen), rect, startAngle, sweepAngle))
     End Function
 
-    Function DrawPie(pen As Pen, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function DrawPie(pen As Pen, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.DrawPiePS(GetNative(pen), pt, size, startAngle, sweepAngle))
     End Function
     
@@ -447,7 +447,7 @@ Class Graphics
         Return SetStatus(gr.DrawPieRI(GetNative(pen), rect, startAngle, sweepAngle))
     End Function
 
-    Function DrawPie(pen As Pen, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function DrawPie(pen As Pen, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.DrawPiePSI(GetNative(pen), pt, size, startAngle, sweepAngle))
     End Function
     
@@ -527,7 +527,7 @@ Class Graphics
         Return SetStatus(gr.FillRectangleR(GetNative(brush), rect))
     End Function
 
-    Function FillRectangle(brush As Brush, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+    Function FillRectangle(brush As Brush, pt As GpPointF, size As GpSizeF) As GpStatus
         Return SetStatus(gr.FillRectanglePS(GetNative(brush), pt, size))
     End Function
     
@@ -543,7 +543,7 @@ Class Graphics
         Return FillRectangleI(brush, rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top)
     End Function
 
-    Function FillRectangle(brush As Brush, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+    Function FillRectangle(brush As Brush, pt As GpPoint, size As GpSize) As GpStatus
         Return SetStatus(gr.FillRectanglePSI(GetNative(brush), pt, size))
     End Function
     
@@ -571,7 +571,7 @@ Class Graphics
         Return SetStatus(gr.FillEllipseR(GetNative(brush), rect))
     End Function
     
-    Function FillEllipse(brush As Brush, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+    Function FillEllipse(brush As Brush, pt As GpPointF, size As GpSizeF) As GpStatus
         Return SetStatus(gr.FillEllipsePS(GetNative(brush), pt, size))
     End Function
         
@@ -583,7 +583,7 @@ Class Graphics
         Return SetStatus(gr.FillEllipseRI(GetNative(brush), rect))
     End Function
     
-    Function FillEllipse(brush As Brush, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+    Function FillEllipse(brush As Brush, pt As GpPoint, size As GpSize) As GpStatus
         Return SetStatus(gr.FillEllipsePSI(GetNative(brush), pt, size))
     End Function
         
@@ -597,7 +597,7 @@ Class Graphics
         Return SetStatus(gr.FillPieR(GetNative(brush), rect, startAngle, sweepAngle))
     End Function
         
-    Function FillPie(brush As Brush, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function FillPie(brush As Brush, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.FillPiePS(GetNative(brush), pt, size, startAngle, sweepAngle))
     End Function
     
@@ -609,7 +609,7 @@ Class Graphics
         Return SetStatus(gr.FillPieRI(GetNative(brush), rect, startAngle, sweepAngle))
     End Function
     
-    Function FillPie(brush As Brush, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+    Function FillPie(brush As Brush, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         Return SetStatus(gr.FillPiePSI(GetNative(brush), pt, size, startAngle, sweepAngle))
     End Function
         
@@ -651,7 +651,7 @@ Class Graphics
         Return SetStatus(gr.DrawString(str, GetNative(font), layoutRect, GetNative(stringFormat), GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, origin As GpPointF, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringP(str, GetNative(font), origin, GetNative(brush)))
     End Function
     
@@ -659,7 +659,7 @@ Class Graphics
         Return SetStatus(gr.DrawStringXY(str, GetNative(font), x, y, GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, format As StringFormat, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, origin As GpPointF, format As StringFormat, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringPF(str, GetNative(font), origin, GetNative(format), GetNative(brush)))
     End Function
     
@@ -675,13 +675,13 @@ Class Graphics
             boundingBox, codepointsFitted, linesFilled))
     End Function
     
-    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal layoutSize As GpSizeF, format As StringFormat, _
+    Function MeasureString(ByVal str$, font As GdiPlusFont, layoutSize As GpSizeF, format As StringFormat, _
             ByRef size As GpSizeF, Optional codepointsFitted&, Optional linesFilled&) As GpStatus
         Return SetStatus(gr.MeasureStringS(str, GetNative(font), layoutSize, GetNative(format), _
             size, codepointsFitted, linesFilled))
     End Function
     
-    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, stringFormat As StringFormat, boundingBox As GpRectF) As GpStatus
+    Function MeasureString(ByVal str$, font As GdiPlusFont, origin As GpPointF, stringFormat As StringFormat, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureStringP(str, GetNative(font), origin, GetNative(stringFormat), boundingBox))
     End Function
 
@@ -689,7 +689,7 @@ Class Graphics
         Return SetStatus(gr.MeasureString2(str, GetNative(font), layoutRect, boundingBox))
     End Function
     
-    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, boundingBox As GpRectF) As GpStatus
+    Function MeasureString(ByVal str$, font As GdiPlusFont, origin As GpPointF, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureStringP2(str, GetNative(font), origin, boundingBox))
     End Function
     
@@ -718,7 +718,7 @@ Class Graphics
     
     '-----------------------------------------------------------------------'
     
-    Function DrawDriverString(ByVal str$, font As GdiPlusFont, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(ByVal str$, font As GdiPlusFont, brush As Brush, position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverString(str, GetNative(font), GetNative(brush), position, flags, GetNative(matrix)))
     End Function
 
@@ -726,7 +726,7 @@ Class Graphics
         Return SetStatus(gr.DrawDriverStringPositions(str, GetNative(font), GetNative(brush), positions, flags, GetNative(matrix)))
     End Function
 
-    Function DrawDriverString(glyphs() As Integer, font As GdiPlusFont, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(glyphs() As Integer, font As GdiPlusFont, brush As Brush, position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverGlyphs(glyphs, GetNative(font), GetNative(brush), position, flags, GetNative(matrix)))
     End Function
 
@@ -736,7 +736,7 @@ Class Graphics
 
     '-----------------------------------------------------------------------'
     
-    Function MeasureDriverString(ByVal str$, font As GdiPlusFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(ByVal str$, font As GdiPlusFont, position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverString(str, GetNative(font), position, flags, GetNative(matrix), boundingBox))
     End Function
 
@@ -744,7 +744,7 @@ Class Graphics
         Return SetStatus(gr.MeasureDriverStringPositions(str, GetNative(font), positions, flags, GetNative(matrix), boundingBox))
     End Function
     
-    Function MeasureDriverString(glyphs() As Integer, font As GdiPlusFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(glyphs() As Integer, font As GdiPlusFont, position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverGlyphs(glyphs, GetNative(font), position, flags, GetNative(matrix), boundingBox))
     End Function
 
@@ -761,13 +761,13 @@ Class Graphics
         Return SetStatus(gr.DrawCachedBitmap(GetNative(cb), x, y))
     End Function
     
-    Function DrawCachedBitmap(cb As CachedBitmap, ByVal offset As GpPoint) As GpStatus
+    Function DrawCachedBitmap(cb As CachedBitmap, offset As GpPoint) As GpStatus
         Return SetStatus(gr.DrawCachedBitmapP(GetNative(cb), offset))
     End Function
     
     '-----------------------------------------------------------------------'
     
-    Function DrawImage(image As GdiPlusImage, ByVal point As GpPointF) As GpStatus
+    Function DrawImage(image As GdiPlusImage, point As GpPointF) As GpStatus
         Return SetStatus(gr.DrawImageP(GetNative(image), point))
     End Function
         
@@ -783,7 +783,7 @@ Class Graphics
         Return SetStatus(gr.DrawImageRect(GetNative(image), x, y, width, height))
     End Function
     
-    Function DrawImage(image As GdiPlusImage, ByVal point As GpPoint) As GpStatus
+    Function DrawImage(image As GdiPlusImage, point As GpPoint) As GpStatus
         Return SetStatus(gr.DrawImagePI(GetNative(image), point))
     End Function
     
@@ -825,7 +825,7 @@ Class Graphics
     End Function
     
     Function DrawImage(image As GdiPlusImage, destPoints() As GpPointF, _
-                    srcx!, ByVal srcy!, ByVal srcwidth!, ByVal srcheight!, ByVal srcUnit As GpUnit, _
+                    ByVal srcx!, ByVal srcy!, ByVal srcwidth!, ByVal srcheight!, ByVal srcUnit As GpUnit, _
                     Optional imageAttributes As ImageAttributes, _
                     Optional ByVal callback As LongPtr = vbNullPtr, _
                     Optional ByVal callbackData As LongPtr = vbNullPtr) As GpStatus
@@ -1053,7 +1053,7 @@ Class Graphics
     
     '-----------------------------------------------------------------------'
     
-    Function TranslateClip(ByVal delta As GpPointF) As GpStatus
+    Function TranslateClip(delta As GpPointF) As GpStatus
         Return SetStatus(gr.TranslateClipP(delta))
     End Function
     
@@ -1061,7 +1061,7 @@ Class Graphics
         Return SetStatus(gr.TranslateClip(dx, dy))
     End Function
     
-    Function TranslateClip(ByVal delta As GpPoint) As GpStatus
+    Function TranslateClip(delta As GpPoint) As GpStatus
         Return SetStatus(gr.TranslateClipPI(delta))
     End Function
 
@@ -1108,7 +1108,7 @@ Class Graphics
         SetStatus(gr.IsVisiblePointI(x, y, IsVisibleI))
     End Function
 
-    Function IsVisible(ByVal point As GpPoint) As Boolean
+    Function IsVisible(point As GpPoint) As Boolean
         SetStatus(gr.IsVisiblePointPI(point, IsVisible))
     End Function
     
@@ -1300,7 +1300,7 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function ReleaseDC Lib "gdiplus" Alias "GdipReleaseDC" (ByVal Me As GpGraphics, ByVal hDC As LongPtr) As GpStatus
         
-        Function SetRenderingOriginP(ByVal pt As GpPoint) As GpStatus
+        Function SetRenderingOriginP(pt As GpPoint) As GpStatus
             Return Me.SetRenderingOrigin(pt.X, pt.Y)
         End Function
         
@@ -1308,7 +1308,7 @@ Module GdipGraphics
             Return Me.GetRenderingOrigin(pt.X, pt.Y)
         End Function
         
-        Function TranslateWorldTransformP(ByVal pt As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function TranslateWorldTransformP(pt As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return Me.TranslateWorldTransform(pt.X, pt.Y, order)
         End Function
         
@@ -1370,7 +1370,7 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function RotateTransform Lib "gdiplus" Alias "GdipRotateWorldTransform" (ByVal Me As GpGraphics, ByVal angle!, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
         
-        Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return RotateAtImpl(Me, angle, center, order)
         End Function
         
@@ -1408,11 +1408,11 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function GetNearestColor Lib "gdiplus" Alias "GdipGetNearestColor" (ByVal Me As GpGraphics, argb As Color) As GpStatus
         
-        Function DrawLineP(ByVal pen As GpPen, ByVal pt1 As GpPointF, ByVal pt2 As GpPointF) As GpStatus
+        Function DrawLineP(ByVal pen As GpPen, pt1 As GpPointF, pt2 As GpPointF) As GpStatus
             Return Me.DrawLine(pen, pt1.X, pt1.Y, pt2.X, pt2.Y)
         End Function
     
-        Function DrawLinePI(ByVal pen As GpPen, ByVal pt1 As GpPoint, ByVal pt2 As GpPoint) As GpStatus
+        Function DrawLinePI(ByVal pen As GpPen, pt1 As GpPoint, pt2 As GpPoint) As GpStatus
             Return Me.DrawLineI(pen, pt1.X, pt1.Y, pt2.X, pt2.Y)
         End Function
 
@@ -1441,11 +1441,11 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function DrawLinesXI Lib "gdiplus" Alias "GdipDrawLinesI" (ByVal Me As GpGraphics, ByVal pen As GpPen, points As GpPoint, ByVal count&) As GpStatus
 
-        Function DrawArcPS(ByVal pen As GpPen, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function DrawArcPS(ByVal pen As GpPen, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.DrawArc(pen, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
 
-        Function DrawArcPSI(ByVal pen As GpPen, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function DrawArcPSI(ByVal pen As GpPen, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.DrawArcI(pen, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
                 
@@ -1463,12 +1463,12 @@ Module GdipGraphics
         Declare PtrSafe Function DrawArcI Lib "gdiplus" Alias "GdipDrawArcI" (ByVal Me As GpGraphics, ByVal pen As GpPen, ByVal X&, ByVal Y&, ByVal Width&, ByVal Height&, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
         
         Function DrawBezierP(ByVal pen As GpPen, _
-                ByVal pt1 As GpPointF, ByVal pt2 As GpPointF, ByVal pt3 As GpPointF, ByVal pt4 As GpPointF) As GpStatus
+                pt1 As GpPointF, pt2 As GpPointF, pt3 As GpPointF, pt4 As GpPointF) As GpStatus
             Return Me.DrawBezier(pen, pt1.X, pt1.Y, pt2.X, pt2.Y, pt3.X, pt3.Y, pt4.X, pt4.Y)
         End Function
 
         Function DrawBezierPI(ByVal pen As GpPen, _
-                ByVal pt1 As GpPoint, ByVal pt2 As GpPoint, ByVal pt3 As GpPoint, ByVal pt4 As GpPoint) As GpStatus
+                pt1 As GpPoint, pt2 As GpPoint, pt3 As GpPoint, pt4 As GpPoint) As GpStatus
             Return Me.DrawBezierI(pen, pt1.X, pt1.Y, pt2.X, pt2.Y, pt3.X, pt3.Y, pt4.X, pt4.Y)
         End Function
 
@@ -1497,11 +1497,11 @@ Module GdipGraphics
             Return Me.DrawRectangleI(pen, rect.Left, rect.Top, rect.Width, rect.Height)
         End Function
         
-        Function DrawRectanglePS(ByVal pen As GpPen, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+        Function DrawRectanglePS(ByVal pen As GpPen, pt As GpPointF, size As GpSizeF) As GpStatus
             Return Me.DrawRectangle(pen, pt.X, pt.Y, size.Width, size.Height)
         End Function
 
-        Function DrawRectanglePSI(ByVal pen As GpPen, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+        Function DrawRectanglePSI(ByVal pen As GpPen, pt As GpPoint, size As GpSize) As GpStatus
             Return Me.DrawRectangleI(pen, pt.X, pt.Y, size.Width, size.Height)
         End Function
         
@@ -1531,11 +1531,11 @@ Module GdipGraphics
             Return Me.DrawEllipseI(pen, rect.Left, rect.Top, rect.Width, rect.Height)
         End Function
         
-        Function DrawEllipsePS(ByVal pen As GpPen, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+        Function DrawEllipsePS(ByVal pen As GpPen, pt As GpPointF, size As GpSizeF) As GpStatus
             Return Me.DrawEllipse(pen, pt.X, pt.Y, size.Width, size.Height)
         End Function
 
-        Function DrawEllipsePSI(ByVal pen As GpPen, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+        Function DrawEllipsePSI(ByVal pen As GpPen, pt As GpPoint, size As GpSize) As GpStatus
             Return Me.DrawEllipseI(pen, pt.X, pt.Y, size.Width, size.Height)
         End Function
         
@@ -1552,11 +1552,11 @@ Module GdipGraphics
             Return Me.DrawPieI(pen, rect.Left, rect.Top, rect.Width, rect.Height, startAngle, sweepAngle)
         End Function
 
-        Function DrawPiePS(ByVal pen As GpPen, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function DrawPiePS(ByVal pen As GpPen, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.DrawPie(pen, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
 
-        Function DrawPiePSI(ByVal pen As GpPen, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function DrawPiePSI(ByVal pen As GpPen, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.DrawPieI(pen, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
         
@@ -1654,11 +1654,11 @@ Module GdipGraphics
             Return Me.FillRectangleI(brush, rect.Left, rect.Top, rect.Width, rect.Height)
         End Function
 
-        Function FillRectanglePS(ByVal brush As GpBrush, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+        Function FillRectanglePS(ByVal brush As GpBrush, pt As GpPointF, size As GpSizeF) As GpStatus
             Return Me.FillRectangle(brush, pt.X, pt.Y, size.Width, size.Height)
         End Function
 
-        Function FillRectanglePSI(ByVal brush As GpBrush, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+        Function FillRectanglePSI(ByVal brush As GpBrush, pt As GpPoint, size As GpSize) As GpStatus
             Return Me.FillRectangleI(brush, pt.X, pt.Y, size.Width, size.Height)
         End Function
         
@@ -1713,11 +1713,11 @@ Module GdipGraphics
             Return Me.FillEllipseI(brush, rect.Left, rect.Top, rect.Width, rect.Height)
         End Function
 
-        Function FillEllipsePS(ByVal brush As GpBrush, ByVal pt As GpPointF, ByVal size As GpSizeF) As GpStatus
+        Function FillEllipsePS(ByVal brush As GpBrush, pt As GpPointF, size As GpSizeF) As GpStatus
             Return Me.FillEllipse(brush, pt.X, pt.Y, size.Width, size.Height)
         End Function
 
-        Function FillEllipsePSI(ByVal brush As GpBrush, ByVal pt As GpPoint, ByVal size As GpSize) As GpStatus
+        Function FillEllipsePSI(ByVal brush As GpBrush, pt As GpPoint, size As GpSize) As GpStatus
             Return Me.FillEllipseI(brush, pt.X, pt.Y, size.Width, size.Height)
         End Function
         
@@ -1734,11 +1734,11 @@ Module GdipGraphics
             Return Me.FillPieI(brush, rect.Left, rect.Top, rect.Width, rect.Height, startAngle, sweepAngle)
         End Function
 
-        Function FillPiePS(ByVal brush As GpBrush, ByVal pt As GpPointF, ByVal size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function FillPiePS(ByVal brush As GpBrush, pt As GpPointF, size As GpSizeF, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.FillPie(brush, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
 
-        Function FillPiePSI(ByVal brush As GpBrush, ByVal pt As GpPoint, ByVal size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
+        Function FillPiePSI(ByVal brush As GpBrush, pt As GpPoint, size As GpSize, ByVal startAngle!, ByVal sweepAngle!) As GpStatus
             Return Me.FillPieI(brush, pt.X, pt.Y, size.Width, size.Height, startAngle, sweepAngle)
         End Function
         
@@ -1783,7 +1783,7 @@ Module GdipGraphics
             Return Me.DrawStringX(str, Len(str), font, layoutRect, stringFormat, brush)
         End Function
         
-        Function DrawStringP(ByVal str$, ByVal font As GpFont, ByVal origin As GpPointF, ByVal brush As GpBrush) As GpStatus
+        Function DrawStringP(ByVal str$, ByVal font As GpFont, origin As GpPointF, ByVal brush As GpBrush) As GpStatus
             Dim rect As Any = GpRectF(origin)
             If str = vbNullString Then str = ""
             Return Me.DrawStringX(str, Len(str), font, rect, GpStringFormat(), brush)
@@ -1795,7 +1795,7 @@ Module GdipGraphics
             Return Me.DrawStringX(str, Len(str), font, rect, GpStringFormat(), brush)
         End Function
 
-        Function DrawStringPF(ByVal str$, ByVal font As GpFont, ByVal origin As GpPointF, ByVal format As GpStringFormat, ByVal brush As GpBrush) As GpStatus
+        Function DrawStringPF(ByVal str$, ByVal font As GpFont, origin As GpPointF, ByVal format As GpStringFormat, ByVal brush As GpBrush) As GpStatus
             Dim rect As Any = GpRectF(origin)
             If str = vbNullString Then str = ""
             Return Me.DrawStringX(str, Len(str), font, rect, format, brush)
@@ -1813,7 +1813,7 @@ Module GdipGraphics
             Return Me.MeasureStringX(str, Len(str), font, layoutRect, format, boundingBox, codepointsFitted, linesFilled)
         End Function
         
-        Function MeasureStringS(ByVal str$, ByVal font As GpFont, ByVal layoutSize As GpSizeF, _
+        Function MeasureStringS(ByVal str$, ByVal font As GpFont, layoutSize As GpSizeF, _
                 ByVal format As GpStringFormat, size As GpSizeF, Optional codepointsFitted&, Optional linesFilled&) As GpStatus
             If VarPtr(size) = 0 Then Return InvalidParameter
             If str = vbNullString Then str = ""
@@ -1827,7 +1827,7 @@ Module GdipGraphics
             Return status
         End Function
         
-        Function MeasureStringP(ByVal str$, ByVal font As GpFont, ByVal origin As GpPointF, ByVal format As GpStringFormat, boundingBox As GpRectF) As GpStatus
+        Function MeasureStringP(ByVal str$, ByVal font As GpFont, origin As GpPointF, ByVal format As GpStringFormat, boundingBox As GpRectF) As GpStatus
             If str = vbNullString Then str = ""
             Dim rect As GpRectF = GpRectF(origin)
             Return Me.MeasureStringX(str, Len(str), font, rect, format, boundingBox)
@@ -1838,7 +1838,7 @@ Module GdipGraphics
             Return Me.MeasureStringX(str, Len(str), font, layoutRect, GpStringFormat(), boundingBox)
         End Function
     
-        Function MeasureStringP2(ByVal str$, ByVal font As GpFont, ByVal origin As GpPointF, boundingBox As GpRectF) As GpStatus
+        Function MeasureStringP2(ByVal str$, ByVal font As GpFont, origin As GpPointF, boundingBox As GpRectF) As GpStatus
             If str = vbNullString Then str = ""
             Dim rect As GpRectF = GpRectF(origin.X, origin.Y)
             Return Me.MeasureStringX(str, Len(str), font, rect, GpStringFormat(), boundingBox)
@@ -1856,7 +1856,7 @@ Module GdipGraphics
         [UseGetLastError(False)]
         DeclareWide PtrSafe Function MeasureCharacterRangesX Lib "gdiplus" Alias "GdipMeasureCharacterRanges" (ByVal Me As GpGraphics, ByVal str$, ByVal length&, ByVal font As GpFont, layoutRect As GpRectF, ByVal StringFormat As GpStringFormat, ByVal regionCount&, regions As GpRegion) As GpStatus
         
-        Function DrawDriverString(ByVal str$, ByVal font As GpFont, ByVal brush As GpBrush, ByVal position As GpPointF, _
+        Function DrawDriverString(ByVal str$, ByVal font As GpFont, ByVal brush As GpBrush, position As GpPointF, _
                 ByVal flags&, ByVal matrix As GpMatrix) As GpStatus
             If str = vbNullString Then str = ""
             flags = SetFlag(flags, DriverStringOptionsRealizedAdvance, True)
@@ -1872,7 +1872,7 @@ Module GdipGraphics
             Return Me.DrawDriverStringX(StrPtr(str), Len(str), font, brush, positions(LBound(positions)), flags, matrix)
         End Function
         
-        Function DrawDriverGlyphs(glyphs() As Integer, ByVal font As GpFont, ByVal brush As GpBrush, ByVal position As GpPointF, _
+        Function DrawDriverGlyphs(glyphs() As Integer, ByVal font As GpFont, ByVal brush As GpBrush, position As GpPointF, _
                 ByVal flags&, ByVal matrix As GpMatrix) As GpStatus
             flags = SetFlag(flags, DriverStringOptionsRealizedAdvance, True)
             flags = SetFlag(flags, DriverStringOptionsCmapLookup, False)
@@ -1886,7 +1886,7 @@ Module GdipGraphics
             Return Me.DrawDriverStringX(ArrayPtr(glyphs), ArrayLen(glyphs), font, brush, positions(LBound(positions)), flags, matrix)
         End Function
                 
-        Function MeasureDriverString(ByVal str$, ByVal font As GpFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, ByVal matrix As GpMatrix, boundingBox As GpRectF) As GpStatus
+        Function MeasureDriverString(ByVal str$, ByVal font As GpFont, position As GpPointF, ByVal flags As GpDriverStringOptions, ByVal matrix As GpMatrix, boundingBox As GpRectF) As GpStatus
             If str = vbNullString Then str = ""
             flags = SetFlag(flags, DriverStringOptionsRealizedAdvance, True)
             flags = SetFlag(flags, DriverStringOptionsCmapLookup, True)
@@ -1900,7 +1900,7 @@ Module GdipGraphics
             Return Me.MeasureDriverStringX(StrPtr(str), Len(str), font, positions(LBound(positions)), flags, matrix, boundingBox)
         End Function
         
-        Function MeasureDriverGlyphs(glyphs() As Integer, ByVal font As GpFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, ByVal matrix As GpMatrix, boundingBox As GpRectF) As GpStatus
+        Function MeasureDriverGlyphs(glyphs() As Integer, ByVal font As GpFont, position As GpPointF, ByVal flags As GpDriverStringOptions, ByVal matrix As GpMatrix, boundingBox As GpRectF) As GpStatus
             flags = SetFlag(flags, DriverStringOptionsRealizedAdvance, True)
             flags = SetFlag(flags, DriverStringOptionsCmapLookup, False)
             Return Me.MeasureDriverStringX(ArrayPtr(glyphs), ArrayLen(glyphs), font, position, flags, matrix, boundingBox)
@@ -1917,18 +1917,18 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function MeasureDriverStringX Lib "gdiplus" Alias "GdipMeasureDriverString" (ByVal Me As GpGraphics, ByVal str As LongPtr, ByVal length&, ByVal font As GpFont, positions As GpPointF, ByVal flags&, ByVal matrix As GpMatrix, boundingBox As GpRectF) As GpStatus
         
-        Function DrawCachedBitmapP(ByVal cb As GpCachedBitmap, ByVal offset As GpPoint) As GpStatus
+        Function DrawCachedBitmapP(ByVal cb As GpCachedBitmap, offset As GpPoint) As GpStatus
             Return Me.DrawCachedBitmap(cb, offset.X, offset.Y)
         End Function
         
         [UseGetLastError(False)]
         Declare PtrSafe Function DrawCachedBitmap Lib "gdiplus" Alias "GdipDrawCachedBitmap" (ByVal Me As GpGraphics, ByVal cachedBitmap As GpCachedBitmap, ByVal x&, ByVal y&) As GpStatus
         
-        Function DrawImageP(ByVal image As GpImage, ByVal point As GpPointF) As GpStatus
+        Function DrawImageP(ByVal image As GpImage, point As GpPointF) As GpStatus
             Return Me.DrawImage(image, point.X, point.Y)
         End Function
 
-        Function DrawImagePI(ByVal image As GpImage, ByVal point As GpPoint) As GpStatus
+        Function DrawImagePI(ByVal image As GpImage, point As GpPoint) As GpStatus
             Return Me.DrawImageI(image, point.X, point.Y)
         End Function
         
@@ -1937,11 +1937,11 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function DrawImageI Lib "gdiplus" Alias "GdipDrawImageI" (ByVal Me As GpGraphics, ByVal Image As GpImage, ByVal X&, ByVal Y&) As GpStatus
 
-        Function DrawImageRectR(ByVal image As GpImage, ByVal rect As GpRectF) As GpStatus
+        Function DrawImageRectR(ByVal image As GpImage, rect As GpRectF) As GpStatus
             Return Me.DrawImageRect(image, rect.X, rect.Y, rect.Width, rect.Height)
         End Function
         
-        Function DrawImageRectRI(ByVal image As GpImage, ByVal rect As GpRect) As GpStatus
+        Function DrawImageRectRI(ByVal image As GpImage, rect As GpRect) As GpStatus
             Return Me.DrawImageRectI(image, rect.X, rect.Y, rect.Width, rect.Height)
         End Function
                 
@@ -2030,7 +2030,7 @@ Module GdipGraphics
         Declare PtrSafe Function DrawImagePointsRectX Lib "gdiplus" Alias "GdipDrawImagePointsRect" (ByVal Me As GpGraphics, _
                 ByVal Image As GpImage, points As GpPointF, ByVal count&, _
                 ByVal srcx!, ByVal srcy!, ByVal srcwidth!, ByVal srcheight!, ByVal srcUnit As GpUnit, _
-                imageAttributes As GpImageAttributes, Optional ByVal callback As LongPtr = 0, Optional ByVal callbackData As LongPtr = 0) As GpStatus
+                ByVal imageAttributes As GpImageAttributes, Optional ByVal callback As LongPtr = 0, Optional ByVal callbackData As LongPtr = 0) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function DrawImagePointsRectXI Lib "gdiplus" Alias "GdipDrawImagePointsRectI" (ByVal Me As GpGraphics, _
                 ByVal Image As GpImage, dstpoints As GpPoint, ByVal count&, _
@@ -2145,11 +2145,11 @@ Module GdipGraphics
         [UseGetLastError(False)]
         Declare PtrSafe Function ResetClip Lib "gdiplus" Alias "GdipResetClip" (ByVal Me As GpGraphics) As GpStatus
         
-        Function TranslateClipP(ByVal delta As GpPointF) As GpStatus
+        Function TranslateClipP(delta As GpPointF) As GpStatus
             Return Me.TranslateClip(delta.X, delta.Y)
         End Function
 
-        Function TranslateClipPI(ByVal delta As GpPoint) As GpStatus
+        Function TranslateClipPI(delta As GpPoint) As GpStatus
             Return Me.TranslateClipI(delta.X, delta.Y)
         End Function
         
@@ -2198,13 +2198,13 @@ Module GdipGraphics
             result = booln
         End Function
 
-        Function IsVisiblePointP(ByVal pt As GpPointF, result As Boolean) As GpStatus
+        Function IsVisiblePointP(pt As GpPointF, result As Boolean) As GpStatus
             Dim booln As GDIP_BOOL
             IsVisiblePointP = Me.IsVisiblePointX(pt.X, pt.Y, booln)
             result = booln
         End Function
         
-        Function IsVisiblePointPI(ByVal pt As GpPoint, result As Boolean) As GpStatus
+        Function IsVisiblePointPI(pt As GpPoint, result As Boolean) As GpStatus
             Dim booln As GDIP_BOOL
             IsVisiblePointPI = Me.IsVisiblePointXI(pt.X, pt.Y, booln)
             result = booln

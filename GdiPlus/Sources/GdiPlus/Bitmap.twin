@@ -24,7 +24,7 @@ Class Bitmap
         End If
     End Sub
 
-    Sub New(ByVal size As GpSizeF, ByVal stride&, ByVal format As PixelFormat, scan0 As Byte)
+    Sub New(size As GpSizeF, ByVal stride&, ByVal format As PixelFormat, scan0 As Byte)
         NewImpl2(size.Width, size.Height, stride, format, scan0)
     End Sub
     
@@ -32,7 +32,7 @@ Class Bitmap
         NewImpl2(width, height, stride, format, scan0)
     End Sub
     
-    Sub New(ByVal size As GpSizeF, ByVal format As PixelFormat = PixelFormat32bppARGB)
+    Sub New(size As GpSizeF, ByVal format As PixelFormat = PixelFormat32bppARGB)
         NewImpl2(size.Width, size.Height, 0, format, ByVal 0)
     End Sub
     
@@ -40,7 +40,7 @@ Class Bitmap
         NewImpl2(width, height, 0, format, ByVal 0)
     End Sub
     
-    Sub New(ByVal size As GpSizeF, target As Graphics)
+    Sub New(size As GpSizeF, target As Graphics)
         NewImpl1(size.Width, size.Height, target)
     End Sub
     
@@ -169,7 +169,7 @@ Module GdipBitmap
         Return New Bitmap(stream, useEmbeddedColorManagement)
     End Function
 
-    Function Bitmap(ByVal size As GpSizeF, ByVal stride&, ByVal format As PixelFormat, scan0 As Byte) As Bitmap
+    Function Bitmap(size As GpSizeF, ByVal stride&, ByVal format As PixelFormat, scan0 As Byte) As Bitmap
         Return New Bitmap(size, stride, format, scan0)
     End Function
     
@@ -177,7 +177,7 @@ Module GdipBitmap
         Return New Bitmap(width, height, stride, format, scan0)
     End Function
     
-    Function Bitmap(ByVal size As GpSizeF, ByVal format As PixelFormat = PixelFormat32bppARGB) As Bitmap
+    Function Bitmap(size As GpSizeF, ByVal format As PixelFormat = PixelFormat32bppARGB) As Bitmap
         Return New Bitmap(size, format)
     End Function
     
@@ -185,7 +185,7 @@ Module GdipBitmap
         Return New Bitmap(width, height, format)
     End Function
     
-    Function Bitmap(ByVal size As GpSizeF, target As Graphics) As Bitmap
+    Function Bitmap(size As GpSizeF, target As Graphics) As Bitmap
         Return New Bitmap(size, target)
     End Function
     
@@ -358,7 +358,7 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function SetPalette Lib "gdiplus" Alias "GdipSetImagePalette" (ByVal Me As GpBitmap, palette As ColorPalette) As GpStatus
         
-        Function GetThumbnail(ByVal thumbSize As GpSize, thumbImage As GpImage, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
+        Function GetThumbnail(thumbSize As GpSize, thumbImage As GpImage, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
             Return Me.GetThumbnail2(thumbSize.Width, thumbSize.Height, thumbImage, callback, callbackData)
         End Function
         [UseGetLastError(False)]

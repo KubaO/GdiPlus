@@ -184,7 +184,7 @@ Private Module GdipImplementation
         Return val
     End Function
 
-    Function RotateAtImpl(Of T)(ByVal obj As T, ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+    Function RotateAtImpl(Of T)(ByVal obj As T, ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
         Dim status As GpStatus
         If order = MatrixOrderPrepend Then
             status = obj.TranslateTransform(center.X, center.Y, order)

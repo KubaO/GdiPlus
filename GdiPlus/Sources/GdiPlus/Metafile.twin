@@ -347,7 +347,7 @@ Module GdipMetafile
         [UseGetLastError(False)]
         Declare PtrSafe Function SetPalette Lib "gdiplus" Alias "GdipSetImagePalette" (ByVal Me As GpMetafile, palette As ColorPalette) As GpStatus
         
-        Function GetThumbnail(ByVal thumbSize As GpSize, thumbImage As GpMetafile, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
+        Function GetThumbnail(thumbSize As GpSize, thumbImage As GpMetafile, ByVal callback As LongPtr, callbackData As LongPtr) As GpStatus
             Return Me.GetThumbnail2(thumbSize.Width, thumbSize.Height, thumbImage, callback, callbackData)
         End Function
         [UseGetLastError(False)]
@@ -420,7 +420,7 @@ Module GdipMetafile
         GpMetafile.Native = 0
     End Function
     
-    Function GetMetafileHeaderFromWmf(ByVal hWmf As LongPtr, ByVal wmfPlaceableFileHeader As WmfPlaceableFileHeader, header As MetafileHeader) As GpStatus
+    Function GetMetafileHeaderFromWmf(ByVal hWmf As LongPtr, wmfPlaceableFileHeader As WmfPlaceableFileHeader, header As MetafileHeader) As GpStatus
         Return GdipGetMetafileHeaderFromWmf(hWmf, wmfPlaceableFileHeader, header)
     End Function
 

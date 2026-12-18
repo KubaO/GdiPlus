@@ -15,7 +15,7 @@ Class ArrowCap
         SetStatus(Native.CreateInto(height, width, isFilled, lc))
     End Sub
     
-    Sub New(ByVal size As GpSizeF, ByVal isFilled As Boolean = True)
+    Sub New(size As GpSizeF, ByVal isFilled As Boolean = True)
         SetStatus(Native.CreateInto(size.Height, size.Width, isFilled, lc))
     End Sub
     
@@ -23,7 +23,7 @@ Class ArrowCap
         Return CloneImpl2(Of ArrowCap, GpArrowCap)(lc)
     End Function
     
-    Property Let Size(ByVal newSize As GpSizeF)
+    Property Let Size(newSize As GpSizeF)
         SetStatus(Native.SetSize(newSize))
     End Property
 
@@ -78,7 +78,7 @@ Module GdipArrowCap
         Return New ArrowCap(height, width, isFilled)
     End Function
     
-    Function ArrowCap(ByVal size As GpSizeF, ByVal isFilled As Boolean = True) As ArrowCap
+    Function ArrowCap(size As GpSizeF, ByVal isFilled As Boolean = True) As ArrowCap
         Return New ArrowCap(size, isFilled)
     End Function
     
@@ -89,7 +89,7 @@ Module GdipArrowCap
         [UseGetLastError(False)]
         Public Declare PtrSafe Function CreateInto Lib "gdiplus" Alias "GdipCreateAdjustableArrowCap" (ByVal Height As Single, ByVal Width As Single, ByVal isFilled As Long, cap As GpArrowCap) As GpStatus
                 
-        Function SetSize(ByVal newSize As GpSizeF) As GpStatus
+        Function SetSize(newSize As GpSizeF) As GpStatus
             SetSize = Me.SetHeight(newSize.Height)
             If SetSize = Ok Then SetSize = Me.SetWidth(newSize.Width)
         End Function

@@ -136,7 +136,7 @@ Class Region
         Return SetStatus(rg.Complement(GetNative(region)))
     End Function
     
-    Function Translate(ByVal pt As GpPointF) As GpStatus
+    Function Translate(pt As GpPointF) As GpStatus
         Return SetStatus(rg.TranslatePF(pt))
     End Function
     
@@ -144,7 +144,7 @@ Class Region
         Return SetStatus(rg.Translate(dx, dy))
     End Function
     
-    Function Translate(ByVal pt As GpPoint) As GpStatus
+    Function Translate(pt As GpPoint) As GpStatus
         Return SetStatus(rg.TranslatePI(pt))
     End Function
 
@@ -184,7 +184,7 @@ Class Region
         SetStatus(rg.IsVisiblePointI(x, y, GetNative(g), IsVisibleI))
     End Function
 
-    Function IsVisible(ByVal point As GpPoint, g As Graphics) As Boolean
+    Function IsVisible(point As GpPoint, g As Graphics) As Boolean
         SetStatus(rg.IsVisiblePI(point, GetNative(g), IsVisible))
     End Function
 
@@ -192,7 +192,7 @@ Class Region
         SetStatus(rg.IsVisiblePoint(x, y, GetNative(g), IsVisible))
     End Function
 
-    Function IsVisible(ByVal point As GpPointF, g As Graphics) As Boolean
+    Function IsVisible(point As GpPointF, g As Graphics) As Boolean
         SetStatus(rg.IsVisiblePF(point, GetNative(g), IsVisible))
     End Function
         
@@ -381,11 +381,11 @@ Module GdipRegion
             Return Me.CombineRegion(region, CombineModeComplement)
         End Function
         
-        Function TranslatePI(ByVal pt As GpPoint) As GpStatus
+        Function TranslatePI(pt As GpPoint) As GpStatus
             Return Me.TranslateI(pt.X, pt.Y)
         End Function
 
-        Function TranslatePF(ByVal pt As GpPointF) As GpStatus
+        Function TranslatePF(pt As GpPointF) As GpStatus
             Return Me.Translate(pt.X, pt.Y)
         End Function
         
@@ -424,11 +424,11 @@ Module GdipRegion
             Return status
         End Function
 
-        Function IsVisiblePI(ByVal pt As GpPoint, ByVal gr As GpGraphics, result As Boolean) As GpStatus
+        Function IsVisiblePI(pt As GpPoint, ByVal gr As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsVisiblePointI(pt.X, pt.Y, gr, result)
         End Function
         
-        Function IsVisiblePF(ByVal pt As GpPointF, ByVal gr As GpGraphics, result As Boolean) As GpStatus
+        Function IsVisiblePF(pt As GpPointF, ByVal gr As GpGraphics, result As Boolean) As GpStatus
             Return Me.IsVisiblePoint(pt.X, pt.Y, gr, result)
         End Function
 

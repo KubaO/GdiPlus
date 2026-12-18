@@ -101,7 +101,7 @@ Class TextureBrush
         Return SetStatus(br.MultiplyTransform(GetNative(matrix), order))
     End Function
     
-    Function TranslateTransform(ByVal delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function TranslateTransform(delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.TranslateTransform
         Return SetStatus(br.TranslateTransform(delta.X, delta.Y, order))
     End Function
@@ -121,7 +121,7 @@ Class TextureBrush
         Return SetStatus(br.RotateTransform(angle, order))
     End Function
     
-    Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
+    Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus _
         Implements ITransformable.RotateTransformAt
         Return SetStatus(br.RotateTransformAt(angle, center, order))
     End Function
@@ -220,7 +220,7 @@ Module GdipTexture
         [UseGetLastError(False)]
         Declare PtrSafe Function RotateTransform Lib "gdiplus" Alias "GdipRotateTextureTransform" (ByVal Me As GpTexture, ByVal angle!, ByVal order As GpMatrixOrder) As GpStatus
         
-        Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+        Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
             Return RotateAtImpl(Me, angle, center, order)
         End Function
         

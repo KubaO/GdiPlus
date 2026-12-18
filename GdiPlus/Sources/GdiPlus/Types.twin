@@ -19,11 +19,11 @@ Interface ITransformable Extends IUnknown
     Property Let Transform(matrix As Matrix)
     Function GetTransform(outMatrix As Matrix) As GpStatus
     Function MultiplyTransform(matrix As Matrix, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
-    Function TranslateTransform(ByVal delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+    Function TranslateTransform(delta As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
     Function TranslateTransform(ByVal dx!, ByVal dy!, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
     Function ScaleTransform(ByVal sx!, ByVal sy!, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
     Function RotateTransform(ByVal angle!, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
-    Function RotateTransformAt(ByVal angle!, ByVal center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
+    Function RotateTransformAt(ByVal angle!, center As GpPointF, ByVal order As GpMatrixOrder = MatrixOrderPrepend) As GpStatus
     Function ShearTransform(ByVal shearX!, ByVal shearY!, ByVal order As GpMatrixOrder = matrixorderprepend) As GpStatus
     [Description("Set the transform to identity matrix")]
     Function ResetTransform() As GpStatus
@@ -135,22 +135,22 @@ Module Types
         
         ' Modifying Methods
         
-        Sub SetFromSIZE(ByVal other As GDIP_SIZE)
+        Sub SetFromSIZE(other As GDIP_SIZE)
             Me.Width = CSng(other.cx)
             Me.Height = CSng(other.cy)
         End Sub
         
-        Sub SetFrom(ByVal other As GpSize)
+        Sub SetFrom(other As GpSize)
             Me.Width = CSng(other.Width)
             Me.Height = CSng(other.Height)
         End Sub
         
-        Sub Add(ByVal sz As GpSizeF)
+        Sub Add(sz As GpSizeF)
             Me.Width += sz.Width
             Me.Height += sz.Height
         End Sub
 
-        Sub Sub(ByVal sz As GpSizeF)
+        Sub Sub(sz As GpSizeF)
             Me.Width -= sz.Width
             Me.Height -= sz.Height
         End Sub
@@ -187,12 +187,12 @@ Module Types
         
         ' Non-Modifying Methods
         
-        Function Sum(ByVal sz As GpSizeF) As GpSizeF
+        Function Sum(sz As GpSizeF) As GpSizeF
             Sum.Width = Me.Width + sz.Width
             Sum.Height = Me.Height + sz.Height
         End Function
         
-        Function Diff(ByVal sz As GpSizeF) As GpSizeF
+        Function Diff(sz As GpSizeF) As GpSizeF
             Diff.Width = Me.Width - sz.Width
             Diff.Height = Me.Height - sz.Height
         End Function
@@ -218,7 +218,7 @@ Module Types
             Quot2.Height = Me.Height / isy
         End Function
         
-        Function Equals(ByVal sz As GpSizeF) As Boolean
+        Function Equals(sz As GpSizeF) As Boolean
             Return Me.Width = sz.Width AndAlso Me.Height = sz.Height
         End Function
         
@@ -264,12 +264,12 @@ Module Types
         GpSizeF.Height = height
     End Function
     
-    Function GpSizeF(ByVal size As GpSize) As GpSizeF
+    Function GpSizeF(size As GpSize) As GpSizeF
         GpSizeF.Width = CSng(size.Width)
         GpSizeF.Height = CSng(size.Height)
     End Function
 
-    Function GpSizeFFrom(ByVal size As GDIP_SIZE) As GpSizeF ' name due to a tB issue
+    Function GpSizeFFrom(size As GDIP_SIZE) As GpSizeF ' name due to a tB issue
         GpSizeFFrom.Width = CSng(size.cx)
         GpSizeFFrom.Height = CSng(size.cy)
     End Function
@@ -281,39 +281,39 @@ Module Types
         
         ' Modifying Methods
         
-        Sub SetFromSIZE(ByVal other As GDIP_SIZE)
+        Sub SetFromSIZE(other As GDIP_SIZE)
             Me.Width = other.cx
             Me.Height = other.cy
         End Sub
                 
-        Sub SetFrom(ByVal other As GpSizeF)
+        Sub SetFrom(other As GpSizeF)
             Me.Width = CLng(other.Width)
             Me.Height = CLng(other.Height)
         End Sub
         
-        Sub Add(ByVal sz As GpSize)
+        Sub Add(sz As GpSize)
             Me.Width += sz.Width
             Me.Height += sz.Height
         End Sub
 
-        Sub Sub(ByVal sz As GpSize)
+        Sub Sub(sz As GpSize)
             Me.Width -= sz.Width
             Me.Height -= sz.Height
         End Sub
         
         ' Non-Modifying Methods
         
-        Function Sum(ByVal sz As GpSize) As GpSize
+        Function Sum(sz As GpSize) As GpSize
             Sum.Width = Me.Width + sz.Width
             Sum.Height = Me.Height + sz.Height
         End Function
         
-        Function Diff(ByVal sz As GpSize) As GpSize
+        Function Diff(sz As GpSize) As GpSize
             Diff.Width = Me.Width - sz.Width
             Diff.Height = Me.Height - sz.Height
         End Function
         
-        Function Equals(ByVal sz As GpSize) As Boolean
+        Function Equals(sz As GpSize) As Boolean
             Return Me.Width = sz.Width AndAlso Me.Height = sz.Height
         End Function
         
@@ -355,12 +355,12 @@ Module Types
         GpSize.Height = height
     End Function
     
-    Function GpSize(ByVal size As GpSizeF) As GpSize
+    Function GpSize(size As GpSizeF) As GpSize
         GpSize.Width = CLng(size.Width)
         GpSize.Height = CLng(size.Height)
     End Function
     
-    Function GpSizeFrom(ByVal size As GDIP_SIZE) As GpSize
+    Function GpSizeFrom(size As GDIP_SIZE) As GpSize
         GpSizeFrom.Width = size.cx
         GpSizeFrom.Height = size.cy
     End Function
@@ -372,22 +372,22 @@ Module Types
         
         ' Modifying Methods
         
-        Sub SetFromPOINT(ByVal pt As GDIP_POINT)
+        Sub SetFromPOINT(pt As GDIP_POINT)
             Me.X = CSng(pt.x)
             Me.Y = CSng(pt.y)
         End Sub
         
-        Sub SetFrom(ByVal pt As GpPoint)
+        Sub SetFrom(pt As GpPoint)
             Me.X = CSng(pt.X)
             Me.Y = CSng(pt.Y)
         End Sub
         
-        Sub Add(ByVal pt As GpPointF)
+        Sub Add(pt As GpPointF)
             Me.X += pt.X
             Me.Y += pt.Y
         End Sub
 
-        Sub Sub(ByVal pt As GpPointF)
+        Sub Sub(pt As GpPointF)
             Me.X -= pt.X
             Me.Y -= pt.Y
         End Sub
@@ -434,12 +434,12 @@ Module Types
         
         ' Non-Modifying Methods
         
-        Function Sum(ByVal pt As GpPointF) As GpPointF
+        Function Sum(pt As GpPointF) As GpPointF
             Sum.X = Me.X + pt.X
             Sum.Y = Me.Y + pt.Y
         End Function
         
-        Function Diff(ByVal pt As GpPointF) As GpPointF
+        Function Diff(pt As GpPointF) As GpPointF
             Diff.X = Me.X - pt.X
             Diff.Y = Me.Y - pt.Y
         End Function
@@ -465,11 +465,11 @@ Module Types
             Quot2.Y = Me.Y / isy
         End Function
         
-        Function DotProd(ByVal pt As GpPointF) As Single
+        Function DotProd(pt As GpPointF) As Single
             Return Me.X * pt.X + Me.Y * pt.Y
         End Function
                 
-        Function Equals(ByVal pt As GpPointF) As Boolean
+        Function Equals(pt As GpPointF) As Boolean
             Return Me.X = pt.X AndAlso Me.Y = pt.Y
         End Function
         
@@ -510,12 +510,12 @@ Module Types
         GpPointF.Y = y
     End Function
 
-    Function GpPointF(ByVal point As GpPoint) As GpPointF
+    Function GpPointF(point As GpPoint) As GpPointF
         GpPointF.X = CSng(point.X)
         GpPointF.Y = CSng(point.Y)
     End Function
     
-    Function GpPointF(ByVal size As GpSizeF) As GpPointF
+    Function GpPointF(size As GpSizeF) As GpPointF
         GpPointF.X = size.Width
         GpPointF.Y = size.Height
     End Function
@@ -527,22 +527,22 @@ Module Types
         
         ' Modifying Methods
         
-        Sub SetFromPOINT(ByVal pt As GDIP_POINT)
+        Sub SetFromPOINT(pt As GDIP_POINT)
             Me.X = pt.x
             Me.Y = pt.y
         End Sub
         
-        Sub SetFrom(ByVal pt As GpPointF)
+        Sub SetFrom(pt As GpPointF)
             Me.X = CLng(pt.X)
             Me.Y = CLng(pt.Y)
         End Sub
         
-        Sub Add(ByVal pt As GpPoint)
+        Sub Add(pt As GpPoint)
             Me.X += pt.X
             Me.Y += pt.Y
         End Sub
 
-        Sub Sub(ByVal pt As GpPoint)
+        Sub Sub(pt As GpPoint)
             Me.X -= pt.X
             Me.Y -= pt.Y
         End Sub
@@ -555,21 +555,21 @@ Module Types
         
         ' Non-Modifying Methods
         
-        Function Sum(ByVal pt As GpPoint) As GpPoint
+        Function Sum(pt As GpPoint) As GpPoint
             Sum.X = Me.X + pt.X
             Sum.Y = Me.Y + pt.Y
         End Function
         
-        Function Diff(ByVal pt As GpPoint) As GpPoint
+        Function Diff(pt As GpPoint) As GpPoint
             Diff.X = Me.X - pt.X
             Diff.Y = Me.Y - pt.Y
         End Function
         
-        Function DotProd(ByVal pt As GpPoint) As LongLong
+        Function DotProd(pt As GpPoint) As LongLong
             Return CLngLng(Me.X) * pt.X + CLngLng(Me.Y) * pt.Y
         End Function
                 
-        Function Equals(ByVal pt As GpPoint) As Boolean
+        Function Equals(pt As GpPoint) As Boolean
             Return Me.X = pt.X AndAlso Me.Y = pt.Y
         End Function
         
@@ -601,12 +601,12 @@ Module Types
         GpPoint.Y = y
     End Function
     
-    Function GpPoint(ByVal point As GpPointF) As GpPoint
+    Function GpPoint(point As GpPointF) As GpPoint
         GpPoint.X = CLng(point.X)
         GpPoint.Y = CLng(point.Y)
     End Function
 
-    Function GpPoint(ByVal size As GpSize) As GpPoint
+    Function GpPoint(size As GpSize) As GpPoint
         GpPoint.X = size.Width
         GpPoint.Y = size.Height
     End Function
@@ -646,7 +646,7 @@ Module Types
             Me.Y += dy
         End Sub
         
-        Sub OffsetPt(ByVal point As GpPointF)
+        Sub OffsetPt(point As GpPointF)
             Me.X += point.X
             Me.Y += point.Y
         End Sub
@@ -658,7 +658,7 @@ Module Types
             Me.Height += 2 * dy
         End Sub
         
-        Sub InflatePt(ByVal point As GpPointF)
+        Sub InflatePt(point As GpPointF)
             Me.Inflate(point.X, point.Y)
         End Sub
         
@@ -670,12 +670,12 @@ Module Types
             Return Union(Me, Me, rect)
         End Function
         
-        Property Let Location(ByVal loc As GpPointF)
+        Property Let Location(loc As GpPointF)
             Me.X = loc.X
             Me.Y = loc.Y
         End Property
         
-        Property Let Size(ByVal sz As GpSizeF)
+        Property Let Size(sz As GpSizeF)
             Me.Width = sz.Width
             Me.Height = sz.Height
         End Property
@@ -756,7 +756,7 @@ Module Types
                    y >= Me.Y AndAlso y < Me.Y + Me.Height
         End Function
         
-        Function ContainsPt(ByVal pt As GpPointF) As Boolean
+        Function ContainsPt(pt As GpPointF) As Boolean
             Return pt.X >= Me.X AndAlso pt.X < Me.X + Me.Width AndAlso _
                    pt.Y >= Me.Y AndAlso pt.Y < Me.Y + Me.Height
         End Function
@@ -778,7 +778,7 @@ Module Types
             OffsetBy.Offset dx, dy
         End Function
         
-        Function OffsetByPt(ByVal pt As GpPointF) As GpRectF
+        Function OffsetByPt(pt As GpPointF) As GpRectF
             OffsetByPt = Me
             OffsetByPt.OffsetPt pt
         End Function
@@ -788,7 +788,7 @@ Module Types
             InflatedBy.Inflate dx, dy
         End Function
         
-        Function InflatedByPt(ByVal pt As GpPointF) As GpRectF
+        Function InflatedByPt(pt As GpPointF) As GpRectF
             InflatedByPt = Me
             InflatedByPt.InflatePt pt
         End Function
@@ -845,12 +845,12 @@ Module Types
         GpRectF.Height = height
     End Function
 
-    Function GpRectF(ByVal location As GpPointF) As GpRectF
+    Function GpRectF(location As GpPointF) As GpRectF
         GpRectF.X = location.X
         GpRectF.Y = location.Y
     End Function
     
-    Function GpRectF(ByVal location As GpPointF, ByVal size As GpSizeF) As GpRectF
+    Function GpRectF(location As GpPointF, size As GpSizeF) As GpRectF
         GpRectF.X = location.X
         GpRectF.Y = location.Y
         GpRectF.Width = size.Width
@@ -939,7 +939,7 @@ Module Types
             Me.Y += dy
         End Sub
         
-        Sub OffsetPt(ByVal point As GpPoint)
+        Sub OffsetPt(point As GpPoint)
             Me.X += point.X
             Me.Y += point.Y
         End Sub
@@ -951,7 +951,7 @@ Module Types
             Me.Height += 2 * dy
         End Sub
         
-        Sub InflatePt(ByVal point As GpPoint)
+        Sub InflatePt(point As GpPoint)
             Me.X -= point.X
             Me.Y -= point.Y
             Me.Width += 2 * point.X
@@ -966,12 +966,12 @@ Module Types
             Return Union(Me, Me, rect)
         End Function
         
-        Property Let Location(ByVal loc As GpPoint)
+        Property Let Location(loc As GpPoint)
             Me.X = loc.X
             Me.Y = loc.Y
         End Property
         
-        Property Let Size(ByVal sz As GpSize)
+        Property Let Size(sz As GpSize)
             Me.Width = sz.Width
             Me.Height = sz.Height
         End Property
@@ -1036,7 +1036,7 @@ Module Types
                    y >= Me.Y AndAlso y < Me.Y + Me.Height
         End Function
         
-        Function ContainsPt(ByVal pt As GpPoint) As Boolean
+        Function ContainsPt(pt As GpPoint) As Boolean
             Return pt.X >= Me.X AndAlso pt.X < Me.X + Me.Width AndAlso _
                    pt.Y >= Me.Y AndAlso pt.Y < Me.Y + Me.Height
         End Function
@@ -1058,7 +1058,7 @@ Module Types
             OffsetBy.Offset dx, dy
         End Function
         
-        Function OffsetByPt(ByVal pt As GpPoint) As GpRect
+        Function OffsetByPt(pt As GpPoint) As GpRect
             OffsetByPt = Me
             OffsetByPt.OffsetPt pt
         End Function
@@ -1068,7 +1068,7 @@ Module Types
             InflatedBy.Inflate dx, dy
         End Function
 
-        Function InflatedByPt(ByVal pt As GpPoint) As GpRect
+        Function InflatedByPt(pt As GpPoint) As GpRect
             InflatedByPt = Me
             InflatedByPt.InflatePt pt
         End Function
@@ -1125,12 +1125,12 @@ Module Types
         GpRect.Height = height
     End Function
 
-    Function GpRect(ByVal location As GpPoint) As GpRect
+    Function GpRect(location As GpPoint) As GpRect
         GpRect.X = location.X
         GpRect.Y = location.Y
     End Function
     
-    Function GpRect(ByVal location As GpPoint, ByVal size As GpSize) As GpRect
+    Function GpRect(location As GpPoint, size As GpSize) As GpRect
         GpRect.X = location.X
         GpRect.Y = location.Y
         GpRect.Width = size.Width
