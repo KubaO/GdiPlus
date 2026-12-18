@@ -10,25 +10,46 @@ Module GdipImageCodec
     '--------------------------------------------------------------------------
 
     Function GetImageDecoders() As GpImageCodecInfo()
-        Dim status As GpStatus
-        Dim numDecoders As UINT, arraySize As UINT
-        status = GetImageDecodersSize(numDecoders, arraySize)
-        If status <> Ok Then Exit Function
-        ReDimOversized(GetImageDecoders, 1, numDecoders, arraySize)
-        status = GetImageDecoders(numDecoders, arraySize, GetImageDecoders)
-        If status <> Ok Then Erase GetImageDecoders
+        Dim count As UINT, size As UINT
+        If GetImageDecodersSize(count, size) <> Ok Or count = 0 Then Exit Function
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        If GetImageDecoders(count, size, buffer(0)) = Ok Then Return CodecList(VarPtr(buffer(0)), count)
     End Function
-    
+
     Function GetImageEncoders() As GpImageCodecInfo()
-        Dim status As GpStatus
-        Dim numEncoders As UINT, arraySize As UINT
-        status = GetImageEncodersSize(numEncoders, arraySize)
-        If status <> Ok Then Exit Function
-        ReDimOversized(GetImageEncoders, 1, numEncoders, arraySize)
-        status = GetImageEncoders(numEncoders, arraySize, GetImageEncoders)
-        If status <> Ok Then Erase GetImageEncoders
+        Dim count As UINT, size As UINT
+        If GetImageEncodersSize(count, size) <> Ok Or count = 0 Then Exit Function
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        If GetImageEncoders(count, size, buffer(0)) = Ok Then Return CodecList(VarPtr(buffer(0)), count)
     End Function
-    
+
+    ' The texts and signatures lie behind the structures in GDI+'s block: each element copies its own.
+    Private Function CodecList(ByVal first As LongPtr, ByVal count&) As GpImageCodecInfo()
+        Dim result() As GpImageCodecInfo
+        ReDim result(0 To count - 1)
+        Dim native As GpImageCodecInfoNative
+        For i As Long = 0 To count - 1
+            Dim source As LongPtr = first + i * LenB(Of GpImageCodecInfoNative)
+            vbaCopyBytesRef(LenB(Of GpImageCodecInfoNative), native, ByVal source)
+            result(i).Clsid = native.Clsid
+            result(i).FormatID = native.FormatID
+            result(i).CodecName = WCharToString(native.CodecName)
+            result(i).DllName = WCharToString(native.DllName)
+            result(i).FormatDescription = WCharToString(native.FormatDescription)
+            result(i).FilenameExtension = WCharToString(native.FilenameExtension)
+            result(i).MimeType = WCharToString(native.MimeType)
+            result(i).Flags = native.Flags
+            result(i).Version = native.Version
+            result(i).SigCount = native.SigCount
+            result(i).SigSize = native.SigSize
+            result(i)._sigPatterns = CopyToBytes(native.SigPattern, native.SigCount * native.SigSize)
+            result(i)._sigMasks = CopyToBytes(native.SigMask, native.SigCount * native.SigSize)
+        Next
+        Return result
+    End Function
+
     [UseGetLastError(False)]
     Public Declare PtrSafe Function GetImageDecodersSize Lib "gdiplus" Alias "GdipGetImageDecodersSize" (numDecoders As UINT, size As UINT) As GpStatus
     [UseGetLastError(False)]

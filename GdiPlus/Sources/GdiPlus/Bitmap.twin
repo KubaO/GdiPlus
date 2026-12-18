@@ -309,22 +309,18 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function Delete Lib "gdiplus" Alias "GdipDisposeImage" (ByVal Me As GpBitmap) As GpStatus
 
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-        Function SaveToFile(ByVal FileName$, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Function SaveToFile(ByVal FileName$, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveToFileImpl(Me.Native, FileName, clsidEncoder, encoderParams)
         End Function
         
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-        Function SaveToStream(ByVal stream As GDIP_IStream, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Function SaveToStream(ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveToStreamImpl(Me.Native, stream, clsidEncoder, encoderParams)
         End Function
         
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
         Function SaveAdd(encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveAddImpl(Me.Native, encoderParams)
         End Function
 
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
         Function SaveAddImage(ByVal newImage As GpBitmap, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveAddImageImpl(Me.Native, newImage.Native, encoderParams)
         End Function
@@ -387,13 +383,12 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function GetPropertyCount Lib "gdiplus" Alias "GdipGetPropertyCount" (ByVal Me As GpBitmap, numOfProperty&) As GpStatus
         
-        ' The simplest way to return a ref-counted item is to wrap it in an array.
-        ' That forgoes the need for a class that represents the item.
-        Function GetPropertyItem(ByVal propID As PROPID, item() As GpPropertyItem) As GpStatus
+        Function GetPropertyItem(ByVal propID As PROPID, item As GpPropertyItem) As GpStatus
             Return GetPropertyItemImpl(Me.Native, propID, item)
         End Function
-        [UseGetLastError(False)]
-        Declare PtrSafe Function SetPropertyItem Lib "gdiplus" Alias "GdipSetPropertyItem" (ByVal Me As GpBitmap, item As GpPropertyItem) As GpStatus
+        Function SetPropertyItem(item As GpPropertyItem) As GpStatus
+            Return SetPropertyItemImpl(Me.Native, item)
+        End Function
         [UseGetLastError(False)]
         Declare PtrSafe Function GetPropertyItemSize Lib "gdiplus" Alias "GdipGetPropertyItemSize" (ByVal Me As GpBitmap, ByVal propId&, ByRef Size&) As GpStatus
         
@@ -406,22 +401,21 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function RemovePropertyItem Lib "gdiplus" Alias "GdipRemovePropertyItem" (ByVal Me As GpBitmap, ByVal propId As PROPID) As GpStatus
 
-        [Description("Returns an array with parameters. The array starts at index 1 even though LBound(params)=0")]
-        Function GetEncoderParameterList(ByVal clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
+        Function GetEncoderParameterList(clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
             Return GetEncoderParameterListImpl(Me.Native, clsidencoder, params)
         End Function
         [UseGetLastError(False)]
         Declare PtrSafe Function GetEncoderParameterListSize Lib "gdiplus" Alias "GdipGetEncoderParameterListSize" (ByVal Me As GpBitmap, clsidEncoder As GDIP_UUID, size&) As GpStatus
     
-        Function FindFirstItem(item() As GpImageItemData) As GpStatus
+        Function FindFirstItem(item As GpImageItemData) As GpStatus
             Return FindFirstItemImpl(Me.Native, item)
         End Function
         
-        Function FindNextItem(item() As GpImageItemData) As GpStatus
+        Function FindNextItem(item As GpImageItemData) As GpStatus
             Return FindNextItemImpl(Me.Native, item)
         End Function
         
-        Function GetItemData(item() As GpImageItemData) As GpStatus
+        Function GetItemData(item As GpImageItemData) As GpStatus
             Return GetItemDataImpl(Me.Native, item)
         End Function
                 

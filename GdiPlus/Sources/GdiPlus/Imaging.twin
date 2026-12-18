@@ -277,38 +277,18 @@ Module GdipImaging
     Public Type GpImageCodecInfo
         Clsid As GDIP_UUID
         FormatID As GDIP_UUID
-        _codecName As LongPtr
-        _dllName As LongPtr
-        _formatDescription As LongPtr
-        _filenameExtension As LongPtr
-        _mimeType As LongPtr
+        CodecName As String
+        DllName As String
+        FormatDescription As String
+        FilenameExtension As String
+        MimeType As String
         Flags As GpImageCodecFlags
         Version As Long
-        _sigCount As Long
-        _sigSize As Long
-        _sigPattern As LongPtr
-        _sigMask As LongPtr
-        
-        Property Get CodecName() As String
-            Return WCharToString(Me._codecName)
-        End Property
-        
-        Property Get DllName() As String
-            Return WCharToString(Me._dllName)
-        End Property
-        
-        Property Get FormatDescription() As String
-            Return WCharToString(Me._formatDescription)
-        End Property
-        
-        Property Get FilenameExtension() As String
-            Return WCharToString(Me._filenameExtension)
-        End Property
-        
-        Property Get MimeType() As String
-            Return WCharToString(Me._mimeType)
-        End Property
-        
+        SigCount As Long        ' the number of signatures
+        SigSize As Long         ' the number of bytes of each signature
+        _sigPatterns() As Byte
+        _sigMasks() As Byte
+
         Property Get IsEncoder() As Boolean
             Return Me.Flags And ImageCodecFlagsEncoder
         End Property
@@ -345,15 +325,33 @@ Module GdipImaging
             Return Me.Flags And ImageCodecFlagsUser
         End Property
                 
+        ' The bytes of a signature, numbered from 0 to SigCount - 1; another index has no bytes.
         Property Get SigPattern(ByVal index&) As Byte()
-            Return StaticSA(Of Byte)(Me._sigPattern + (index - 1) * Me._sigSize, Me._sigSize)
+            If index >= 0 And index < Me.SigCount Then Return CopyToBytes(ArrayPtr(Me._sigPatterns) + index * Me.SigSize, Me.SigSize)
         End Property
-        
+
         Property Get SigMask(ByVal index&) As Byte()
-            Return StaticSA(Of Byte)(Me._sigMask + (index - 1) * Me._sigSize, Me._sigSize)
+            If index >= 0 And index < Me.SigCount Then Return CopyToBytes(ArrayPtr(Me._sigMasks) + index * Me.SigSize, Me.SigSize)
         End Property
     End Type
     
+    ' The structure that GDI+ fills, with pointers into the block it is in.
+    Public Type GpImageCodecInfoNative
+        Clsid As GDIP_UUID
+        FormatID As GDIP_UUID
+        CodecName As LongPtr
+        DllName As LongPtr
+        FormatDescription As LongPtr
+        FilenameExtension As LongPtr
+        MimeType As LongPtr
+        Flags As GpImageCodecFlags
+        Version As Long
+        SigCount As Long
+        SigSize As Long
+        SigPattern As LongPtr
+        SigMask As LongPtr
+    End Type
+
     '--------------------------------------------------------------------------
     ' Information flags about image codecs
     '--------------------------------------------------------------------------
@@ -447,12 +445,33 @@ Module GdipImaging
     ' Encoder Parameter structure
     '---------------------------------------------------------------------------
     
+    ' The structure that GDI+ takes and fills.
+    Public Type GpEncoderParameterNative
+        Guid As GDIP_UUID
+        Count As Long
+        Type As GpEncoderParameterValueType
+        Address As LongPtr
+    End Type
+
     Public Type GpEncoderParameter
         Guid As GDIP_UUID                    ' GUID of the parameter
         _count As Long                       ' Number of the parameter values
         _type As GpEncoderParameterValueType ' Value type, like ValueTypeLONG  etc.
-        _address As LongPtr                  ' A pointer to the parameter values
-        
+        _address As LongPtr                  ' A pointer to the parameter values, for a parameter to save with
+        _data() As Byte                      ' The values themselves, for a parameter that GDI+ returned
+
+        ' The address of the values: those the parameter holds, or else those _address points to.
+        Function ValuePtr() As LongPtr
+            If ArrayLen(Me._data) > 0 Then Return ArrayPtr(Me._data)
+            Return Me._address
+        End Function
+
+        ' The address of the value of that index, from 0 to Count - 1; 0 for another index.
+        Function ElementPtr(ByVal index&, ByVal size&) As LongPtr
+            Dim first As LongPtr = Me.ValuePtr()
+            If first <> 0 And index >= 0 And index < Me._count Then Return first + index * size
+        End Function
+
         Property Get Type() As GpEncoderParameterValueType
             Return CType(Of GpEncoderParameterValueType)(Me._type)
         End Property
@@ -497,104 +516,99 @@ Module GdipImaging
         
         '---------------------------------------------------------------'
         
-        Property Get ASCII(ByVal index&) As String
-            If Me.IsASCII And index <= Me._count Then
-                Dim str As LongPtr
-                GetMemPtr(Me._address + (index - 1) * LenB(Of LongPtr), str)
-                Return ASCIIToString(str)
-            End If
-        End Property
-        
-        Property Get Byte(ByVal index&) As Integer  ' unsigned
-            If Me.IsByte Then TGetMem1(Me._address + (index - 1) * 1, Byte)
-        End Property
-        
-        Property Get Short(ByVal index&) As Long     ' unsigned
-            If Me.IsShort Then TGetMem2(Me._address + (index - 1) * 2, Short)
-        End Property
-        
-        Property Get Long(ByVal index&) As LongLong  ' unsigned
-            If Me.IsLong Then TGetMem4(Me._address + (index - 1) * 4, Long)
-        End Property
-        
-        Property Get Rational(ByVal index&) As Double
-            If Me.IsRational Then
-                Dim address As LongPtr = Me._address + (index - 1) * 8
-                Dim num As LongLong, denom As LongLong
-                TGetMem4(address + 0, num)
-                TGetMem4(address + 4, denom)
-                Return CDbl(num) / CDbl(denom)
-            End If
+        ' The values are numbered from 0 to Count - 1. Another index, or another type, reads 0.
+        ' Count is the number of characters of an ASCII parameter, which has one text.
+        Property Get ASCII() As String
+            If Me.IsASCII Then Return ASCIIToString(Me.ValuePtr(), Me._count)
         End Property
 
+        Property Get Byte(ByVal index&) As Integer  ' unsigned
+            Dim address As LongPtr = Me.ElementPtr(index, 1)
+            If Me.IsByte And address <> 0 Then TGetMem1(address, Byte)
+        End Property
+
+        Property Get Short(ByVal index&) As Long     ' unsigned
+            Dim address As LongPtr = Me.ElementPtr(index, 2)
+            If Me.IsShort And address <> 0 Then TGetMem2(address, Short)
+        End Property
+
+        Property Get Long(ByVal index&) As LongLong  ' unsigned
+            Dim address As LongPtr = Me.ElementPtr(index, 4)
+            If Me.IsLong And address <> 0 Then TGetMem4(address, Long)
+        End Property
+
+        Property Get Rational(ByVal index&) As Double
+            Dim num As LongLong, denom As LongLong
+            Me.GetRational(index, num, denom)
+            If denom <> 0 Then Return CDbl(num) / CDbl(denom)
+        End Property
+
+        [Description("Returns the two ends of a range, at the indexes 0 and 1.")]
         Property Get LongRange(ByVal index&) As LongLong()
-            If Me.IsLongRange Then
-                Return GetLongRange_Impl(Me, index)
-            End If
+            If Me.IsLongRange Then Return LongRangeOf(Me, index)
         End Property
-        
+
+        [Description("Returns the two ends of a range, at the indexes 0 and 1.")]
         Property Get RationalRange(ByVal index&) As Double()
-            If Me.IsRationalRange Then
-                Return GetRationalRange_Impl(Me, index)
-            End If
+            If Me.IsRationalRange Then Return RationalRangeOf(Me, index)
         End Property
-        
+
         Property Get Binary(ByVal index&) As LongPtr
-            If Me.IsBinary Then
-                Dim address As LongPtr = Me._address + (index - 1) * LenB(Of LongPtr)
-                GetMemPtr(address, Binary)
-            End If
+            Dim address As LongPtr = Me.ElementPtr(index, LenB(Of LongPtr))
+            If Me.IsBinary And address <> 0 Then GetMemPtr(address, Binary)
         End Property
-                
+
         Property Get AsDouble(ByVal index&) As Double
             If Me.IsByte Then Return Me.Byte(index)
             If Me.IsShort Then Return Me.Short(index)
             If Me.IsLong Then Return CDbl(Me.Long(index))
             If Me.IsRational Then Return Me.Rational(index)
         End Property
-        
+
         '---------------------------------------------------------------'
 
+        ' TGetMem4 zero-expands into a LongLong, since the values are *unsigned* longs.
         Sub GetRational(ByVal index&, num As LongLong, denom As LongLong)
-            If Me.IsRational Then
-                ' this zero-expands into num and denom, since they are *unsigned* longs
-                Dim address As LongPtr = Me._address + (index - 1) * 8
+            Dim address As LongPtr = Me.ElementPtr(index, 8)
+            If Me.IsRational And address <> 0 Then
                 TGetMem4(address + 0, num)
                 TGetMem4(address + 4, denom)
             End If
         End Sub
-        
+
         Sub GetLongRange(ByVal index&, from As LongLong, to As LongLong)
-            If Me.IsLongRange Then
-                Dim address As LongPtr = Me._address + (index - 1) * 8
-                ' this zero-expands into from and to, since they are *unsigned* longs
+            Dim address As LongPtr = Me.ElementPtr(index, 8)
+            If Me.IsLongRange And address <> 0 Then
                 TGetMem4(address + 0, from)
                 TGetMem4(address + 4, to)
             End If
         End Sub
-        
+
+        [Description("Sets numdenoms to the two numerators and denominators of a range, from index 0 to 3.")]
         Sub GetRationalRange(ByVal index&, numdenoms() As LongLong)
-            If Me.IsRationalRange Then
-                Dim address As LongPtr = Me._address + (index - 1) * 16
-                ReDim numdenoms(1 To 4)
-                ' this zero-expands into num and denom, since they are *unsigned* longs
-                TGetMem4(address + 0, numdenoms(1))
-                TGetMem4(address + 4, numdenoms(2))
-                TGetMem4(address + 8, numdenoms(3))
-                TGetMem4(address + 12, numdenoms(4))
+            Dim address As LongPtr = Me.ElementPtr(index, 16)
+            Erase numdenoms
+            If Me.IsRationalRange And address <> 0 Then
+                ReDim numdenoms(0 To 3)
+                TGetMem4(address + 0, numdenoms(0))
+                TGetMem4(address + 4, numdenoms(1))
+                TGetMem4(address + 8, numdenoms(2))
+                TGetMem4(address + 12, numdenoms(3))
             End If
         End Sub
     End Type
     
-    '---------------------------------------------------------------------------
-    ' Encoder Parameters structure
-    '---------------------------------------------------------------------------
-
-    ' This is a fixed-size struct used to measure relative positions of the fields.
-    Public Type GpEncoderParametersHeader
-        Count As Long                       ' Number of parameters in this structure
-        Parameter(1) As GpEncoderParameter    ' Parameter values
-    End Type
+    ' The bytes of one value of an encoder parameter.
+    Function EncoderValueSize(ByVal type As GpEncoderParameterValueType) As Long
+        Select Case type
+            Case EncoderParameterValueTypeShort: Return 2
+            Case EncoderParameterValueTypeLong: Return 4
+            Case EncoderParameterValueTypeRational, EncoderParameterValueTypeLongRange: Return 8
+            Case EncoderParameterValueTypeRationalRange: Return 16
+            Case EncoderParameterValueTypePointer: Return LenB(Of LongPtr)
+            Case Else: Return 1
+        End Select
+    End Function
 
     '#if (GDIPVER >= &h0110)
     Public Enum ItemDataPosition
@@ -607,8 +621,9 @@ Module GdipImaging
     ' External Data Item
     '---------------------------------------------------------------------------
         
-    Public Type GpImageItemData
-        Size As Long        ' size of the structure 
+    ' The structure that GDI+ fills.
+    Public Type GpImageItemDataNative
+        Size As Long        ' size of the structure
         Position As Long    ' flags describing how the data is to be used.
         Desc As LongPtr     ' description on how the data is to be saved.
                             ' it is different for every codec type.
@@ -619,19 +634,42 @@ Module GdipImaging
         Cookie As Long      ' opaque for the apps data member used during
                             ' enumeration of image data items.
     End Type
+
+    Public Type GpImageItemData
+        Position As Long    ' flags describing how the data is to be used.
+        Desc() As Byte      ' description on how the data is to be saved; each codec has its own.
+        Data() As Byte      ' the data, which GetItemData fills.
+        DataSize As Long    ' the number of bytes of the data, known before GetItemData.
+        Cookie As Long      ' used by GDI+ during the enumeration of the items.
+    End Type
     '#endif '(GDIPVER >= &h0110)
     
     '---------------------------------------------------------------------------
     ' EXIF Property Item
     '---------------------------------------------------------------------------
     
+    ' The structure that GDI+ takes and fills.
+    Public Type GpPropertyItemNative
+        Id As PROPID
+        Length As Long
+        Type As Integer
+        Address As LongPtr
+    End Type
+
     Public Type GpPropertyItem
         Id As PROPID        ' ID of this property
         _length As Long     ' Length of the property value, in bytes
         _type As Integer    ' Type of the value, as one of PropertyTagTypeXxx
                             ' defined below
-        _address As LongPtr ' Pointer to property value (or?)
-        
+        _address As LongPtr ' Pointer to the value, for an item to set
+        _data() As Byte     ' The value itself, for an item that GDI+ returned
+
+        ' The address of the value: the one the item holds, or else the one _address points to.
+        Function ValuePtr() As LongPtr
+            If ArrayLen(Me._data) > 0 Then Return ArrayPtr(Me._data)
+            Return Me._address
+        End Function
+
         Property Get Type() As GpPropertyTagType
             Return CType(Of GpPropertyTagType)(Me._type)
         End Property
@@ -684,63 +722,58 @@ Module GdipImaging
         '---------------------------------------------------------------'
         
         Property Get TheASCII() As String
-            If Me.IsASCII Then Return ASCIIToString(Me._address, Me._length)
+            If Me.IsASCII Then Return ASCIIToString(Me.ValuePtr(), Me._length)
         End Property
-        
+
         Property Get TheByte() As Integer  ' unsigned
-            If Me.IsByte Then TGetMem1(Me._address, TheByte)
+            If Me.IsByte Then TGetMem1(Me.ValuePtr(), TheByte)
         End Property
-        
-        Property Get TheSByte() As Byte
-            If Me.IsByte Then GetMem1(Me._address, TheSByte)
+
+        Property Get TheSByte() As Integer  ' signed
+            If Me.IsSByte Then
+                Dim value As Integer
+                TGetMem1(Me.ValuePtr(), value)
+                If value > 127 Then value = value - 256
+                Return value
+            End If
         End Property
-        
-        Property Get TheShort() As Long	   ' unsigned
-            If Me.IsShort Then TGetMem2(Me._address, TheShort)
+
+        Property Get TheShort() As Long    ' unsigned
+            If Me.IsShort Then TGetMem2(Me.ValuePtr(), TheShort)
         End Property
-        
+
         Property Get TheSShort() As Integer
-            If Me.IsShort Then GetMem2(Me._address, TheSShort)
+            If Me.IsSShort Then GetMem2(Me.ValuePtr(), TheSShort)
         End Property
-        
+
         Property Get TheLong() As LongLong  ' unsigned
-            If Me.IsLong Then TGetMem4(Me._address, TheLong)
+            If Me.IsLong Then TGetMem4(Me.ValuePtr(), TheLong)
         End Property
-        
+
         Property Get TheSLong() As Long     ' signed
-            If Me.IsShort Then GetMem4(Me._address, TheSLong)
+            If Me.IsSLong Then GetMem4(Me.ValuePtr(), TheSLong)
         End Property
-        
+
         Property Get TheRational() As Double
-            If Me.IsRational Then
-                Dim num As LongLong, denom As LongLong
-                TGetMem4(Me._address, num)
-                TGetMem4(Me._address+ 4, denom)
-                Return CDbl(num) / CDbl(denom)
-            End If
+            Dim num As LongLong, denom As LongLong
+            Me.GetRational(num, denom)
+            If denom <> 0 Then Return CDbl(num) / CDbl(denom)
         End Property
-        
+
         Property Get TheSRational() As Double
-            If Me.IsSRational Then
-                Dim num As Long, denom As Long
-                GetMem4(Me._address, num)
-                GetMem4(Me._address+ 4, denom)
-                Return CDbl(num) / CDbl(denom)
-            End If
+            Dim num As Long, denom As Long
+            Me.GetSRational(num, denom)
+            If denom <> 0 Then Return CDbl(num) / CDbl(denom)
         End Property
-        
+
         Property Get TheSingle() As Single
-            If Me.IsSingle Then
-                TGetMem4(Me._address, TheSingle)
-            End If
+            If Me.IsSingle Then TGetMem4(Me.ValuePtr(), TheSingle)
         End Property
-        
+
         Property Get TheDouble() As Double
-            If Me.IsSingle Then
-                TGetMem8(Me._address, TheDouble)
-            End If
+            If Me.IsDouble Then TGetMem8(Me.ValuePtr(), TheDouble)
         End Property
-        
+
         Property Get AsDouble() As Double
             If Me.IsByte Then Return Me.TheByte
             If Me.IsSByte Then Return Me.TheSByte
@@ -757,15 +790,15 @@ Module GdipImaging
         Sub GetRational(num As LongLong, denom As LongLong)
             If Me.IsRational Then
                 ' this zero-expands into num and denom, since they are *unsigned* longs
-                TGetMem4(Me._address, num)
-                TGetMem4(Me._address+ 4, denom)
+                TGetMem4(Me.ValuePtr(), num)
+                TGetMem4(Me.ValuePtr() + 4, denom)
             End If
         End Sub
-        
+
         Sub GetSRational(num As Long, denom As Long)
-            If Me.IsRational Then
-                TGetMem4(Me._address, num)
-                TGetMem4(Me._address+ 4, denom)
+            If Me.IsSRational Then
+                GetMem4(Me.ValuePtr(), num)
+                GetMem4(Me.ValuePtr() + 4, denom)
             End If
         End Sub
     End Type
@@ -1057,20 +1090,22 @@ Module GdipImaging
     Public Const PropertyTagGpsDate  = &H001D
     Public Const PropertyTagGpsDifferential  = &H001E
     
-    Private Function GetLongRange_Impl(Me As GpEncoderParameter, ByVal index&) As LongLong()
-        Dim result(1 To 2) As LongLong
-        TGetMem4(Me._address + (index - 1) * 8 + 0, result(1))
-        TGetMem4(Me._address + (index - 1) * 8 + 4, result(2))
+    Private Function LongRangeOf(param As GpEncoderParameter, ByVal index&) As LongLong()
+        Dim result() As LongLong
+        If param.ElementPtr(index, 8) = 0 Then Return result
+        ReDim result(0 To 1)
+        param.GetLongRange(index, result(0), result(1))
+        Return result
     End Function
-    
-    Private Function GetRationalRange_Impl(Me As GpEncoderParameter, ByVal index&) As Double()
-        Dim result(1 To 2) As Double
-        Dim num As LongLong, denom As LongLong
-        TGetMem4(Me._address + (index - 1) * 16 + 0, num)
-        TGetMem4(Me._address + (index - 1) * 16 + 4, denom)
-        result(1) = CDbl(num) / CDbl(denom)
-        TGetMem4(Me._address + (index - 1) * 16 + 8, num)
-        TGetMem4(Me._address + (index - 1) * 16 + 12, denom)
-        result(2) = CDbl(num) / CDbl(denom)
+
+    Private Function RationalRangeOf(param As GpEncoderParameter, ByVal index&) As Double()
+        Dim result() As Double
+        Dim parts() As LongLong
+        param.GetRationalRange(index, parts)
+        If ArrayLen(parts) = 0 Then Return result
+        ReDim result(0 To 1)
+        If parts(1) <> 0 Then result(0) = CDbl(parts(0)) / CDbl(parts(1))
+        If parts(3) <> 0 Then result(1) = CDbl(parts(2)) / CDbl(parts(3))
+        Return result
     End Function
 End Module

@@ -37,22 +37,27 @@ Class GdiPlusImage
     
     '---------------------------------------------------------------'
     
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
+    ' encoderParams may start at any index, and each of its elements is a parameter.
+    Function Save(ByVal filename$, clsidEncoder As GDIP_UUID) As GpStatus
+        Return SetStatus(GdipSaveImageToFile(im.Native, filename, clsidEncoder, ByVal vbNullPtr))
+    End Function
+
+    Function Save(ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID) As GpStatus
+        Return SetStatus(GdipSaveImageToStream(im.Native, stream, clsidEncoder, ByVal vbNullPtr))
+    End Function
+
     Function Save(ByVal filename$, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
         Return SetStatus(im.SaveToFile(filename, clsidEncoder, encoderParams))
     End Function
     
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
     Function Save(ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
         Return SetStatus(im.SaveToStream(stream, clsidEncoder, encoderParams))
     End Function
 
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
     Function SaveAdd(encoderParams() As GpEncoderParameter) As GpStatus
         Return SetStatus(im.SaveAdd(encoderParams))
     End Function
 
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
     Function SaveAddImage(newImage As GdiPlusImage, encoderParams() As GpEncoderParameter) As GpStatus
         Return SetStatus(im.SaveAddImage(GetNative(newImage), encoderParams))
     End Function
@@ -169,9 +174,9 @@ Class GdiPlusImage
         SetStatus(im.GetPropertyIdList(PropertyIdList))
     End Property
     
-    [Description("Returns a single property item at array index 1.")]
-    Property Get PropertyItem(ByVal propid As PROPID) As GpPropertyItem()
-        SetStatus(im.GetPropertyItem(propid, PropertyItem))
+    Property Get PropertyItem(ByVal propid As PROPID) As GpPropertyItem
+        Dim result As GpPropertyItem
+        If SetStatus(im.GetPropertyItem(propid, result)) = Ok Then Return result
     End Property
 
     Property Let PropertyItem(item As GpPropertyItem)
@@ -183,26 +188,30 @@ Class GdiPlusImage
     End Function
     
     Function GetAllPropertyItems() As GpPropertyItem()
-        SetStatus(im.GetAllPropertyItems(GetAllPropertyItems))
+        Dim items() As GpPropertyItem
+        If SetStatus(im.GetAllPropertyItems(items)) = Ok Then Return items
     End Function
         
     Function GetEncoderParameterList(clsidEncoder As GDIP_UUID) As GpEncoderParameter()
-        SetStatus(im.GetEncoderParameterList(clsidEncoder, GetEncoderParameterList))
+        Dim params() As GpEncoderParameter
+        If SetStatus(im.GetEncoderParameterList(clsidEncoder, params)) = Ok Then Return params
     End Function
 
     '#if (GDIPVER >= 0x0110)
-    [Description("Returns the first item wrapped in a length-1 array.")]
-    Function FindFirstItem() As GpImageItemData()
-        SetStatus(im.FindFirstItem(FindFirstItem))
+    [Description("Returns the first item without its data, which GetItemData reads.")]
+    Function FindFirstItem() As GpImageItemData
+        Dim result As GpImageItemData
+        If SetStatus(im.FindFirstItem(result)) = Ok Then Return result
     End Function
-    
-    [Description("Returns the next item wrapped in a length-1 array.")]
-    Function FindNextItem() As GpImageItemData()
-        SetStatus(im.FindNextItem(FindNextItem))
+
+    [Description("Returns the next item without its data, which GetItemData reads.")]
+    Function FindNextItem() As GpImageItemData
+        Dim result As GpImageItemData
+        If SetStatus(im.FindNextItem(result)) = Ok Then Return result
     End Function
-    
-    [Description("Populates the data of an item wrapped in a length-1 array.")]
-    Function GetItemData(item() As GpImageItemData) As GpStatus
+
+    [Description("Reads the data of an item that FindFirstItem or FindNextItem returned.")]
+    Function GetItemData(item As GpImageItemData) As GpStatus
         Return SetStatus(im.GetItemData(item))
     End Function
     
@@ -259,22 +268,18 @@ Module GdipImage
         [UseGetLastError(False)]
         Declare PtrSafe Function Delete Lib "gdiplus" Alias "GdipDisposeImage" (ByVal Me As GpImage) As GpStatus
 
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-        Function SaveToFile(ByVal FileName$, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Function SaveToFile(ByVal FileName$, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveToFileImpl(Me.Native, FileName, clsidEncoder, encoderParams)
         End Function
         
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-        Function SaveToStream(ByVal stream As GDIP_IStream, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Function SaveToStream(ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveToStreamImpl(Me.Native, stream, clsidEncoder, encoderParams)
         End Function
         
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
         Function SaveAdd(encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveAddImpl(Me.Native, encoderParams)
         End Function
 
-        [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
         Function SaveAddImage(ByVal newImage As GpImage, encoderParams() As GpEncoderParameter) As GpStatus
             Return SaveAddImageImpl(Me.Native, newImage.Native, encoderParams)
         End Function
@@ -337,13 +342,12 @@ Module GdipImage
         [UseGetLastError(False)]
         Declare PtrSafe Function GetPropertyCount Lib "gdiplus" Alias "GdipGetPropertyCount" (ByVal Me As GpImage, numOfProperty&) As GpStatus
         
-        ' The simplest way to return a ref-counted item is to wrap it in an array.
-        ' That forgoes the need for a class that represents the item.
-        Function GetPropertyItem(ByVal propID As PROPID, item() As GpPropertyItem) As GpStatus
+        Function GetPropertyItem(ByVal propID As PROPID, item As GpPropertyItem) As GpStatus
             Return GetPropertyItemImpl(Me.Native, propID, item)
         End Function
-        [UseGetLastError(False)]
-        Declare PtrSafe Function SetPropertyItem Lib "gdiplus" Alias "GdipSetPropertyItem" (ByVal Me As GpImage, item As GpPropertyItem) As GpStatus
+        Function SetPropertyItem(item As GpPropertyItem) As GpStatus
+            Return SetPropertyItemImpl(Me.Native, item)
+        End Function
         [UseGetLastError(False)]
         Declare PtrSafe Function GetPropertyItemSize Lib "gdiplus" Alias "GdipGetPropertyItemSize" (ByVal Me As GpImage, ByVal propId&, ByRef Size&) As GpStatus
         
@@ -356,22 +360,21 @@ Module GdipImage
         [UseGetLastError(False)]
         Declare PtrSafe Function RemovePropertyItem Lib "gdiplus" Alias "GdipRemovePropertyItem" (ByVal Me As GpImage, ByVal propId As PROPID) As GpStatus
 
-        [Description("Returns an array with parameters. The array starts at index 1 even though LBound(params)=0")]
-        Function GetEncoderParameterList(ByVal clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
+        Function GetEncoderParameterList(clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
             Return GetEncoderParameterListImpl(Me.Native, clsidencoder, params)
         End Function
         [UseGetLastError(False)]
         Declare PtrSafe Function GetEncoderParameterListSize Lib "gdiplus" Alias "GdipGetEncoderParameterListSize" (ByVal Me As GpImage, clsidEncoder As GDIP_UUID, size&) As GpStatus
     
-        Function FindFirstItem(item() As GpImageItemData) As GpStatus
+        Function FindFirstItem(item As GpImageItemData) As GpStatus
             Return FindFirstItemImpl(Me.Native, item)
         End Function
         
-        Function FindNextItem(item() As GpImageItemData) As GpStatus
+        Function FindNextItem(item As GpImageItemData) As GpStatus
             Return FindNextItemImpl(Me.Native, item)
         End Function
         
-        Function GetItemData(item() As GpImageItemData) As GpStatus
+        Function GetItemData(item As GpImageItemData) As GpStatus
             Return GetItemDataImpl(Me.Native, item)
         End Function
                 
@@ -396,50 +399,54 @@ Module GdipImage
     '                                                               '
     '---------------------------------------------------------------'
     
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-    Function SaveToFileImpl(ByVal Me As LongPtr, ByVal FileName$, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
-        If LBound(encoderParams) <> 0 Then Return InvalidParameter
-        Dim stencil As GpEncoderParametersHeader
-        Dim offset As LongPtr = VarPtr(stencil.Parameter(1)) - VarPtr(stencil.Count)
-        Dim countAddress As LongPtr = VarPtr(encoderParams(LBound(encoderParams))) - offset
-        PutMem4(countAddress, UBound(encoderParams))
-        Return GdipSaveImageToFile(Me, FileName, clsidEncoder, ByVal countAddress)
+    ' The EncoderParameters structure: the count, aligned as a pointer is, then the parameters.
+    ' An array with no elements for no parameters, which GDI+ takes as a null pointer.
+    Private Function EncoderParametersBlock(params() As GpEncoderParameter) As Byte()
+        Dim block() As Byte
+        Dim count& = ArrayLen(params)
+        If count = 0 Then Return block
+        ReDim block(0 To LenB(Of LongPtr) + count * LenB(Of GpEncoderParameterNative) - 1)
+        PutMem4(VarPtr(block(0)), count)
+        Dim native As GpEncoderParameterNative
+        For i As Long = 0 To count - 1
+            Dim index& = LBound(params) + i
+            native.Guid = params(index).Guid
+            native.Count = params(index)._count
+            native.Type = params(index)._type
+            ' ValuePtr written out: calling a method of an array element crashes a 32-bit build,
+            ' and a copy of the element would hold a copy of the values.
+            native.Address = params(index)._address
+            If ArrayLen(params(index)._data) > 0 Then native.Address = ArrayPtr(params(index)._data)
+            Dim target As LongPtr = VarPtr(block(0)) + LenB(Of LongPtr) + i * LenB(Of GpEncoderParameterNative)
+            vbaCopyBytesRef(LenB(Of GpEncoderParameterNative), ByVal target, native)
+        Next
+        Return block
+    End Function
+
+    Function SaveToFileImpl(ByVal Me As LongPtr, ByVal FileName$, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Dim block() As Byte = EncoderParametersBlock(encoderParams)
+        Return GdipSaveImageToFile(Me, FileName, clsidEncoder, ByVal ArrayPtr(block))
     End Function
     [UseGetLastError(False)]
     DeclareWide PtrSafe Function GdipSaveImageToFile Lib "gdiplus" (ByVal Me As LongPtr, ByVal FileName$, clsidEncoder As GDIP_UUID, encoderParams As Any) As GpStatus
         
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-    Function SaveToStreamImpl(ByVal Me As LongPtr, ByVal stream As GDIP_IStream, ByVal clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
-        If LBound(encoderParams) <> 0 Then Return InvalidParameter
-        Dim stencil As GpEncoderParametersHeader
-        Dim offset As LongPtr = VarPtr(stencil.Parameter(1)) - VarPtr(stencil.Count)
-        Dim countAddress As LongPtr = VarPtr(encoderParams(LBound(encoderParams))) - offset
-        PutMem4(countAddress, UBound(encoderParams))
-        Return GdipSaveImageToStream(Me, stream, clsidEncoder, ByVal countAddress)
+    Function SaveToStreamImpl(ByVal Me As LongPtr, ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID, encoderParams() As GpEncoderParameter) As GpStatus
+        Dim block() As Byte = EncoderParametersBlock(encoderParams)
+        Return GdipSaveImageToStream(Me, stream, clsidEncoder, ByVal ArrayPtr(block))
     End Function
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipSaveImageToStream Lib "gdiplus" (ByVal Me As LongPtr, ByVal stream As GDIP_IStream, clsidEncoder As GDIP_UUID, encoderParams As Any) As GpStatus
             
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
     Function SaveAddImpl(ByVal Me As LongPtr, encoderParams() As GpEncoderParameter) As GpStatus
-        If LBound(encoderParams) <> 0 Then Return InvalidParameter
-        Dim stencil As GpEncoderParametersHeader
-        Dim offset As LongPtr = VarPtr(stencil.Parameter(1)) - VarPtr(stencil.Count)
-        Dim countAddress As LongPtr = VarPtr(encoderParams(LBound(encoderParams))) - offset
-        PutMem4(countAddress, UBound(encoderParams))
-        Return GdipSaveAdd(Me, ByVal countAddress)
+        Dim block() As Byte = EncoderParametersBlock(encoderParams)
+        Return GdipSaveAdd(Me, ByVal ArrayPtr(block))
     End Function
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipSaveAdd Lib "gdiplus" (ByVal Me As LongPtr, encoderParams As Any) As GpStatus
         
-    [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
     Function SaveAddImageImpl(ByVal Me As LongPtr, ByVal newImage As LongPtr, encoderParams() As GpEncoderParameter) As GpStatus
-        If LBound(encoderParams) <> 0 Then Return InvalidParameter
-        Dim stencil As GpEncoderParametersHeader
-        Dim offset As LongPtr = VarPtr(stencil.Parameter(1)) - VarPtr(stencil.Count)
-        Dim countAddress As LongPtr = VarPtr(encoderParams(LBound(encoderParams))) - offset
-        PutMem4(countAddress, UBound(encoderParams))
-        Return GdipSaveAddImage(Me, newImage, ByVal countAddress)
+        Dim block() As Byte = EncoderParametersBlock(encoderParams)
+        Return GdipSaveAddImage(Me, newImage, ByVal ArrayPtr(block))
     End Function
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipSaveAddImage Lib "gdiplus" (ByVal Me As LongPtr, ByVal newImage As LongPtr, encoderParams As Any) As GpStatus
@@ -482,16 +489,40 @@ Module GdipImage
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetPropertyIdList Lib "gdiplus" (ByVal Me As LongPtr, ByVal numOfProperty&, list&) As GpStatus
     
-    Function GetPropertyItemImpl(ByVal Me As LongPtr, ByVal propID As PROPID, item() As GpPropertyItem) As GpStatus
+    ' The value of an item lies behind the structure in GDI+'s block: the item copies it.
+    Private Function PropertyItemFrom(native As GpPropertyItemNative) As GpPropertyItem
+        Dim result As GpPropertyItem
+        result.Id = native.Id
+        result._length = native.Length
+        result._type = native.Type
+        result._data = CopyToBytes(native.Address, native.Length)
+        Return result
+    End Function
+
+    Function GetPropertyItemImpl(ByVal Me As LongPtr, ByVal propID As PROPID, item As GpPropertyItem) As GpStatus
         Dim size&
         Dim status As Any = GdipGetPropertyItemSize(Me, propID, size)
-        If status = Ok Then
-            ReDimOversized(item, 1, 1, size)
-            status = GdipGetPropertyItem(Me, propID, size, item(1))
-            If status <> Ok Then Erase item
-        End If
-        Return status
+        If status <> Ok Then Return status
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        status = GdipGetPropertyItem(Me, propID, size, buffer(0))
+        If status <> Ok Then Return status
+        Dim native As GpPropertyItemNative
+        vbaCopyBytesRef(LenB(Of GpPropertyItemNative), native, buffer(0))
+        item = PropertyItemFrom(native)
+        Return Ok
     End Function
+
+    Function SetPropertyItemImpl(ByVal Me As LongPtr, item As GpPropertyItem) As GpStatus
+        Dim native As GpPropertyItemNative
+        native.Id = item.Id
+        native.Length = item._length
+        native.Type = item._type
+        native.Address = item.ValuePtr()
+        Return GdipSetPropertyItem(Me, native)
+    End Function
+    [UseGetLastError(False)]
+    Declare PtrSafe Function GdipSetPropertyItem Lib "gdiplus" (ByVal Me As LongPtr, item As GpPropertyItemNative) As GpStatus
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetPropertyItemSize Lib "gdiplus" (ByVal Me As LongPtr, ByVal propId&, Size&) As GpStatus
     [UseGetLastError(False)]
@@ -500,85 +531,120 @@ Module GdipImage
    
     Function GetAllPropertyItemsImpl(ByVal Me As LongPtr, items() As GpPropertyItem) As GpStatus
         Dim size&, count&
+        Erase items
         Dim status As Any = GdipGetPropertySize(Me, size, count)
-        If status = Ok Then
-            ReDimOversized(items, 1, count, size)
-            status = GdipGetAllPropertyItems(Me, size, count, items(1))
-            If status <> Ok Then Erase items
-        End If
-        Return status
+        If status <> Ok Or count = 0 Then Return status
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        status = GdipGetAllPropertyItems(Me, size, count, buffer(0))
+        If status <> Ok Then Return status
+        ReDim items(0 To count - 1)
+        Dim native As GpPropertyItemNative
+        For i As Long = 0 To count - 1
+            Dim source As LongPtr = VarPtr(buffer(0)) + i * LenB(Of GpPropertyItemNative)
+            vbaCopyBytesRef(LenB(Of GpPropertyItemNative), native, ByVal source)
+            items(i) = PropertyItemFrom(native)
+        Next
+        Return Ok
     End Function
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetPropertySize Lib "gdiplus" (ByVal Me As LongPtr, totalBufferSize&, numProperties&) As GpStatus
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetAllPropertyItems Lib "gdiplus" (ByVal Me As LongPtr, ByVal totalBufferSize&, ByVal numProperties&, allItems As Any) As GpStatus
     
-    [Description("Returns an array with parameters. The array starts at index 1 even though LBound(params)=0")]
-    Function GetEncoderParameterListImpl(ByVal Me As LongPtr, ByVal clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
-        Dim size&
-        Dim status As Any = GdipGetEncoderParameterListSize(Me, clsidencoder, size)
-        If status = Ok Then
-            Dim stencil As GpEncoderParametersHeader
-            Dim offset As LongPtr = VarPtr(stencil.Parameter(1)) - VarPtr(stencil.Count)
-            Dim count&
-            ReDimOversized(params, 0, 1, size + LenB(Of GpEncoderParameter))
-            status = GdipGetEncoderParameterList(Me, clsidencoder, size, VarPtr(params(1)) - offset)
-            If status = Ok Then
-                GetMem4(VarPtr(params(1)) - offset, count)
-                SetOversizedCount(params, count + 1)
-                ' The extra element is element 0 that stores the count, not an actual parameter
-            Else
-                Erase params
-            End If
+    ' The values lie behind the structures in GDI+'s block, which ends at blockEnd: the parameter
+    ' copies them. An address outside the block is left as it is.
+    Private Function EncoderParameterFrom(native As GpEncoderParameterNative, ByVal block As LongPtr, ByVal blockEnd As LongPtr) As GpEncoderParameter
+        Dim result As GpEncoderParameter
+        result.Guid = native.Guid
+        result._count = native.Count
+        result._type = native.Type
+        Dim size& = native.Count * EncoderValueSize(native.Type)
+        If native.Address < block Or native.Address > blockEnd Then
+            result._address = native.Address
+        ElseIf native.Address + size <= blockEnd Then
+            result._data = CopyToBytes(native.Address, size)
         End If
-        Return status
+        Return result
+    End Function
+
+    Function GetEncoderParameterListImpl(ByVal Me As LongPtr, clsidencoder As GDIP_UUID, params() As GpEncoderParameter) As GpStatus
+        Dim size&, count&
+        Erase params
+        Dim status As Any = GdipGetEncoderParameterListSize(Me, clsidencoder, size)
+        If status <> Ok Or size = 0 Then Return status
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        status = GdipGetEncoderParameterList(Me, clsidencoder, size, buffer(0))
+        If status <> Ok Then Return status
+        Dim block As LongPtr = VarPtr(buffer(0))
+        GetMem4(block, count)
+        If count = 0 Then Return Ok
+        ReDim params(0 To count - 1)
+        Dim native As GpEncoderParameterNative
+        For i As Long = 0 To count - 1
+            Dim source As LongPtr = block + LenB(Of LongPtr) + i * LenB(Of GpEncoderParameterNative)
+            vbaCopyBytesRef(LenB(Of GpEncoderParameterNative), native, ByVal source)
+            params(i) = EncoderParameterFrom(native, block, block + size)
+        Next
+        Return Ok
     End Function
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetEncoderParameterListSize Lib "gdiplus" (ByVal Me As LongPtr, clsidEncoder As GDIP_UUID, size&) As GpStatus
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipGetEncoderParameterList Lib "gdiplus" (ByVal Me As LongPtr, clsidEncoder As GDIP_UUID, ByVal size&, buffer As Any) As GpStatus
     
-    Function FindFirstItemImpl(ByVal Me As LongPtr, item() As GpImageItemData) As GpStatus
-        Dim byteSize&= LenB(Of GpImageItemData) + 11
-        ReDimOversized(item, 1, 1, byteSize)
-        item(1).Size = byteSize
-        item(1).DescSize = 11
-        item(1).Desc = VarPtr(item(1)) + LenB(Of GpImageItemData)
-        Return GdipFindFirstImageItem(Me, item(1))
+    Function FindFirstItemImpl(ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+        Return FindItem(Me, item, True)
     End Function
-        
-    Function FindNextItemImpl(ByVal Me As LongPtr, item() As GpImageItemData) As GpStatus
-        Dim byteSize&= LenB(Of GpImageItemData) + 11
-        ReDimOversized(item, 1, 1, byteSize)
-        item(1).Size = byteSize
-        item(1).DescSize = 11
-        item(1).Desc = VarPtr(item(1)) + LenB(Of GpImageItemData)
-        Return GdipFindNextImageItem(Me, item(1))
+
+    Function FindNextItemImpl(ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+        Return FindItem(Me, item, False)
     End Function
-        
-    Function GetItemDataImpl(ByVal Me As LongPtr, item() As GpImageItemData) As GpStatus
-        Dim byteSize&= LenB(Of GpImageItemData) + 11
+
+    ' Size is that of the structure alone; GDI+ refuses another. A GIF file needs room for a
+    ' description of more than 11 bytes. GDI+ implements none of this for a JPEG file.
+    Private Function FindItem(ByVal Me As LongPtr, item As GpImageItemData, ByVal first As Boolean) As GpStatus
+        Dim native As GpImageItemDataNative
+        Dim desc() As Byte
+        ReDim desc(0 To 63)
+        native.Size = LenB(Of GpImageItemDataNative)
+        native.DescSize = 64
+        native.Desc = VarPtr(desc(0))
         Dim status As GpStatus
-        item(1).Data = 0
-        status = GdipGetImageItemData(Me, item(1))   ' sets DataSize
-        If status = Ok Then
-            If item(1).DataSize < 1 Then Return WrongState
-            byteSize += item(1).DataSize
-            ReDimOversized(item, 1, 1, byteSize)
-            item(1).Size = byteSize
-            item(1).Desc = VarPtr(item(1)) + LenB(Of GpImageItemData)
-            item(1).Data = VarPtr(item(1)) + LenB(Of GpImageItemData) + item(1).DescSize
-            status = GdipGetImageItemData(Me, item(1))   ' populates data
-        End If
+        If first Then status = GdipFindFirstImageItem(Me, native) Else status = GdipFindNextImageItem(Me, native)
+        If status <> Ok Then Return status
+        item.Position = native.Position
+        item.Desc = CopyToBytes(VarPtr(desc(0)), GdipMin(64, native.DescSize))
+        Erase item.Data
+        item.DataSize = native.DataSize
+        item.Cookie = native.Cookie
+        Return Ok
+    End Function
+
+    Function GetItemDataImpl(ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+        If item.DataSize < 1 Then Return WrongState
+        Dim native As GpImageItemDataNative
+        Dim data() As Byte
+        ReDim data(0 To item.DataSize - 1)
+        native.Size = LenB(Of GpImageItemDataNative)
+        native.Position = item.Position
+        native.DescSize = ArrayLen(item.Desc)
+        native.Desc = ArrayPtr(item.Desc)
+        native.DataSize = item.DataSize
+        native.Data = VarPtr(data(0))
+        native.Cookie = item.Cookie
+        Dim status As GpStatus = GdipGetImageItemData(Me, native)
+        If status = Ok Then item.Data = data
         Return status
     End Function
-    
+
     [UseGetLastError(False)]
-    Declare PtrSafe Function GdipFindFirstImageItem Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+    Declare PtrSafe Function GdipFindFirstImageItem Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemDataNative) As GpStatus
     [UseGetLastError(False)]
-    Declare PtrSafe Function GdipFindNextImageItem Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+    Declare PtrSafe Function GdipFindNextImageItem Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemDataNative) As GpStatus
     [UseGetLastError(False)]
-    Declare PtrSafe Function GdipGetImageItemData Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemData) As GpStatus
+    Declare PtrSafe Function GdipGetImageItemData Lib "gdiplus" (ByVal Me As LongPtr, item As GpImageItemDataNative) As GpStatus
 End Module
 
 [InterfaceId("0000000c-0000-0000-C000-000000000046")]

@@ -61,19 +61,22 @@ Class Blur
     End Sub
     
     Sub New(params As BlurParams)
-        If SetStatus(fx.Create(BlurEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(BlurEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of BlurParams)))
     End Sub
     
     Sub New(ByVal radius!, ByVal expandEdge As Boolean)
-        If SetStatus(fx.Create(BlurEffectGuid)) = Ok Then Parameters = BlurParams(radius, expandEdge)
+        Dim params As BlurParams = BlurParams(radius, expandEdge)
+        If SetStatus(fx.Create(BlurEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of BlurParams)))
     End Sub
     
     Property Let Parameters(parameters As BlurParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of BlurParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As BlurParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As BlurParams
+        Dim result As BlurParams
+        Dim size& = LenB(Of BlurParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -86,19 +89,22 @@ Class Sharpen
     End Sub
     
     Sub New(params As SharpenParams)
-        If SetStatus(fx.Create(SharpenEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(SharpenEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of SharpenParams)))
     End Sub
     
     Sub New(ByVal radius!, ByVal amount!)
-        If SetStatus(fx.Create(SharpenEffectGuid)) = Ok Then Parameters = SharpenParams(radius, amount)
+        Dim params As SharpenParams = SharpenParams(radius, amount)
+        If SetStatus(fx.Create(SharpenEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of SharpenParams)))
     End Sub
     
     Property Let Parameters(parameters As SharpenParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of SharpenParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As SharpenParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As SharpenParams
+        Dim result As SharpenParams
+        Dim size& = LenB(Of SharpenParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -111,16 +117,16 @@ Class RedEyeCorrection
     End Sub
     
     Sub New(params As RedEyeCorrectionParams)
-        If SetStatus(fx.Create(RedEyeCorrectionEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(RedEyeCorrectionEffectGuid)) = Ok Then SetStatus(SetRedEyeParameters(fx, params))
     End Sub
-    
+
     Property Let Parameters(parameters As RedEyeCorrectionParams)
-        Dim size& = LenB(Of RedEyeCorrectionParams) + parameters.numberOfAreas * LenB(Of GDIP_RECT)
-        If SetStatus(fx.Create(RedEyeCorrectionEffectGuid)) = Ok Then SetStatus(fx.SetParameters(parameters, size))
+        SetStatus(SetRedEyeParameters(fx, parameters))
     End Property
-    
-    Property Get Parameters(Optional size As UINT) As RedEyeCorrectionParams
-        SetStatus(fx.GetParameters(size, Parameters))
+
+    Property Get Parameters() As RedEyeCorrectionParams
+        Dim result As RedEyeCorrectionParams
+        If SetStatus(GetRedEyeParameters(fx, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -133,19 +139,22 @@ Class BrightnessContrast
     End Sub
     
     Sub New(params As BrightnessContrastParams)
-        If SetStatus(fx.Create(BrightnessContrastEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(BrightnessContrastEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of BrightnessContrastParams)))
     End Sub
     
     Sub New(ByVal brightness&, ByVal contrast&)
-        If SetStatus(fx.Create(BrightnessContrastEffectGuid)) = Ok Then Parameters = BrightnessContrastParams(brightness, contrast)
+        Dim params As BrightnessContrastParams = BrightnessContrastParams(brightness, contrast)
+        If SetStatus(fx.Create(BrightnessContrastEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of BrightnessContrastParams)))
     End Sub
     
     Property Let Parameters(parameters As BrightnessContrastParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of BrightnessContrastParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As BrightnessContrastParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As BrightnessContrastParams
+        Dim result As BrightnessContrastParams
+        Dim size& = LenB(Of BrightnessContrastParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -158,19 +167,22 @@ Class HueSaturationLightness
     End Sub
 
     Sub New(params As HueSaturationLightnessParams)
-        If SetStatus(fx.Create(HueSaturationLightnessEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(HueSaturationLightnessEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of HueSaturationLightnessParams)))
     End Sub
     
     Sub New(ByVal hue&, ByVal saturation&, ByVal brightness&)
-        If SetStatus(fx.Create(HueSaturationLightnessEffectGuid)) = Ok Then Parameters = HueSaturationLightnessParams(hue, saturation, brightness)
+        Dim params As HueSaturationLightnessParams = HueSaturationLightnessParams(hue, saturation, brightness)
+        If SetStatus(fx.Create(HueSaturationLightnessEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of HueSaturationLightnessParams)))
     End Sub
     
     Property Let Parameters(parameters As HueSaturationLightnessParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of HueSaturationLightnessParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As HueSaturationLightnessParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As HueSaturationLightnessParams
+        Dim result As HueSaturationLightnessParams
+        Dim size& = LenB(Of HueSaturationLightnessParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -183,19 +195,22 @@ Class Levels
     End Sub
     
     Sub New(params As LevelsParams)
-        If SetStatus(fx.Create(LevelsEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(LevelsEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of LevelsParams)))
     End Sub
     
     Sub New(ByVal highlight&, ByVal midtone&, ByVal shadow&)
-        If SetStatus(fx.Create(LevelsEffectGuid)) = Ok Then Parameters = LevelsParams(highlight, midtone, shadow)
+        Dim params As LevelsParams = LevelsParams(highlight, midtone, shadow)
+        If SetStatus(fx.Create(LevelsEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of LevelsParams)))
     End Sub
     
     Property Let Parameters(parameters As LevelsParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of LevelsParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As LevelsParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As LevelsParams
+        Dim result As LevelsParams
+        Dim size& = LenB(Of LevelsParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -208,19 +223,22 @@ Class Tint
     End Sub
     
     Sub New(params As TintParams)
-        If SetStatus(fx.Create(TintEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(TintEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of TintParams)))
     End Sub
     
     Sub New(ByVal hue&, ByVal amount&)
-        If SetStatus(fx.Create(TintEffectGuid)) = Ok Then Parameters = TintParams(hue, amount)
+        Dim params As TintParams = TintParams(hue, amount)
+        If SetStatus(fx.Create(TintEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of TintParams)))
     End Sub
     
     Property Let Parameters(parameters As TintParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of TintParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As TintParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As TintParams
+        Dim result As TintParams
+        Dim size& = LenB(Of TintParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -233,19 +251,22 @@ Class ColorBalance
     End Sub
     
     Sub New(params As ColorBalanceParams)
-        If SetStatus(fx.Create(ColorBalanceEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(ColorBalanceEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorBalanceParams)))
     End Sub
     
     Sub New(ByVal cyanRed&, ByVal magentaGreen&, ByVal yellowBlue&)
-        If SetStatus(fx.Create(ColorBalanceEffectGuid)) = Ok Then Parameters = ColorBalanceParams(cyanRed, magentaGreen, yellowBlue)
+        Dim params As ColorBalanceParams = ColorBalanceParams(cyanRed, magentaGreen, yellowBlue)
+        If SetStatus(fx.Create(ColorBalanceEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorBalanceParams)))
     End Sub
     
     Property Let Parameters(parameters As ColorBalanceParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of ColorBalanceParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As ColorBalanceParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As ColorBalanceParams
+        Dim result As ColorBalanceParams
+        Dim size& = LenB(Of ColorBalanceParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -258,15 +279,17 @@ Class ColorMatrixEffect
     End Sub
     
     Sub New(params As ColorMatrix)
-        If SetStatus(fx.Create(ColorMatrixEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(ColorMatrixEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorMatrix)))
     End Sub
     
     Property Let Parameters(parameters As ColorMatrix)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of ColorMatrix)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As ColorMatrix
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As ColorMatrix
+        Dim result As ColorMatrix
+        Dim size& = LenB(Of ColorMatrix)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -279,19 +302,22 @@ Class ColorLUT
     End Sub
     
     Sub New(params As ColorLUTParams)
-        If SetStatus(fx.Create(ColorLUTEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(ColorLUTEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorLUTParams)))
     End Sub
     
     Sub New(lutB() As Byte, lutG() As Byte, lutR() As Byte, lutA() As Byte)
-        If SetStatus(fx.Create(ColorLUTEffectGuid)) = Ok Then Parameters = ColorLutParams(lutB, lutG, lutR, lutA)
+        Dim params As ColorLutParams = ColorLutParams(lutB, lutG, lutR, lutA)
+        If SetStatus(fx.Create(ColorLUTEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorLutParams)))
     End Sub
     
     Property Let Parameters(parameters As ColorLUTParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of ColorLUTParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As ColorLUTParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As ColorLUTParams
+        Dim result As ColorLUTParams
+        Dim size& = LenB(Of ColorLUTParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -304,19 +330,22 @@ Class ColorCurve
     End Sub
     
     Sub New(params As ColorCurveParams)
-        If SetStatus(fx.Create(ColorCurveEffectGuid)) = Ok Then Parameters = params
+        If SetStatus(fx.Create(ColorCurveEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorCurveParams)))
     End Sub
     
     Sub New(ByVal adjustment As CurveAdjustments, ByVal channel As CurveChannel, ByVal value&)
-        If SetStatus(fx.Create(ColorCurveEffectGuid)) = Ok Then Parameters = ColorCurveParams(adjustment, channel, value)
+        Dim params As ColorCurveParams = ColorCurveParams(adjustment, channel, value)
+        If SetStatus(fx.Create(ColorCurveEffectGuid)) = Ok Then SetStatus(fx.SetParameters(params, LenB(Of ColorCurveParams)))
     End Sub
     
     Property Let Parameters(parameters As ColorCurveParams)
-        SetStatus(SetParameters(fx, parameters))
+        SetStatus(fx.SetParameters(parameters, LenB(Of ColorCurveParams)))
     End Property
     
-    Property Get Parameters(Optional size As UINT) As ColorCurveParams
-        SetStatus(fx.GetParameters(size, Parameters))
+    Property Get Parameters() As ColorCurveParams
+        Dim result As ColorCurveParams
+        Dim size& = LenB(Of ColorCurveParams)
+        If SetStatus(fx.GetParameters(size, result)) = Ok Then Return result
     End Property
 End Class
 
@@ -464,13 +493,11 @@ Module GdipEffects
         Public Declare PtrSafe Function GetParameters Lib "gdiplus" Alias "GdipGetEffectParameters" (ByVal Me As GpEffect, size As Long, params As Any) As GpStatus
     End Type
     
-    Function SetParameters(Of T)(ByVal Me As GpEffect, params As T) As GpStatus
-        Me.SetParameters(params, LenB(Of T))
-    End Function
-    
-    Function GetParameters(Of T)(ByVal Me As GpEffect, params As T) As GpStatus
-        Me.GetParameters(LenB(Of T), params)
-    End Function
+    ' What GDI+ takes and returns for the red-eye correction: the areas are behind a pointer.
+    Type GpRedEyeCorrectionParams
+        numberOfAreas As UINT
+        areas As LongPtr ' Pointer to GDIP_RECT
+    End Type
     
     Function GpEffect() As GpEffect
     End Function
@@ -505,67 +532,19 @@ Module GdipEffects
         BrightnessContrastParams.contrast = contrast&
     End Function
     
+    ' areas may start at any index; the Parameters of an effect return it from 0.
     Type RedEyeCorrectionParams
-        numberOfAreas As UINT
-        areas As LongPtr ' Pointer to GDIP_RECT
-    
-        Sub Free()
-            GdipFree(Me.areas)
-            Me.numberOfAreas = 0
-            Me.areas = 0
-        End Sub
-        
-        Function Allocate(ByVal newCount&) As GpStatus
-            Return AllocateStaticTrailingSA(newCount, LenB(Of GDIP_RECT), Me.areas, Me.numberOfAreas)
-        End Function
-        
-        Property Get Area(ByVal index&) As GpRect
-            If index >= 1 AndAlso index <= Me.numberOfAreas Then
-                Dim rect As GDIP_RECT
-                Dim src As LongPtr = Me.areas + (index - 1) * LenB(Of GDIP_RECT)
-                vbaCopyBytesRef(LenB(Of GDIP_RECT), rect, ByVal src)
-                Area.SetFromRECT(rect)
-            End If
-        End Property
-        
-        Property Set Area(ByVal index&, value As GpRect)
-            If index >= 1 AndAlso index <= Me.numberOfAreas Then
-                Dim rect As GDIP_RECT
-                value.ToRECT(rect)
-                Dim dst As LongPtr = Me.areas + (index - 1) * LenB(Of GDIP_RECT)
-                vbaCopyBytesRef(LenB(Of GDIP_RECT), ByVal dst, rect)
-            End If
-        End Property
-        
-        [Description("Returns a view into the areas array." & vbCrLf & _
-                "The view is valid only as long as the RedEyeCorrectionParams exists.")]
-        Function GetAreas() As GDIP_RECT()
-            Return GetStaticTrailingSA(Of GDIP_RECT)(Me.areas, Me.numberOfAreas)
-        End Function
+        areas() As GpRect
 
-        Function GetGpAreas() As GpRect()
-            Dim result() As GpRect
-            ReDim result(1 To Me.numberOfAreas)
-            For i As Long = 1 To Me.numberOfAreas
-                result(i) = Me.Area(i)
-            Next
-            Return result
-        End Function
+        Property Get numberOfAreas() As Long
+            Return ArrayLen(Me.areas)
+        End Property
     End Type
-    
+
     Function RedEyeCorrectionParams(areas() As GpRect) As RedEyeCorrectionParams
-        Dim count& = ArrayLen(areas)
-        If count > 0 Then
-            RedEyeCorrectionParams.Allocate(count)
-            Dim dst As LongPtr = RedEyeCorrectionParams.areas
-            For i As Long = LBound(areas) To UBound(areas)
-                areas(i).ToRECT(ByVal dst)
-                dst += LenB(Of GDIP_RECT)
-            Next
-        End If
-        RedEyeCorrectionParams.numberOfAreas = count
+        RedEyeCorrectionParams.areas = areas
     End Function
-   
+
     Type HueSaturationLightnessParams
         hue&
         saturation&
@@ -614,13 +593,13 @@ Module GdipEffects
     End Function
     
     Type LevelsParams
-        highight&
+        highlight&
         midtone&
         shadow&
     End Type
     
     Function LevelsParams(ByVal highlight&, ByVal midtone&, ByVal shadow&) As LevelsParams
-        LevelsParams.highight = highlight
+        LevelsParams.highlight = highlight
         LevelsParams.midtone = midtone
         LevelsParams.shadow = shadow
     End Function
@@ -649,7 +628,7 @@ Module GdipEffects
             vbaCopyBytesRef(256, ColorLutParams.lutB, lutB(LBound(lutB)))
             vbaCopyBytesRef(256, ColorLutParams.lutG, lutG(LBound(lutG)))
             vbaCopyBytesRef(256, ColorLutParams.lutR, lutR(LBound(lutR)))
-            vbaCopyBytesRef(256, ColorLutParams.lutA, lutB(LBound(lutA)))
+            vbaCopyBytesRef(256, ColorLutParams.lutA, lutA(LBound(lutA)))
         End If
     End Function
     

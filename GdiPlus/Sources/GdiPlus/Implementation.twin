@@ -5,9 +5,6 @@
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
 Private Module GdipImplementation
-    Private Const FADF_STATIC = &H2%
-    Private Const FADF_FIXEDSIZE = &H10%
-
     [Description("Returns the first dimension of the array.")]
     Function ArrayLen(Of T)(array() As T) As Long
         Dim p As LongPtr
@@ -34,103 +31,55 @@ Private Module GdipImplementation
         End If
     End Function
     
-    [Description("Sets sa to be a 1D static view into data. Existing value of sa, if any, is discarded." & vbCrLf _
-        & "If sa was previously pointing to dynamically allocated data, that memory will be leaked.")]
-    Sub SetStaticSA(ByRef sa As GDIP_SAFEARRAY1D, ByVal elementSize&, ByVal data As LongPtr, ByVal count&)
-        sa.cDims = 1
-        sa.fFeatures = FADF_STATIC + FADF_FIXEDSIZE
-        sa.cbElements = elementSize&
-        sa.cLocks = 0
-        sa.pvData = data
-        sa.Bounds.cElements = count
-        sa.Bounds.lLbound = 1
-    End Sub
-    
-    Private Sub SetCElements(ByRef sa As GDIP_SAFEARRAY1D, ByVal count&)
-        sa.Bounds.cElements = count
-    End Sub
-    
-    [Description("Returns a static 1D view of data.")]
-    Function StaticSA(Of T)(ByVal data As LongPtr, ByVal count&) As T()
-        Dim saPtr As LongPtr
-        GdipImplementation.SafeArrayAllocDescriptor(1, StaticSA)
-        GetMemPtr(VarPtr(StaticSA), saPtr)
-        SetStaticSA(ByVal saPtr, LenB(Of T), data, count)
+    [Description("Returns a copy of the bytes at the address, from index 0; an array with no elements for none.")]
+    Function CopyToBytes(ByVal address As LongPtr, ByVal length&) As Byte()
+        Dim result() As Byte
+        If address = 0 Or length <= 0 Then Return result
+        ReDim result(0 To length - 1)
+        vbaCopyBytesRef(length, result(0), ByVal address)
+        Return result
     End Function
 
-    [Description("Redims an array from lbound to ubound." & vbCrLf & _
-        "Ensures that total allocated size is at least requiredByteSize.")]
-    Sub ReDimOversized(Of T)(array() As T, ByVal lbound&, ByVal ubound&, ByVal requiredByteSize&, ByVal preserve As Boolean = False)
-        Dim numElements& = ubound - lbound + 1
-        Dim itemSize& = LenB(Of T)
-        
-        Dim arrayCount& = ((requiredByteSize + itemSize - 1) / itemSize)
-        If arrayCount < numElements Then arrayCount = numElements
-                
-        If preserve Then
-            ReDim Preserve array(lbound To lbound + arrayCount - 1)
-        Else
-            ReDim array(lbound To lbound + arrayCount - 1)
+    Function SetRedEyeParameters(ByVal effect As GpEffect, params As RedEyeCorrectionParams) As GpStatus
+        Dim native As GpRedEyeCorrectionParams
+        Dim rects() As GDIP_RECT
+        Dim count& = params.numberOfAreas
+        If count > 0 Then
+            ReDim rects(0 To count - 1)
+            For i As Long = 0 To count - 1
+                ' a variable: calling a method of an array element crashes a 32-bit build
+                Dim area As GpRect = params.areas(LBound(params.areas) + i)
+                rects(i) = area.AsRECT()
+            Next
+            native.numberOfAreas = count
+            native.areas = VarPtr(rects(0))
         End If
-        Dim arrayAddr As LongPtr
-        GetMemPtr(VarPtr(array), arrayAddr)
-        
-        SetCElements(ByVal arrayAddr, numElements)
-        ' The SAFEARRAY structure's bounds reflect the number of elements.
-        ' The allocated memory for the structure is potentially larger and can hold at 
-        ' least requiredByteSize bytes.
-    End Sub
-    
-    Sub SetOversizedCount(Of T)(array() As T, ByVal count&)
-        Dim arrayAddr As LongPtr
-        GetMemPtr(VarPtr(array), arrayAddr)
-        
-        SetCElements(ByVal arrayAddr, count&)
-        ' The SAFEARRAY structure's bounds reflect the number of elements.
-        ' The allocated memory for the structure is potentially larger.
-    End Sub
-        
-    Function AlignTo(ByVal ptr As LongPtr, ByVal alignment&) As LongPtr
-        Return ((ptr + alignment& - 1) / alignment) * alignment
+        Return effect.SetParameters(native, LenB(Of GpRedEyeCorrectionParams) + count * LenB(Of GDIP_RECT))
     End Function
-    
-    [Description("Sets up a static 1D view of data in the same allocation as the data." & vbCrLf _
-        & "Assumes that there is enough extra space after the data to fit a STATICARRAY1D header." & vbCrLf _
-        & "Does not allocate memory.")]
-    Sub InitStaticTrailingSA(ByVal data As LongPtr, ByVal elementSize&, ByVal count As LongPtr)
-        If data <> 0 And elementSize > 0 And count > 0 Then
-            Dim alignedSize As LongPtr = AlignTo(count * elementSize, 8)
-            SetStaticSA(ByVal (data + alignedSize), elementSize, data, CLng(count))
-        End If
-    End Sub
-    
-    [Description("Returs the static 1D view of data that was previously set up using InitStaticTrailingSA." & vbCrLf _
-        & "Does not allocate memory.")]
-    Function GetStaticTrailingSA(Of T)(ByVal data As LongPtr, ByVal count As LongPtr) As T()
-        If data <> 0 And count > 0 Then
-            Dim alignedSize As LongPtr = AlignTo(count * LenB(Of T), 8)
-            PutMemPtr(VarPtr(GetStaticTrailingSA), data + alignedSize)
-        End If
-    End Function
-    
-    [Description("Allocates an area for data, followed by a trailing static SAFEARRAY describing it." & vbCrLf _
-        & "The allocation is done using GdipAlloc. Any existing data is first freed using GdipFree.")]
-    Function AllocateStaticTrailingSA(ByVal newCount&, ByVal elementSize&, ByRef dataPtr As LongPtr, Optional ByRef count&) As GpStatus
-        GdipFree(dataPtr)
-        dataPtr = 0
-        If Not IsMissing(count) Then count = 0
-        If newCount <> 0 Then ' if newCount is 0 we don't need to do anything more            
-            Dim alignedSize As LongPtr = AlignTo(newCount * elementSize, 8)
-            dataPtr = GdipAlloc(alignedSize + LenB(Of GDIP_SAFEARRAY1D))
-            If dataPtr = 0 Then
-                Return OutOfMemory
-            End If
-            InitStaticTrailingSA(dataPtr, elementSize, newCount)
-            If Not IsMissing(count) Then count = newCount
-        End If
+
+    ' GDI+ writes the areas behind the structure, into the same block.
+    Function GetRedEyeParameters(ByVal effect As GpEffect, params As RedEyeCorrectionParams) As GpStatus
+        Dim size&
+        Dim status As GpStatus = effect.GetParameterSize(size)
+        If status <> Ok Then Return status
+        If size < LenB(Of GpRedEyeCorrectionParams) Then size = LenB(Of GpRedEyeCorrectionParams)
+        Dim buffer() As Byte
+        ReDim buffer(0 To size - 1)
+        status = effect.GetParameters(size, buffer(0))
+        If status <> Ok Then Return status
+        Dim native As GpRedEyeCorrectionParams
+        vbaCopyBytesRef(LenB(Of GpRedEyeCorrectionParams), native, buffer(0))
+        If native.numberOfAreas = 0 Or native.areas = 0 Then Return Ok
+        ReDim params.areas(0 To native.numberOfAreas - 1)
+        Dim rect As GDIP_RECT
+        For i As Long = 0 To native.numberOfAreas - 1
+            Dim source As LongPtr = native.areas + i * LenB(Of GDIP_RECT)
+            vbaCopyBytesRef(LenB(Of GDIP_RECT), rect, ByVal source)
+            params.areas(i) = GpRect(rect)
+        Next
         Return Ok
     End Function
-    
+
     Function SetFlag(Of T)(ByVal flags As T, ByVal flag As T, ByVal value As Boolean) As T
         Return If(value, flags Or flag, flags And (Not flag))
     End Function
@@ -419,23 +368,7 @@ Private Module GdipImplementation
     Public GenericSerifFF As FontFamily
     Public GenericMonospaceFF As FontFamily
     
-    Public Declare PtrSafe Function SafeArrayAllocDescriptor Lib "oleaut32" (ByVal cDims As Long, ppsaOut As Any) As Long
-    
     [PreserveSig(False), UseGetLastError(False), DLLStackCheck(False)]
     [Description("")]
     Public DeclareWide PtrSafe Function vbaCopyBytesRef Lib "<hiddenmodule>" Alias "#16" (ByVal length As Long, dest As Any, src As Any) As LongPtr
-    
-    Private Type GDIP_SAFEARRAY1D
-        cDims      As Integer
-        fFeatures  As Integer
-        cbElements As Long
-        cLocks     As Long
-        pvData     As LongPtr
-        Bounds     As GDIP_SAFEARRAYBOUND
-    End Type
-    
-    Private Type GDIP_SAFEARRAYBOUND
-        cElements As Long
-        lLbound   As Long
-    End Type
-End Module
+    End Module

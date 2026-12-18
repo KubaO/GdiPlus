@@ -55,6 +55,19 @@ the rules for the test cases while the API changes.
     another index, and its `Points` and `Types` copies instead of views;
   - make `Palette` one `ColorPalette` instead of an array, and give the histogram's dimensions as
     `(0 To HistogramSize - 1, 0 To 3)`;
+  - say that `Save`, `SaveAdd` and `SaveAddImage` take every element of the parameter array, which
+    may start anywhere, with no dummy element 0, and that `Save` has forms without parameters;
+  - make `PropertyItem`, `FindFirstItem` and `FindNextItem` return one item instead of an array, and
+    `GetItemData` take one; say that an item, an encoder parameter and a codec hold their own
+    values, so that they outlive the image and can be copied; `GpImageItemData` has the byte
+    arrays `Desc` and `Data`;
+  - make `GpEncoderParameter`'s readers count from 0, with `ASCII` one text without an index, and
+    `SigPattern` and `SigMask` count from 0; document `SigCount` and `SigSize`, and the structures
+    `GpImageCodecInfoNative`, `GpEncoderParameterNative`, `GpPropertyItemNative`,
+    `GpImageItemDataNative` and `GpRedEyeCorrectionParams`, which GDI+ reads and fills;
+  - give the effects' `Parameters` no size argument; make `RedEyeCorrectionParams` an ordinary
+    array `areas` with `numberOfAreas` read-only, without `Allocate`, `Free`, `Area`, `GetAreas`
+    and `GetGpAreas`; and spell the field `highlight` of `LevelsParams`;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -85,30 +98,19 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Arrays** (decision 4): the hand-made descriptors in `Implementation.twin`. Their users are
-   `Effects.twin` (the areas of `RedEyeCorrectionParams`), `Image.twin` (property items and
-   encoder parameters), `ImageCodec.twin` (the codec lists, which never return) and
-   `Imaging.twin` (the signatures of a codec, and the values of an encoder parameter, which count
-   from 1). With them:
-   - **The effects**: `Parameters` read without a size fails for every effect, and setting the
-     parameters by the constructor function is an access violation for most.
-   - `Im_ImageTests.Save_ParameterArrayStartingAtOneIsRefused` has to work.
-   - `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames` fails differently from run to run.
-2. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+1. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
    which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
    until it is fixed.
-3. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
-   `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
+2. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+   `GpPointF`): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround. `DrawImage`
-   with three points and a source part fails on win64 as well.
-4. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
+   with three points and a source part fails on win64 as well. Two crashes met in the arrays step
+   came from a structure of 16 bytes passed `ByVal`, and went when it was passed by reference:
+   try that first, as C++ takes these structures by reference.
+3. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
    0.9.45.0, so a run does not list them. No cause has been looked for, nor whether the case
    is right:
-   - `Fx_CompileTests`' `LevelsParamsHighlightField` (the field is spelled `highight`);
-   - `Fx_EffectTests`: the three `ColorLUT...FourArrays...` cases (the alpha table is not
-     `lutA`);
-   - `Im_TypeTests.GpPropertyItem_...`: the signed types, `Double` and the signed rational;
    - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
    - `Br_CapTests.CustomLineCap_New_BaseInset_KeepsTheFraction`;
    - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`;
@@ -116,7 +118,7 @@ against this tree before it is committed.
    - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
      `Function_VersionFormGivesThatVersion` (win32), `ModuleFunctions_HookAndUnhook...`, and
      `NotificationHookProc_DoesNotWriteBeyondTheToken` (win64).
-5. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+4. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -132,7 +134,9 @@ against this tree before it is committed.
      `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); the functions
      `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
      `GraphicsFrom...` factories; and the default `GdipErrorHandlingStrategy`, now
-     `RaiseErrors`, under which a failed constructor raises an error and returns no object. Old
+     `RaiseErrors`, under which a failed constructor raises an error and returns no object; and the
+     changes to the arrays, which the list of the section's rewrite above gives (the dummy
+     element 0 of an encoder parameter array has to go, since every element is a parameter). Old
      code that wrote `Metafile(hEmf, True)` still compiles, as the recording form
      `Metafile(referenceHdc, type)`: the changelog says so.
 
@@ -232,6 +236,11 @@ documentation repository:
   `GetOffsetImpl` is. A dynamic array works.
 - **A function that assigns to another function's name** compiles and writes a temporary, so
   the function returns an empty value.
+- **A structure that GDI+ fills with pointers into its own block** is read into a byte buffer, and
+  each item copies its values (`CopyToBytes`). A pointer kept into a buffer dangles as soon as the
+  item is copied out of its array.
+- **A structure of more than 8 bytes passed on through a `Property Let` inside a constructor**
+  (`Parameters = params`) was an access violation: call the method that the property calls.
 - **A factory function named as its class** that writes `Return X(...)` calls itself and
   overflows the stack; it must write `Return New X(...)`.
 - **An output parameter declared `ByVal`** makes a getter return nothing without an error.
