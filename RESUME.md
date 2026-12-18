@@ -46,6 +46,9 @@ the rules for the test cases while the API changes.
     `NextMarkerPath` return a new path at each call, an empty one with a count of 0 at the end;
     `index.md`, `ITransformable.md`, `PathIterator.md`, `Types/MarkerPath.md` and
     `Types/SubPathPath.md` say they do not work;
+  - say that every array the package returns starts at 0, `Matrix.Elements` included, that an array
+    it takes may start anywhere, and that `Matrix.GetElements` refuses an array of fewer than six
+    elements;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -86,9 +89,7 @@ against this tree before it is committed.
    - **Arrays returned from 1**, by `ReDim ...(1 To n)`: `Bitmap` (the histogram), `Effects`,
      `FontCollection`, `Graphics` (the regions of the character ranges), `GraphicsPath`, `Image`
      (the frame dimensions, the property identifiers, `Palette`), `Imaging`, both gradient
-     brushes, `Matrix`, `PathIterator`, `Pen`, `Region` and `StringFormat`. `Option Base 1` is in
-     `Matrix.twin` and `Types.twin`: every `Dim x(n)` there changes its meaning with it. The
-     indexed `ASCII` property of the property items also counts from 1.
+     brushes, `PathIterator`, `Pen`, `Region` and `StringFormat`. The indexed `ASCII` property of the property items also counts from 1.
    - **The effects**: `Parameters` read without a size fails for every effect, and setting the
      parameters by the constructor function is an access violation for most.
    - **The gradients**: `SetBlend` and `SetInterpolationColors` with two arrays are access
@@ -104,8 +105,7 @@ against this tree before it is committed.
      fails with `OutOfMemory` in the next.
    - **The cases that hold the old rule** change with it: `Br_PathDataTests.Points_AndTypes_...`,
      `Br_PathIteratorTests.Enumerate_Direct_...`, `Br_PathTests.GetPoints_ListsThePoints...`, the
-     lower bounds in `Br_PenTests`, `Fx_FontCollectionTests` and `Fx_StringFormatTests`, the
-     elements `e(1)` to `e(6)` in `Gr_MatrixTests`, and
+     lower bounds in `Br_PenTests`, `Fx_FontCollectionTests` and `Fx_StringFormatTests`, and
      `Im_ImageTests.Save_ParameterArrayStartingAtOneIsRefused`, which has to work. Search the
      cases for other literal indexes.
    - **Some outcomes change from run to run** with the same package, so judge them by more than
@@ -233,9 +233,11 @@ documentation repository:
   the change removes, not only the ones the last run named.
 - **`IsMissing` is always False for a typed optional parameter.** A helper that must tell an
   omitted argument from a given one takes an explicit flag, as `SetOffsetImpl` (`Matrix.twin`)
-  does. The `Optional` outputs in `GetOffsetImpl`, `GetElementsImpl`, `LineCap.twin` and
-  `Implementation.twin` only write a temporary when omitted, which is harmless; a redesign of
-  those helpers should still drop the pattern.
+  does. The `Optional` outputs in `LineCap.twin` and `Implementation.twin` only write a temporary
+  when omitted, which is harmless; a redesign of those helpers should still drop the pattern.
+- **A method of a user-defined type cannot use a fixed-size local array**: `Dim elts(0 To 5)`
+  there is TB5078 wherever `elts` is used. Put the code into a function of the module, as
+  `GetOffsetImpl` is. A dynamic array works.
 - **A function that assigns to another function's name** compiles and writes a temporary, so
   the function returns an empty value.
 - **A factory function named as its class** that writes `Return X(...)` calls itself and

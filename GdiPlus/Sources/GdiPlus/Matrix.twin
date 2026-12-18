@@ -4,8 +4,6 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
-Option Base 1
-
 [COMCreatable(False)]
 Class Matrix
     Inherits GdiPlusBase
@@ -45,12 +43,14 @@ Class Matrix
         SetStatus(mx.SetElementsArray(elts))
     End Property
     
+    ' Fills the first six elements of elts, which may start at any index.
     Function GetElements(elts() As Single) As GpStatus
+        If ArrayLen(elts) < 6 Then Return SetStatus(InvalidParameter)
         Return SetStatus(mx.GetElements2(elts(LBound(elts))))
     End Function
     
     Function GetElements(Optional m11!, Optional m12!, Optional m21!, Optional m22!, Optional dx!, Optional dy!) As GpStatus
-        Return mx.GetElements(m11, m12, m21, m22, dx, dy)
+        Return SetStatus(mx.GetElements(m11, m12, m21, m22, dx, dy))
     End Function
     
     Function SetElements(ByVal m11!, ByVal m12!, ByVal m21!, ByVal m22!, ByVal dx!, ByVal dy!) As GpStatus
@@ -237,16 +237,16 @@ Module GdipMatrix
         Public Declare PtrSafe Function Delete Lib "gdiplus" Alias "GdipDeleteMatrix" (ByVal Me As GpMatrix) As GpStatus
         
         Function GetElementsArray(elts() As Single) As GpStatus
-            ReDim elts(1 To 6)
-            Dim status As Any = Me.GetElements2(elts(1))
+            ReDim elts(0 To 5)
+            Dim status As Any = Me.GetElements2(elts(0))
             If status <> Ok Then Erase elts
             Return status
         End Function
         
         Function SetElementsArray(elts() As Single) As GpStatus
             If ArrayLen(elts) <> 6 Then Return InvalidParameter
-            Dim i& = LBound(elts) - 1
-            Return Me.SetElements2(elts(i + 1), elts(i + 2), elts(i + 3), elts(i + 4), elts(i + 5), elts(i + 6))
+            Dim i& = LBound(elts)
+            Return Me.SetElements2(elts(i), elts(i + 1), elts(i + 2), elts(i + 3), elts(i + 4), elts(i + 5))
         End Function
         
         Function GetElements(Optional m11!, Optional m12!, Optional m21!, Optional m22!, Optional dx!, Optional dy!) As GpStatus
@@ -258,15 +258,21 @@ Module GdipMatrix
         End Function
         
         Function GetOffsetX(ofsx!) As GpStatus
-            Return GetOffsetImpl(Me, ofsx)
+            Dim ofs As GpPointF
+            Dim status As Any = Me.GetOffset(ofs)
+            If status = Ok Then ofsx = ofs.X
+            Return status
         End Function
     
         Function GetOffsetY(ofsy!) As GpStatus
-            Return GetOffsetImpl(Me, , ofsy)
+            Dim ofs As GpPointF
+            Dim status As Any = Me.GetOffset(ofs)
+            If status = Ok Then ofsy = ofs.Y
+            Return status
         End Function
     
         Function GetOffset(ofs As GpPointF) As GpStatus
-            Return GetOffsetImpl(Me, ofs.X, ofs.Y)
+            Return GetOffsetImpl(Me, ofs)
         End Function
         
         Function SetOffsetX(ByVal ofsX!) As GpStatus
@@ -395,51 +401,53 @@ Module GdipMatrix
         Public Declare PtrSafe Function IsEqualTo2 Lib "gdiplus" Alias "GdipIsMatrixEqual" (ByVal Me As GpMatrix, ByVal matrix2 As GpMatrix, result As GDIP_BOOL) As GpStatus
     End Type
     
-    Private Function GetOffsetImpl(ByVal mx As GpMatrix, Optional ofsX!, Optional ofsY!) As GpStatus
-        Dim elts(6) As Single
-        Dim status As Any = mx.GetElements2(elts(1))
+    Private Function GetOffsetImpl(ByVal mx As GpMatrix, ofs As GpPointF) As GpStatus
+        Dim elts(0 To 5) As Single
+        Dim status As Any = mx.GetElements2(elts(0))
         If status = Ok Then
-            If Not IsMissing(ofsX) Then ofsX = elts(5)
-            If Not IsMissing(ofsY) Then ofsY = elts(6)
+            ofs.X = elts(4)
+            ofs.Y = elts(5)
         End If
         Return status
     End Function
     
     ' IsMissing cannot tell an omitted Single: the caller says which offsets it sets.
     Private Function SetOffsetImpl(ByVal mx As GpMatrix, ByVal setX As Boolean, ByVal ofsX!, ByVal setY As Boolean, ByVal ofsY!) As GpStatus
-        Dim elts(6) As Single
-        Dim status As Any = mx.GetElements2(elts(1))
-        If status = Ok Then status = mx.SetElements2(elts(1), elts(2), elts(3), elts(4), _
-            If(setX, ofsX, elts(5)), _
-            If(setY, ofsY, elts(6)))
+        Dim elts(0 To 5) As Single
+        Dim status As Any = mx.GetElements2(elts(0))
+        If status = Ok Then status = mx.SetElements2(elts(0), elts(1), elts(2), elts(3), _
+            If(setX, ofsX, elts(4)), _
+            If(setY, ofsY, elts(5)))
         Return status
     End Function
     
+    ' An omitted output is a temporary, and writing it does no harm.
     Private Function GetElementsImpl(ByVal mx As GpMatrix, _
         Optional m11!, Optional m12!, Optional m21!, Optional m22!, Optional dx!, Optional dy!) As GpStatus
-        Dim elts(6) As Single
-        Dim status As Any = mx.GetElements2(elts(1))
+        Dim elts(0 To 5) As Single
+        Dim status As Any = mx.GetElements2(elts(0))
         If status = Ok Then
-            If Not IsMissing(m11) Then m11 = elts(1)
-            If Not IsMissing(m12) Then m12 = elts(2)
-            If Not IsMissing(m21) Then m21 = elts(3)
-            If Not IsMissing(m22) Then m22 = elts(4)
-            If Not IsMissing(dx) Then dx = elts(5)
-            If Not IsMissing(dy) Then dy = elts(6)
+            m11 = elts(0)
+            m12 = elts(1)
+            m21 = elts(2)
+            m22 = elts(3)
+            dx = elts(4)
+            dy = elts(5)
         End If
         Return status
     End Function
     
     Private Function SetImpl(ByVal mx As GpMatrix, ByVal input As GpMatrix) As GpStatus
-        Dim elts(6) As Single
-        Dim status As Any = input.GetElements2(elts(1))
-        If status = Ok Then status = mx.SetElements2(elts(1), elts(2), elts(3), elts(4), elts(5), elts(6))
+        Dim elts(0 To 5) As Single
+        Dim status As Any = input.GetElements2(elts(0))
+        If status = Ok Then status = mx.SetElements2(elts(0), elts(1), elts(2), elts(3), elts(4), elts(5))
+        Return status
     End Function
     
     Private Function GetImpl(ByVal mx As GpMatrix, ByVal output As GpMatrix) As GpStatus
-        Dim elts(6) As Single
-        Dim status As Any = mx.GetElements2(elts(1))
-        If status = Ok Then status = output.SetElements2(elts(1), elts(2), elts(3), elts(4), elts(5), elts(6))
+        Dim elts(0 To 5) As Single
+        Dim status As Any = mx.GetElements2(elts(0))
+        If status = Ok Then status = output.SetElements2(elts(0), elts(1), elts(2), elts(3), elts(4), elts(5))
         Return status
     End Function
     

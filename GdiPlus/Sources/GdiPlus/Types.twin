@@ -4,8 +4,6 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
-Option Base 1
-
 ' This is the main GDI+ Abort interface
 Interface GdiPlusAbort
     Function Abort() As Long
