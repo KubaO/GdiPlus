@@ -13,11 +13,11 @@ Class PathData
     End Sub
     
     Sub New(ByVal count&)
-        pd.Allocate(count)
+        SetStatus(pd.Allocate(count))
     End Sub
     
     Sub New(points() As TypedPoint)
-        pd = GpPathData(points)
+        SetStatus(pd.AllocateFrom(points))
     End Sub
     
     Sub New(pathData As GpPathData)
@@ -40,42 +40,47 @@ Class PathData
         Return pd.count
     End Property
     
+    ' Points and types are numbered from 0 to Count - 1. Another index is InvalidParameter.
+    Private Function IsIndex(ByVal index&) As Boolean
+        If index >= 0 And index < pd.count Then Return True
+        SetStatus(InvalidParameter)
+    End Function
+    
     Property Get Point(ByVal index&) As GpPointF
-        Return pd.Point(index)
+        If IsIndex(index) Then Return pd.Point(index)
     End Property
 
     Property Get Type(ByVal index&) As PathPointType
-        Return pd.Type(index)
+        If IsIndex(index) Then Return pd.Type(index)
     End Property
         
     Property Get TypedPoint(ByVal index&) As TypedPoint
-        Return pd.TypedPoint(index)
+        If IsIndex(index) Then Return pd.TypedPoint(index)
     End Property
         
     Property Let Point(ByVal index&, ByVal point As GpPointF)
-        pd.Point(index) = point
+        If IsIndex(index) Then pd.Point(index) = point
     End Property
 
     Property Let Type(ByVal index&, ByVal type As PathPointType)
-        pd.Type(index) = type
+        If IsIndex(index) Then pd.Type(index) = type
     End Property
         
     Property Let TypedPoint(ByVal index&, point As TypedPoint)
-        pd.TypedPoint(index) = point
+        If IsIndex(index) Then pd.TypedPoint(index) = point
     End Property
         
-    [Description("Returns a view into the points array." & vbCrLf & _
-            "The view is valid only as long as the PathData exists.")]
+    [Description("Returns a copy of the points, from index 0.")]
     Function Points() As GpPointF()
         Return pd.GetPoints()
     End Function
         
-    [Description("Returns a view into the types array." & vbCrLf & _
-            "The view is valid only as long as the PathData exists")]
+    [Description("Returns a copy of the types, from index 0.")]
     Function Types() As PathPointType()
         Return pd.GetTypes()
     End Function
         
+    [Description("Returns a copy of the points with their types, from index 0.")]
     Function TypedPoints() As TypedPoint()
         Return pd.GetTypedPoints()
     End Function
@@ -115,26 +120,38 @@ Module GdipPathData
         End Sub
         
         Function Allocate(ByVal newCount&) As GpStatus
-            Allocate = AllocateStaticTrailingSA(newCount, LenB(Of GpPointF), Me.Points, Me.count)
-            If Allocate = Ok Then Allocate = AllocateStaticTrailingSA(newCount, LenB(Of PathPointType), Me.Types, Me.count)
+            Me.Free()
+            If newCount < 0 Then Return InvalidParameter
+            If newCount = 0 Then Return Ok
+            Me.Points = GdipAlloc(newCount * LenB(Of GpPointF))
+            Me.Types = GdipAlloc(newCount * LenB(Of PathPointType))
+            If Me.Points = 0 Or Me.Types = 0 Then
+                Me.Free()
+                Return OutOfMemory
+            End If
+            Me.count = newCount
+            Return Ok
         End Function
         
+        Function AllocateFrom(typedPoints() As TypedPoint) As GpStatus
+            Dim status As GpStatus = Me.Allocate(ArrayLen(typedPoints))
+            If status <> Ok Then Return status
+            For i As Long = 0 To Me.count - 1
+                Me.Point(i) = typedPoints(LBound(typedPoints) + i).pos
+                Me.Type(i) = typedPoints(LBound(typedPoints) + i).type
+            Next
+            Return Ok
+        End Function
+        
+        ' The properties below do not check the index: the PathData class does.
+        
         Property Get Point(ByVal index&) As GpPointF
-            If index > 0 And index <= Me.count Then
-                Dim src As LongPtr = Me.Points + (index - 1) * LenB(Of GpPointF)
-                #If win64 Then
-                    GDIP_CopyMemory(Point, ByVal src, 8)
-                #Else
-                    GetMem8(src, ByVal VarPtr(Point))
-                #End If
-            End If
+            Dim src As LongPtr = Me.Points + index * LenB(Of GpPointF)
+            vbaCopyBytesRef(LenB(Of GpPointF), Point, ByVal src)
         End Property
 
         Property Get Type(ByVal index&) As PathPointType
-            If index > 0 And index <= Me.count Then
-                Dim src As LongPtr = Me.Types + (index - 1) * LenB(Of PathPointType)
-                GetMem1(src, Type._value)
-            End If
+            GetMem1(Me.Types + index, Type._value)
         End Property
         
         Property Get TypedPoint(ByVal index&) As TypedPoint
@@ -143,13 +160,12 @@ Module GdipPathData
         End Property
         
         Property Let Point(ByVal index&, ByVal point As GpPointF)
-            Dim dst As LongPtr = Me.Points + (index - 1) * LenB(Of GpPointF)
+            Dim dst As LongPtr = Me.Points + index * LenB(Of GpPointF)
             vbaCopyBytesRef(LenB(Of GpPointF), ByVal dst, point)
         End Property
 
         Property Let Type(ByVal index&, ByVal type As PathPointType)
-            Dim dst As LongPtr = Me.Types + (index - 1) * LenB(Of Byte)
-            PutMem1(dst, type._value)
+            PutMem1(Me.Types + index, type._value)
         End Property
         
         Property Let TypedPoint(ByVal index&, point As TypedPoint)
@@ -157,22 +173,27 @@ Module GdipPathData
             Me.Type(index) = point.type
         End Property
         
-        [Description("Returns a view into the points array." & vbCrLf & _
-                "The view is valid only as long as the PathData exists.")]
         Function GetPoints() As GpPointF()
-            Return GetStaticTrailingSA(Of GpPointF)(Me.Points, Me.count)
+            Dim result() As GpPointF
+            If Me.count = 0 Then Return result
+            ReDim result(0 To Me.count - 1)
+            vbaCopyBytesRef(Me.count * LenB(Of GpPointF), result(0), ByVal Me.Points)
+            Return result
         End Function
         
-        [Description("Returns a view into the types array." & vbCrLf & _
-                "The view is valid only as long as the PathData exists")]
         Function GetTypes() As PathPointType()
-            Return GetStaticTrailingSA(Of PathPointType)(Me.Types, Me.count)
+            Dim result() As PathPointType
+            If Me.count = 0 Then Return result
+            ReDim result(0 To Me.count - 1)
+            vbaCopyBytesRef(Me.count * LenB(Of PathPointType), result(0), ByVal Me.Types)
+            Return result
         End Function
         
         Function GetTypedPoints() As TypedPoint()
             Dim result() As TypedPoint
-            ReDim result(1 To Me.count)
-            For i As Long = 1 To Me.count
+            If Me.count = 0 Then Return result
+            ReDim result(0 To Me.count - 1)
+            For i As Long = 0 To Me.count - 1
                 result(i).pos = Me.Point(i)
                 result(i).type = Me.Type(i)
             Next
@@ -188,12 +209,6 @@ Module GdipPathData
     End Function
     
     Function GpPathData(points() As TypedPoint) As GpPathData
-        GpPathData.Allocate(ArrayLen(points))
-        For i As Long = LBound(points) To UBound(points)
-            GpPathData.Point(i) = points(i).pos
-            GpPathData.Type(i) = points(i).type
-        Next
+        GpPathData.AllocateFrom(points)
     End Function
-    
-    Declare PtrSafe Sub GDIP_CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (Destination As Any, Source As Any, ByVal Length As LongPtr)
 End Module

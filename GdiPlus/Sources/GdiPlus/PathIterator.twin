@@ -210,19 +210,22 @@ Module GdipPathIterator
         Function Enumerate(resultCount&, points() As GpPointF, types() As PathPointType, ByVal startIndex& = -1, ByVal endIndex& = -1) As GpStatus
             Dim count&, status As GpStatus
             If (startIndex < 0) <> (endIndex < 0) Then Return InvalidParameter
+            resultCount = 0
+            Erase points
+            Erase types
             If startIndex < 0 Then
                 status = Me.GetCount(count)
-                If status = Ok Then
-                    ReDim points(1 To count)
-                    ReDim types(1 To count)
-                    status = Me.Enumerate2(resultCount, points(1), types(1), count)
+                If status = Ok And count > 0 Then
+                    ReDim points(0 To count - 1)
+                    ReDim types(0 To count - 1)
+                    status = Me.Enumerate2(resultCount, points(0), types(0), count)
                 End If
             Else
-                Debug.Assert startIndex <= endIndex
+                If startIndex > endIndex Then Return InvalidParameter
                 count = 1 + endIndex - startIndex
-                ReDim points(1 To count)
-                ReDim types(1 To count)
-                status = Me.CopyData2(resultCount, points(1), types(1), startIndex, endIndex)
+                ReDim points(0 To count - 1)
+                ReDim types(0 To count - 1)
+                status = Me.CopyData2(resultCount, points(0), types(0), startIndex, endIndex)
             End If
             Return status
         End Function
@@ -231,11 +234,10 @@ Module GdipPathIterator
             Dim points() As GpPointF
             Dim types() As PathPointType
             Dim status As Any = Me.Enumerate(typedPoints.resultCount, points, types, startIndex, endIndex)
-            If status = Ok Then
-                Debug.Assert LBound(points) = 1 And ArrayLen(points) = ArrayLen(types)
-                Dim count& = UBound(points)
-                ReDim typedPoints.points(1 To count)
-                For i As Long = 1 To count
+            Erase typedPoints.points
+            If status = Ok And ArrayLen(points) > 0 Then
+                ReDim typedPoints.points(0 To UBound(points))
+                For i As Long = 0 To UBound(points)
                     typedPoints.points(i).pos = points(i)
                     typedPoints.points(i).type = types(i)
                 Next i
@@ -368,7 +370,7 @@ Module GdipPathIterator
     
     [RunAfterBuild, DebugOnly]
     Private Sub _StaticAsserts()
-        Dim types(3) As PathPointType
+        Dim types(0 To 3) As PathPointType
         Debug.Assert LenB(Of PathPointType) = 1
         Debug.Assert (1 + VarPtr(types(3)) - VarPtr(types(1))) = 3
     End Sub

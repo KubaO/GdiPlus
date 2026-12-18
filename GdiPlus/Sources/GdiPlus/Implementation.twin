@@ -394,6 +394,7 @@ Private Module GdipImplementation
     
     Function ObjArrayToGpArray(Of U, T)(objects() As T) As U()
         Dim natives() As U
+        If ArrayLen(objects) = 0 Then Return natives
         ReDim natives(LBound(objects) To UBound(objects))
         For i As Long = LBound(objects) To UBound(objects)
             natives(i) = GetNative(objects(i))
@@ -403,6 +404,7 @@ Private Module GdipImplementation
     
     Function GpArrayToObjArray(Of T, U)(natives() As U) As T()
         Dim objects() As T
+        If ArrayLen(natives) = 0 Then Return objects
         ReDim objects(LBound(natives) To UBound(natives))
         For i As Long = LBound(natives) To UBound(natives)
             Set objects(i) = New T(natives(i))

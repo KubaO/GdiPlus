@@ -457,9 +457,10 @@ Module GdipRegion
         Function GetRegionScans(ByVal matrix As GpMatrix, scans() As GpRectF) As GpStatus
             Dim count&
             Dim status As Any = Me.GetScans(ByVal vbNullPtr, count, matrix)
+            Erase scans
             If status = Ok And count > 0 Then
-                ReDim scans(1 To count)
-                status = Me.GetScans(scans(1), count, matrix)
+                ReDim scans(0 To count - 1)
+                status = Me.GetScans(scans(0), count, matrix)
                 If status <> Ok Then Erase scans
             End If
             Return status
@@ -468,9 +469,10 @@ Module GdipRegion
         Function GetRegionScansI(ByVal matrix As GpMatrix, scans() As GpRect) As GpStatus
             Dim count&
             Dim status As Any = Me.GetScans(ByVal vbNullPtr, count, matrix)
+            Erase scans
             If status = Ok And count > 0 Then
-                ReDim scans(1 To count)
-                status = Me.GetScansI(scans(1), count, matrix)
+                ReDim scans(0 To count - 1)
+                status = Me.GetScansI(scans(0), count, matrix)
                 If status <> Ok Then Erase scans
             End If
             Return status

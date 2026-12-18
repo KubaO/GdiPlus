@@ -55,13 +55,15 @@ Module GdipFontCollection
     Function GetFamilyListImpl(ByVal Me As LongPtr, list() As GpFontFamily) As GpStatus
         Dim numSought&, numFound&
 
-        GdipGetFontCollectionFamilyCount(Me, numSought)
-        ReDim list(1 To numSought)
-        Dim status As Any = GdipGetFontCollectionFamilyList(Me, numSought, list(1), numFound)
-        If status = Ok Then
-            ReDim Preserve list(1 To numFound)
+        Erase list
+        Dim status As Any = GdipGetFontCollectionFamilyCount(Me, numSought)
+        If status <> Ok Or numSought = 0 Then Return status
+        ReDim list(0 To numSought - 1)
+        status = GdipGetFontCollectionFamilyList(Me, numSought, list(0), numFound)
+        If status = Ok And numFound > 0 Then
+            ReDim Preserve list(0 To numFound - 1)
             ' The families belong to the collection: each FontFamily deletes its own, so it gets a clone.
-            For i As Long = 1 To numFound
+            For i As Long = 0 To numFound - 1
                 If status = Ok Then status = list(i).Clone(list(i)) Else list(i).Native = 0
             Next i
             If status <> Ok Then Erase list

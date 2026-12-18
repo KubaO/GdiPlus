@@ -694,18 +694,24 @@ Class Graphics
     End Function
     
     Function MeasureCharacterRanges(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat) As Region()
-        MeasureCharacterRanges(str, font, layoutRect, stringFormat, MeasureCharacterRanges)
+        Dim regions() As Region
+        If MeasureCharacterRanges(str, font, layoutRect, stringFormat, regions) = Ok Then Return regions
     End Function
     
+    ' GDI+ fills regions that exist. An array of another size than the number of ranges is replaced.    
     Function MeasureCharacterRanges(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat, _
             regions() As Region) As GpStatus
-        Dim count& = stringFormat.MeasurableCharacterRangeCount
-        If ArrayLen(regions) <> count Then
-            ReDim Preserve regions(1 To count)
-            For i As Long = 1 To count
-                If regions(i) Is Nothing Then Set regions(i) = Region()
-            Next
+        Dim count&
+        Dim counted As GpStatus = SetStatus(GetNative(stringFormat).GetMeasurableCharacterRangeCount(count))
+        If counted <> Ok Then Return counted
+        If count = 0 Then
+            Erase regions
+            Return Ok
         End If
+        If ArrayLen(regions) <> count Then ReDim regions(0 To count - 1)
+        For i As Long = LBound(regions) To UBound(regions)
+            If regions(i) Is Nothing Then Set regions(i) = New Region()
+        Next
         Dim nativeRegions As Any = ObjArrayToGpArray(Of GpRegion)(regions)
         Return SetStatus(gr.MeasureCharacterRanges(str, GetNative(font), layoutRect, GetNative(stringFormat), nativeRegions))
     End Function

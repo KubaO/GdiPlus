@@ -118,12 +118,12 @@ Class Bitmap
         Return SetStatus(applied)
     End Function
     
-    [Description("Returns an m x 4 histogram array.")]
+    [Description("Returns an array with dimensions (0 To HistogramSize - 1, 0 To 3).")]
     Function GetHistogram(ByVal format As HistogramFormat) As UINT()
         SetStatus(Native.GetHistogram(format, GetHistogram))
     End Function
         
-    [Description("Gets an m x 4 histogram array into `histogram`.")]
+    [Description("Gets an array with dimensions (0 To HistogramSize - 1, 0 To 3) into `histogram`.")]
     Function GetHistogram(ByVal format As HistogramFormat, histogram As UINT()) As GpStatus
         Return SetStatus(Native.GetHistogram(format, histogram))
     End Function
@@ -262,19 +262,27 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function ConvertFormat Lib "gdiplus" Alias "GdipBitmapConvertFormat" (ByVal Me As GpBitmap, ByVal format As PixelFormat, ByVal dithertype As DitherType, ByVal palettetype As PaletteType, palette As ColorPalette, ByVal alphaThresholdPercent As Single) As GpStatus
         
-        [Description("The histogram returned has dimensions (N, 4).")]
+        [Description("The histogram returned has dimensions (0 To N - 1, 0 To 3). A channel that the format does not have stays 0.")]
         Function GetHistogram(ByVal format As HistogramFormat, histogram() As UINT) As GpStatus
             Dim numEntries&
             Dim status As Any = Me.GetHistogramSize(format, numEntries&)
             If status = Ok Then
-                ReDim histogram(1 To numEntries, 1 To 4)
-                status = Me.GetHistogram2(format, numEntries, histogram(1, 1), histogram(1, 2), histogram(1, 3), histogram(1, 4))
+                ReDim histogram(0 To numEntries - 1, 0 To 3)
+                ' GDI+ refuses a pointer for a channel that the format does not have.
+                Dim channels& = HistogramChannelCount(format)
+                Dim first As LongPtr = VarPtr(histogram(0, 0))
+                Dim channelSize& = numEntries * LenB(Of UINT)
+                status = Me.GetHistogram2(format, numEntries, first, _
+                    If(channels > 1, first + channelSize, vbNullPtr), _
+                    If(channels > 2, first + 2 * channelSize, vbNullPtr), _
+                    If(channels > 3, first + 3 * channelSize, vbNullPtr))
+                If status <> Ok Then Erase histogram
             End If
             Return status
         End Function
         
         [UseGetLastError(False)]
-        Private Declare PtrSafe Function GetHistogram2 Lib "gdiplus" Alias "GdipBitmapGetHistogram" (ByVal Me As GpBitmap, ByVal format As HistogramFormat, ByVal NumberOfEntries As Long, channel0 As Long, channel1 As Long, channel2 As Long, channel3 As Long) As GpStatus
+        Private Declare PtrSafe Function GetHistogram2 Lib "gdiplus" Alias "GdipBitmapGetHistogram" (ByVal Me As GpBitmap, ByVal format As HistogramFormat, ByVal NumberOfEntries As Long, ByVal channel0 As LongPtr, ByVal channel1 As LongPtr, ByVal channel2 As LongPtr, ByVal channel3 As LongPtr) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function GetHistogramSize Lib "gdiplus" Alias "GdipBitmapGetHistogramSize" (ByVal format As HistogramFormat, NumberOfEntries As Long) As GpStatus
         [UseGetLastError(False)]

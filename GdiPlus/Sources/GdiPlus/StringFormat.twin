@@ -666,9 +666,10 @@ Module GdipStringFormat
         Function GetTabStops(firstTabOffset!, tabStops() As Single) As GpStatus
             Dim count&
             GetTabStops = Me.GetTabStopCount(count)
-            If GetTabStops = Ok Then
-                ReDim tabStops(1 To count)
-                GetTabStops = Me.GetTabStops2(ArrayLen(tabStops), firstTabOffset, tabStops(1))
+            Erase tabStops
+            If GetTabStops = Ok And count > 0 Then
+                ReDim tabStops(0 To count - 1)
+                GetTabStops = Me.GetTabStops2(count, firstTabOffset, tabStops(0))
             End If
         End Function
         

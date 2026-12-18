@@ -18,17 +18,23 @@ Class GraphicsPath
     End Sub
 
     Sub New(typedPoints() As TypedPoint, ByVal fillMode As GpFillmode = FillModeAlternate)
-        Dim pd As PathData = GdipPathData.PathData(typedPoints)
+        Dim pd As PathData = New PathData(typedPoints)
         SetStatus(pa.CreateInto(ByVal pd.PointsPtr, ByVal pd.TypesPtr, pd.Count, fillMode, pa))
     End Sub
     
     Sub New(points() As GpPointF, types() As PathPointType, ByVal fillMode As GpFillmode = FillModeAlternate)
-        Debug.Assert ArrayLen(points) = ArrayLen(types)
+        If ArrayLen(points) <> ArrayLen(types) Then
+            SetStatus(InvalidParameter)
+            Exit Sub
+        End If
         SetStatus(pa.CreateInto(ByVal ArrayPtr(points), ByVal ArrayPtr(types), ArrayLen(points), fillMode, pa))
     End Sub
 
     Sub New(points() As GpPoint, types() As PathPointType, ByVal fillMode As GpFillmode = FillModeAlternate)
-        Debug.Assert ArrayLen(points) = ArrayLen(types)
+        If ArrayLen(points) <> ArrayLen(types) Then
+            SetStatus(InvalidParameter)
+            Exit Sub
+        End If
         SetStatus(pa.CreateIntoI(ByVal ArrayPtr(points), ByVal ArrayPtr(types), ArrayLen(points), fillMode, pa))
     End Sub
 
@@ -456,9 +462,9 @@ Module GdipGraphicsPath
         [UseGetLastError(False)]
         Declare PtrSafe Function CreateInto Lib "gdiplus" Alias "GdipCreatePath" (ByVal brushmode As GpFillmode, Path As GpPath) As GpStatus
         [UseGetLastError(False)]
-        Declare PtrSafe Function CreateInto Lib "gdiplus" Alias "GdipCreatePath2" (pt As GpPointF, bt As Any, int As Long, ByVal fillmode As GpFillmode, Path As GpPath) As GpStatus
+        Declare PtrSafe Function CreateInto Lib "gdiplus" Alias "GdipCreatePath2" (pt As GpPointF, bt As Any, ByVal count As Long, ByVal fillmode As GpFillmode, Path As GpPath) As GpStatus
         [UseGetLastError(False)]
-        Declare PtrSafe Function CreateIntoI Lib "gdiplus" Alias "GdipCreatePath2I" (pt As GpPoint, bt As Any, int As Long, ByVal fillmode As GpFillmode, Path As GpPath) As GpStatus
+        Declare PtrSafe Function CreateIntoI Lib "gdiplus" Alias "GdipCreatePath2I" (pt As GpPoint, bt As Any, ByVal count As Long, ByVal fillmode As GpFillmode, Path As GpPath) As GpStatus
         
         [UseGetLastError(False)]
         Declare PtrSafe Function Delete Lib "gdiplus" Alias "GdipDeletePath" (ByVal Me As GpPath) As GpStatus
@@ -506,9 +512,10 @@ Module GdipGraphicsPath
         Function GetTypes(types() As PathPointType) As GpStatus
             Dim count&
             Dim status As Any = Me.GetPointCount(count)
-            If status = Ok Then
-                ReDim types(1 To count)
-                status = Me.GetTypes2(types(1), count)
+            Erase types
+            If status = Ok And count > 0 Then
+                ReDim types(0 To count - 1)
+                status = Me.GetTypes2(types(0), count)
             End If
             Return status
         End Function
@@ -516,9 +523,10 @@ Module GdipGraphicsPath
         Function GetPoints(points() As GpPointF) As GpStatus
             Dim count&
             Dim status As Any = Me.GetPointCount(count)
-            If status = Ok Then
-                ReDim points(1 To count)
-                status = Me.GetPoints2(points(1), count)
+            Erase points
+            If status = Ok And count > 0 Then
+                ReDim points(0 To count - 1)
+                status = Me.GetPoints2(points(0), count)
             End If
             Return status
         End Function
@@ -526,9 +534,10 @@ Module GdipGraphicsPath
         Function GetPointsI(points() As GpPoint) As GpStatus
             Dim count&
             Dim status As Any = Me.GetPointCount(count)
-            If status = Ok Then
-                ReDim points(1 To count)
-                status = Me.GetPoints2I(points(1), count)
+            Erase points
+            If status = Ok And count > 0 Then
+                ReDim points(0 To count - 1)
+                status = Me.GetPoints2I(points(0), count)
             End If
             Return status
         End Function

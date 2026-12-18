@@ -49,6 +49,12 @@ the rules for the test cases while the API changes.
   - say that every array the package returns starts at 0, `Matrix.Elements` included, that an array
     it takes may start anywhere, and that `Matrix.GetElements` refuses an array of fewer than six
     elements;
+  - say that a call which has nothing to return gives an array with no elements and the status
+    `Ok`, where it raised error 9 (`GetPoints`, `GetTypes`, `Enumerate`, `Families`);
+  - make `PathData`'s `Point`, `Type` and `TypedPoint` count from 0, with `InvalidParameter` for
+    another index, and its `Points` and `Types` copies instead of views;
+  - make `Palette` one `ColorPalette` instead of an array, and give the histogram's dimensions as
+    `(0 To HistogramSize - 1, 0 To 3)`;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -79,39 +85,15 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Arrays** (decision 4). It is the largest step, and can be committed in parts, each with its
-   cases:
-   - **The hand-made descriptors** are in `Implementation.twin`. Their users: `PathData.twin`
-     (the arrays and the views `Points` and `Types`, which become copies), `Effects.twin` (the
-     areas of `RedEyeCorrectionParams`), `Image.twin` (property items and encoder parameters),
-     `ImageCodec.twin` (the codec lists, which never return) and `Imaging.twin` (the signature
-     patterns and masks of a codec).
-   - **Arrays returned from 1**, by `ReDim ...(1 To n)`: `Bitmap` (the histogram), `Effects`,
-     `FontCollection`, `Graphics` (the regions of the character ranges), `GraphicsPath`, `Image`
-     (the frame dimensions, the property identifiers, `Palette`), `Imaging`, both gradient
-     brushes, `PathIterator`, `Pen`, `Region` and `StringFormat`. The indexed `ASCII` property of the property items also counts from 1.
+1. **Arrays** (decision 4): the hand-made descriptors in `Implementation.twin`. Their users are
+   `Effects.twin` (the areas of `RedEyeCorrectionParams`), `Image.twin` (property items and
+   encoder parameters), `ImageCodec.twin` (the codec lists, which never return) and
+   `Imaging.twin` (the signatures of a codec, and the values of an encoder parameter, which count
+   from 1). With them:
    - **The effects**: `Parameters` read without a size fails for every effect, and setting the
      parameters by the constructor function is an access violation for most.
-   - **The gradients**: `SetBlend` and `SetInterpolationColors` with two arrays are access
-     violations, and reading `SurroundColors` overflows the stack.
-   - **Palettes**: `Property Let Palette` (`Image.twin`) calls `GetPalette` where it means
-     `SetPalette`. `Palette` sizes its array by `GetPaletteSize`, which counts bytes, not entries,
-     and reading it overflows the stack or runs out of memory.
-   - **`FontCollection.Families`**: `GetFamilyListImpl` sizes the list `1 To numSought`, an error
-     for an empty collection.
-   - **A `GraphicsPath` made from a `PathData`, from typed points or from points and types**
-     (`Br_PathTests.New_...`) does not work, and the cause is not known: on win32 it is empty with
-     no error (from `GpPoint`s, an access violation), and on win64 it is empty in one run and
-     fails with `OutOfMemory` in the next.
-   - **The cases that hold the old rule** change with it: `Br_PathDataTests.Points_AndTypes_...`,
-     `Br_PathIteratorTests.Enumerate_Direct_...`, `Br_PathTests.GetPoints_ListsThePoints...`, the
-     lower bounds in `Br_PenTests`, `Fx_FontCollectionTests` and `Fx_StringFormatTests`, and
-     `Im_ImageTests.Save_ParameterArrayStartingAtOneIsRefused`, which has to work. Search the
-     cases for other literal indexes.
-   - **Some outcomes change from run to run** with the same package, so judge them by more than
-     one run: on win32, `Br_PathDataTests`' cases that read or write outside the array
-     (`Type_Get_OutOfRange_...`, `Point_Let_...` and `Type_Let_OutOfRange_...`); on win64,
-     `Br_PathTests.New_...` and `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames`.
+   - `Im_ImageTests.Save_ParameterArrayStartingAtOneIsRefused` has to work.
+   - `Im_ImageTests.SaveAdd_MultiFrameTiffHasTwoFrames` fails differently from run to run.
 2. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
    which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
@@ -129,7 +111,6 @@ against this tree before it is committed.
    - `Im_TypeTests.GpPropertyItem_...`: the signed types, `Double` and the signed rational;
    - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
    - `Br_CapTests.CustomLineCap_New_BaseInset_KeepsTheFraction`;
-   - `Br_GradientBrushTests.Path_New_SinglePoint_ReportsTheFailure`;
    - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`;
    - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`;
    - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
@@ -235,6 +216,17 @@ documentation repository:
   omitted argument from a given one takes an explicit flag, as `SetOffsetImpl` (`Matrix.twin`)
   does. The `Optional` outputs in `LineCap.twin` and `Implementation.twin` only write a temporary
   when omitted, which is harmless; a redesign of those helpers should still drop the pattern.
+- **An address given as `ByVal` to a by-reference parameter of a built-in type is converted to
+  that type, not passed on.** `br.SetBlend(ByVal ArrayPtr(factors), ...)` with `blend As Single`
+  was an access violation, and so was `GetMem8(source, ByVal VarPtr(x))` on win32. Pass the first
+  element, `factors(LBound(factors))`. It works for a parameter of a user-defined type and
+  `As Any`.
+- **A count that GDI+ takes by value, declared without `ByVal`**, hands GDI+ an address: that was
+  why no `GraphicsPath` could be made from points.
+- **An element of an array of a user-defined type** goes into a variable before a method of it is
+  called or it is passed `ByVal`: both crash or never return in a 32-bit build (the entries
+  `udt-array-element-...` of the documentation repository's `BUGS-TO-REPORT.md`). A public method
+  takes such a structure by reference where it can, as `FrameCount` and `SelectActiveFrame` do.
 - **A method of a user-defined type cannot use a fixed-size local array**: `Dim elts(0 To 5)`
   there is TB5078 wherever `elts` is used. Put the code into a function of the module, as
   `GetOffsetImpl` is. A dynamic array works.

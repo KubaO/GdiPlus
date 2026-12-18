@@ -270,9 +270,10 @@ Module GdipPen
         Function GetDashPattern(pattern() As Single) As GpStatus
             Dim count&
             Dim status As Any = Me.GetDashCount(count)
-            If status = Ok AndAlso count > 0 Then
-                ReDim pattern(1 To count)
-                status = Me.GetDashArray(pattern(1), count)
+            Erase pattern
+            If status = Ok And count > 0 Then
+                ReDim pattern(0 To count - 1)
+                status = Me.GetDashArray(pattern(0), count)
             End If
             Return status
         End Function
@@ -289,9 +290,10 @@ Module GdipPen
         Function GetCompoundArray(array As Single()) As GpStatus
             Dim count&
             Dim status As Any = Me.GetCompoundCount(count)
+            Erase array
             If status = Ok And count > 0 Then
-                ReDim array(1 To count&)
-                status = Me.GetCompoundArrayX(array(1), count&)
+                ReDim array(0 To count - 1)
+                status = Me.GetCompoundArrayX(array(0), count)
             End If
             Return status
         End Function

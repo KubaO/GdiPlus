@@ -107,15 +107,21 @@ Class GdiPlusImage
         SetStatus(im.GetPaletteSize(PaletteSize&))
     End Property
     
-    Property Get Palette() As ColorPalette()
+    ' The size is in bytes: the flags, the count and the entries of the palette.
+    Property Get Palette() As ColorPalette
         Dim size&
         If SetStatus(im.GetPaletteSize(size)) <> Ok Then Exit Property
-        ReDim Palette(1 To size)
-        SetStatus(im.GetPalette(Palette(1), size))
+        If size > LenB(Of ColorPalette) Then
+            SetStatus(InsufficientBuffer)
+            Exit Property
+        End If
+        Dim result As ColorPalette
+        SetStatus(im.GetPalette(result, size))
+        Return result
     End Property
     
-    Property Let Palette(palette() As ColorPalette)
-        SetStatus(im.GetPalette(ByVal ArrayPtr(palette), ArrayLen(palette)))
+    Property Let Palette(newPalette As ColorPalette)
+        SetStatus(im.SetPalette(newPalette))
     End Property
     
     '---------------------------------------------------------------'    
@@ -137,14 +143,15 @@ Class GdiPlusImage
     End Property
     
     Function GetFrameDimensionsList() As GDIP_UUID()
-        SetStatus(im.GetFrameDimensionsList(GetFrameDimensionsList))
+        Dim dims() As GDIP_UUID
+        If SetStatus(im.GetFrameDimensionsList(dims)) = Ok Then Return dims
     End Function
         
-    Property Get FrameCount(ByVal dimensionID As GDIP_UUID) As UINT
+    Property Get FrameCount(dimensionID As GDIP_UUID) As UINT
         SetStatus(im.GetFrameCount(dimensionID, FrameCount))
     End Property
 
-    Function SelectActiveFrame(ByVal dimensionID As GDIP_UUID, ByVal frameIndex As UINT) As GpStatus
+    Function SelectActiveFrame(dimensionID As GDIP_UUID, ByVal frameIndex As UINT) As GpStatus
         Return SetStatus(im.SelectActiveFrame(dimensionID, frameIndex))
     End Function
 
@@ -446,9 +453,10 @@ Module GdipImage
     Function GetFrameDimensionsListImpl(ByVal Me As LongPtr, dims As GDIP_UUID()) As GpStatus
         Dim count&
         Dim status As Any = GdipImageGetFrameDimensionsCount(Me, count)
-        If status = Ok Then
-            ReDim dims(1 To count&)
-            status = GdipImageGetFrameDimensionsList(Me, dims(1), count)
+        Erase dims
+        If status = Ok And count > 0 Then
+            ReDim dims(0 To count - 1)
+            status = GdipImageGetFrameDimensionsList(Me, dims(0), count)
             If status <> Ok Then Erase dims
         End If
         Return status
@@ -461,9 +469,10 @@ Module GdipImage
     Function GetPropertyIdListImpl(ByVal Me As LongPtr, propIDs() As PROPID) As GpStatus
         Dim count&
         Dim status As Any = GdipGetPropertyCount(Me, count)
-        If status = Ok Then
-            ReDim propIDs(1 To count)
-            status = GdipGetPropertyIdList(Me, count, propIDs(1))
+        Erase propIDs
+        If status = Ok And count > 0 Then
+            ReDim propIDs(0 To count - 1)
+            status = GdipGetPropertyIdList(Me, count, propIDs(0))
             If status <> Ok Then Erase propIDs
         End If
         Return status

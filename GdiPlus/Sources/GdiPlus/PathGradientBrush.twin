@@ -63,14 +63,15 @@ Class PathGradientBrush
     Property Get SurroundColors() As Color()
         Dim count&
         If SetStatus(br.GetSurroundColorCount(count)) <> Ok Then Exit Property
-        ReDim SurroundColors(1 To count)
-        SetStatus(br.GetSurroundColorsWithCount(SurroundColors(1), count))
+        Dim colors() As Color
+        ReDim colors(0 To count - 1)
+        If SetStatus(br.GetSurroundColorsWithCount(colors(0), count)) = Ok Then Return colors
     End Property
     
     Property Let SurroundColors(colors() As Color)
         Dim count&
         If SetStatus(br.GetPointCount(count)) <> Ok Then Exit Property
-        If ArrayLen(colors) > count Then
+        If ArrayLen(colors) > count Or ArrayLen(colors) = 0 Then
             SetStatus(InvalidParameter)
             Exit Property
         End If
@@ -130,16 +131,16 @@ Class PathGradientBrush
         Dim counted As GpStatus = SetStatus(br.GetBlendCount(count))
         If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
-        ReDim blendFactors(1 To count)
-        ReDim blendPositions(1 To count)
-        Return SetStatus(br.GetBlend(blendFactors(1), blendPositions(1), count))
+        ReDim blendFactors(0 To count - 1)
+        ReDim blendPositions(0 To count - 1)
+        Return SetStatus(br.GetBlend(blendFactors(0), blendPositions(0), count))
     End Function
     
     Function SetBlend(blendFactors() As Single, blendPositions() As Single) As GpStatus
         Dim count& = ArrayLen(blendFactors)
         If count <> ArrayLen(blendPositions) Or count = 0 Then Return SetStatus(InvalidParameter)
         Return SetStatus(br.SetBlend( _
-            ByVal ArrayPtr(blendFactors), ByVal ArrayPtr(blendPositions), count))
+            blendFactors(LBound(blendFactors)), blendPositions(LBound(blendPositions)), count))
     End Function
     
     Property Get InterpolationColorCount() As Long
@@ -150,7 +151,7 @@ Class PathGradientBrush
         Dim count& = ArrayLen(presetColors)
         If count <> ArrayLen(blendPositions) Or count = 0 Then Return SetStatus(InvalidParameter)
         Return SetStatus(br.SetPresetBlend( _
-            ByVal ArrayPtr(presetColors), ByVal ArrayPtr(blendPositions), count))
+            presetColors(LBound(presetColors)), blendPositions(LBound(blendPositions)), count))
     End Function
 
     Function GetInterpolationColors(presetColors() As Color, blendPositions!()) As GpStatus
@@ -158,9 +159,9 @@ Class PathGradientBrush
         Dim counted As GpStatus = SetStatus(br.GetPresetBlendCount(count))
         If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
-        ReDim presetColors(1 To count)
-        ReDim blendPositions(1 To count)
-        Return SetStatus(br.GetPresetBlend(presetColors(1), blendPositions(1), count))
+        ReDim presetColors(0 To count - 1)
+        ReDim blendPositions(0 To count - 1)
+        Return SetStatus(br.GetPresetBlend(presetColors(0), blendPositions(0), count))
     End Function
     
     Function SetBlendBellShape(ByVal focus!, scale! = 1.0) As GpStatus
@@ -278,15 +279,15 @@ Module GdipPathGradient
         End Function
         
         Function Create(points() As GpPointF, ByVal wrapMode As GpWrapMode = WrapModeClamp) As GpStatus
-            Me.CreateInto(ByVal ArrayPtr(points), ArrayLen(points), wrapMode, Me)
+            Return Me.CreateInto(ByVal ArrayPtr(points), ArrayLen(points), wrapMode, Me)
         End Function
 
         Function CreateI(points() As GpPoint, ByVal wrapMode As GpWrapMode = WrapModeClamp) As GpStatus
-            Me.CreateIntoI(ByVal ArrayPtr(points), ArrayLen(points), wrapMode, Me)
+            Return Me.CreateIntoI(ByVal ArrayPtr(points), ArrayLen(points), wrapMode, Me)
         End Function
         
         Function CreateFromPath(ByVal path As GpPath) As GpStatus
-            Me.CreateFromPathInto(path, Me)
+            Return Me.CreateFromPathInto(path, Me)
         End Function
         
         [UseGetLastError(False)]

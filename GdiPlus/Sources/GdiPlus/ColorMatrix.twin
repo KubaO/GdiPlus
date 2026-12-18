@@ -28,6 +28,15 @@ Module GdipColorMatrix
         HistogramFormatR
         HistogramFormatA
     End Enum
+
+    ' The number of channels of a histogram of the format.
+    Function HistogramChannelCount(ByVal format As HistogramFormat) As Long
+        Select Case format
+            Case HistogramFormatARGB, HistogramFormatPARGB: Return 4
+            Case HistogramFormatRGB: Return 3
+            Case Else: Return 1
+        End Select
+    End Function
     '#endif '(GDIPVER >= 0x0110)
     
     '----------------------------------------------------------------------------

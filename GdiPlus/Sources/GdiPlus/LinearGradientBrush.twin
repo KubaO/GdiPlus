@@ -98,9 +98,9 @@ Class LinearGradientBrush
     
     Function SetBlend(blendFactors!(), blendPositions!()) As GpStatus
         Dim count& = ArrayLen(blendFactors)
-        If ArrayLen(blendPositions) <> count Then Return SetStatus(InvalidParameter)
+        If ArrayLen(blendPositions) <> count Or count = 0 Then Return SetStatus(InvalidParameter)
         Return SetStatus(br.SetBlend( _
-            ByVal ArrayPtr(blendFactors), ByVal ArrayPtr(blendPositions), count))
+            blendFactors(LBound(blendFactors)), blendPositions(LBound(blendPositions)), count))
     End Function
     
     Function SetBlend(blendFactors!, blendPositions!, ByVal count&) As GpStatus
@@ -112,9 +112,9 @@ Class LinearGradientBrush
         Dim counted As GpStatus = SetStatus(br.GetBlendCount(count))
         If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
-        ReDim blendFactors(1 To count)
-        ReDim blendPositions(1 To count)
-        Return SetStatus(br.GetBlend(blendFactors(1), blendPositions(1), count))
+        ReDim blendFactors(0 To count - 1)
+        ReDim blendPositions(0 To count - 1)
+        Return SetStatus(br.GetBlend(blendFactors(0), blendPositions(0), count))
     End Function
     
     Function GetBlend(blendFactors!, blendPositions!, ByVal count&) As GpStatus
@@ -129,7 +129,7 @@ Class LinearGradientBrush
         Dim count& = ArrayLen(presetColors)
         If count <> ArrayLen(blendPositions) Or count = 0 Then Return SetStatus(InvalidParameter)
         Return SetStatus(br.SetInterpolationColors( _
-            ByVal ArrayPtr(presetColors), ByVal ArrayPtr(blendPositions), count))
+            presetColors(LBound(presetColors)), blendPositions(LBound(blendPositions)), count))
     End Function
         
     Function SetInterpolationColors(presetColors As Color, blendPositions!, ByVal count&) As GpStatus
@@ -144,9 +144,9 @@ Class LinearGradientBrush
         Dim counted As GpStatus = SetStatus(br.GetInterpolationColorCount(count))
         If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
-        ReDim presetColors(1 To count)
-        ReDim blendPositions(1 To count)
-        Return SetStatus(br.GetInterpolationColors(presetColors(1), blendPositions(1), count))
+        ReDim presetColors(0 To count - 1)
+        ReDim blendPositions(0 To count - 1)
+        Return SetStatus(br.GetInterpolationColors(presetColors(0), blendPositions(0), count))
     End Function
     
     Function GetInterpolationColors(presetColors As Color, blendPositions!, ByVal count&) As GpStatus
