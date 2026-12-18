@@ -31,7 +31,7 @@ Class VBGraphics
         Graphics.New(options, h1, h2)
     End Sub
     
-    Sub New(image As Image)
+    Sub New(image As GdiPlusImage)
         Init
         Graphics.New(image)
     End Sub
@@ -262,11 +262,11 @@ Module GdipVBGraphics
         Return New VBGraphics(FromHWND + Buffered, hwnd)
     End Function
     
-    Function VBGraphicsFromImage(image As Image) As VBGraphics
+    Function VBGraphicsFromImage(image As GdiPlusImage) As VBGraphics
         Return New VBGraphics(image)
     End Function
     
-    Function VBGraphics(image As Image) As VBGraphics
+    Function VBGraphics(image As GdiPlusImage) As VBGraphics
         Return New VBGraphics(image)
     End Function
     

@@ -6,7 +6,7 @@
 
 [COMCreatable(False)]
 Class Bitmap
-    Inherits Image
+    Inherits GdiPlusImage
     
     Sub New(ByVal filename As String, ByVal useEmbeddedColorManagement As Boolean = False)
         If useEmbeddedColorManagement Then

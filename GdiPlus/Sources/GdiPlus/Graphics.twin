@@ -54,7 +54,7 @@ Class Graphics
             End If
     End Sub
     
-    Sub New(image As Image)
+    Sub New(image As GdiPlusImage)
         If image IsNot Nothing Then
             Set resource = image
             SetStatus(gr.GetImageGraphicsContext(GetNative(image), gr))
@@ -648,57 +648,57 @@ Class Graphics
         Return SetStatus(gr.FillRegion(GetNative(brush), GetNative(region)))
     End Function
     
-    Function DrawString(ByVal str$, font As Font, layoutRect As GpRectF, stringFormat As StringFormat, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawString(str, GetNative(font), layoutRect, GetNative(stringFormat), GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As Font, ByVal origin As GpPointF, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringP(str, GetNative(font), origin, GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As Font, ByVal x!, ByVal y!, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal x!, ByVal y!, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringXY(str, GetNative(font), x, y, GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As Font, ByVal origin As GpPointF, format As StringFormat, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, format As StringFormat, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringPF(str, GetNative(font), origin, GetNative(format), GetNative(brush)))
     End Function
     
-    Function DrawString(ByVal str$, font As Font, ByVal x!, ByVal y!, format As StringFormat, brush As Brush) As GpStatus
+    Function DrawString(ByVal str$, font As GdiPlusFont, ByVal x!, ByVal y!, format As StringFormat, brush As Brush) As GpStatus
         Return SetStatus(gr.DrawStringXYF(str, GetNative(font), x, y, GetNative(format), GetNative(brush)))
     End Function
     
     '-----------------------------------------------------------------------'
     
-    Function MeasureString(ByVal str$, font As Font, layoutRect As GpRectF, stringFormat As StringFormat, _
+    Function MeasureString(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat, _
             boundingBox As GpRectF, Optional codepointsFitted&, Optional linesFilled&) As GpStatus
         Return SetStatus(gr.MeasureString(str, GetNative(font), layoutRect, GetNative(stringFormat), _
             boundingBox, codepointsFitted, linesFilled))
     End Function
     
-    Function MeasureString(ByVal str$, font As Font, ByVal layoutSize As GpSizeF, format As StringFormat, _
+    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal layoutSize As GpSizeF, format As StringFormat, _
             ByRef size As GpSizeF, Optional codepointsFitted&, Optional linesFilled&) As GpStatus
         Return SetStatus(gr.MeasureStringS(str, GetNative(font), layoutSize, GetNative(format), _
             size, codepointsFitted, linesFilled))
     End Function
     
-    Function MeasureString(ByVal str$, font As Font, ByVal origin As GpPointF, stringFormat As StringFormat, boundingBox As GpRectF) As GpStatus
+    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, stringFormat As StringFormat, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureStringP(str, GetNative(font), origin, GetNative(stringFormat), boundingBox))
     End Function
 
-    Function MeasureString(ByVal str$, font As Font, layoutRect As GpRectF, boundingBox As GpRectF) As GpStatus
+    Function MeasureString(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureString2(str, GetNative(font), layoutRect, boundingBox))
     End Function
     
-    Function MeasureString(ByVal str$, font As Font, ByVal origin As GpPointF, boundingBox As GpRectF) As GpStatus
+    Function MeasureString(ByVal str$, font As GdiPlusFont, ByVal origin As GpPointF, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureStringP2(str, GetNative(font), origin, boundingBox))
     End Function
     
-    Function MeasureCharacterRanges(ByVal str$, font As Font, layoutRect As GpRectF, stringFormat As StringFormat) As Region()
+    Function MeasureCharacterRanges(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat) As Region()
         MeasureCharacterRanges(str, font, layoutRect, stringFormat, MeasureCharacterRanges)
     End Function
     
-    Function MeasureCharacterRanges(ByVal str$, font As Font, layoutRect As GpRectF, stringFormat As StringFormat, _
+    Function MeasureCharacterRanges(ByVal str$, font As GdiPlusFont, layoutRect As GpRectF, stringFormat As StringFormat, _
             regions() As Region) As GpStatus
         Dim count& = stringFormat.MeasurableCharacterRangeCount
         If ArrayLen(regions) <> count Then
@@ -713,37 +713,37 @@ Class Graphics
     
     '-----------------------------------------------------------------------'
     
-    Function DrawDriverString(ByVal str$, font As Font, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(ByVal str$, font As GdiPlusFont, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverString(str, GetNative(font), GetNative(brush), position, flags, GetNative(matrix)))
     End Function
 
-    Function DrawDriverString(ByVal str$, font As Font, brush As Brush, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(ByVal str$, font As GdiPlusFont, brush As Brush, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverStringPositions(str, GetNative(font), GetNative(brush), positions, flags, GetNative(matrix)))
     End Function
 
-    Function DrawDriverString(glyphs() As Integer, font As Font, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(glyphs() As Integer, font As GdiPlusFont, brush As Brush, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverGlyphs(glyphs, GetNative(font), GetNative(brush), position, flags, GetNative(matrix)))
     End Function
 
-    Function DrawDriverString(glyphs() As Integer, font As Font, brush As Brush, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
+    Function DrawDriverString(glyphs() As Integer, font As GdiPlusFont, brush As Brush, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix) As GpStatus
         Return SetStatus(gr.DrawDriverGlyphPositions(glyphs, GetNative(font), GetNative(brush), positions, flags, GetNative(matrix)))
     End Function
 
     '-----------------------------------------------------------------------'
     
-    Function MeasureDriverString(ByVal str$, font As Font, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(ByVal str$, font As GdiPlusFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverString(str, GetNative(font), position, flags, GetNative(matrix), boundingBox))
     End Function
 
-    Function MeasureDriverString(ByVal str$, font As Font, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(ByVal str$, font As GdiPlusFont, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverStringPositions(str, GetNative(font), positions, flags, GetNative(matrix), boundingBox))
     End Function
     
-    Function MeasureDriverString(glyphs() As Integer, font As Font, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(glyphs() As Integer, font As GdiPlusFont, ByVal position As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverGlyphs(glyphs, GetNative(font), position, flags, GetNative(matrix), boundingBox))
     End Function
 
-    Function MeasureDriverString(glyphs() As Integer, font As Font, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
+    Function MeasureDriverString(glyphs() As Integer, font As GdiPlusFont, positions() As GpPointF, ByVal flags As GpDriverStringOptions, matrix As Matrix, boundingBox As GpRectF) As GpStatus
         Return SetStatus(gr.MeasureDriverGlyphPositions(glyphs, GetNative(font), positions, flags, GetNative(matrix), boundingBox))
     End Function
     
@@ -762,52 +762,52 @@ Class Graphics
     
     '-----------------------------------------------------------------------'
     
-    Function DrawImage(image As Image, ByVal point As GpPointF) As GpStatus
+    Function DrawImage(image As GdiPlusImage, ByVal point As GpPointF) As GpStatus
         Return SetStatus(gr.DrawImageP(GetNative(image), point))
     End Function
         
-    Function DrawImage(image As Image, ByVal x!, ByVal y!) As GpStatus
+    Function DrawImage(image As GdiPlusImage, ByVal x!, ByVal y!) As GpStatus
         Return SetStatus(gr.DrawImage(GetNative(image), x, y))
     End Function
     
-    Function DrawImage(image As Image, rect As GpRectF) As GpStatus
+    Function DrawImage(image As GdiPlusImage, rect As GpRectF) As GpStatus
         Return SetStatus(gr.DrawImageRectR(GetNative(image), rect))
     End Function
         
-    Function DrawImage(image As Image, ByVal x!, ByVal y!, ByVal width!, ByVal height!) As GpStatus
+    Function DrawImage(image As GdiPlusImage, ByVal x!, ByVal y!, ByVal width!, ByVal height!) As GpStatus
         Return SetStatus(gr.DrawImageRect(GetNative(image), x, y, width, height))
     End Function
     
-    Function DrawImage(image As Image, ByVal point As GpPoint) As GpStatus
+    Function DrawImage(image As GdiPlusImage, ByVal point As GpPoint) As GpStatus
         Return SetStatus(gr.DrawImagePI(GetNative(image), point))
     End Function
     
-    Function DrawImageI(image As Image, ByVal x&, ByVal y&) As GpStatus
+    Function DrawImageI(image As GdiPlusImage, ByVal x&, ByVal y&) As GpStatus
         Return SetStatus(gr.DrawImageI(GetNative(image), x, y))
     End Function
     
-    Function DrawImage(image As Image, rect As GpRect) As GpStatus
+    Function DrawImage(image As GdiPlusImage, rect As GpRect) As GpStatus
         Return SetStatus(gr.DrawImageRectRI(GetNative(image), rect))
     End Function
     
-    Function DrawImageI(image As Image, ByVal x&, ByVal y&, ByVal width&, ByVal height&) As GpStatus
+    Function DrawImageI(image As GdiPlusImage, ByVal x&, ByVal y&, ByVal width&, ByVal height&) As GpStatus
         Return SetStatus(gr.DrawImageRectI(GetNative(image), x, y, width, height))
     End Function
     
-    Function DrawImage(image As Image, destPoints() As GpPointF) As GpStatus
+    Function DrawImage(image As GdiPlusImage, destPoints() As GpPointF) As GpStatus
         Return SetStatus(gr.DrawImagePoints(GetNative(image), destPoints))
     End Function
     
-    Function DrawImage(image As Image, destPoints() As GpPoint) As GpStatus
+    Function DrawImage(image As GdiPlusImage, destPoints() As GpPoint) As GpStatus
         Return SetStatus(gr.DrawImagePointsI(GetNative(image), destPoints))
     End Function
             
-    Function DrawImage(image As Image, ByVal x!, ByVal y!, _
+    Function DrawImage(image As GdiPlusImage, ByVal x!, ByVal y!, _
             ByVal srcx!, ByVal srcy!, ByVal srcwidth!, ByVal srcheight!, ByVal srcUnit As GpUnit) As GpStatus
         Return SetStatus(gr.DrawImagePointRect(GetNative(image), x, y, srcx, srcy, srcwidth, srcheight, srcUnit))
     End Function
   
-    Function DrawImage(image As Image, destRect As GpRectF, _
+    Function DrawImage(image As GdiPlusImage, destRect As GpRectF, _
                         srcRect As GpRectF, ByVal srcUnit As GpUnit, _
                         Optional imageAttributes As ImageAttributes = Nothing, _
                         Optional ByVal callback As LongPtr, _
@@ -819,7 +819,7 @@ Class Graphics
             GetNative(imageAttributes), callback, callbackData))
     End Function
     
-    Function DrawImage(image As Image, destPoints() As GpPointF, _
+    Function DrawImage(image As GdiPlusImage, destPoints() As GpPointF, _
                     srcx!, ByVal srcy!, ByVal srcwidth!, ByVal srcheight!, ByVal srcUnit As GpUnit, _
                     Optional imageAttributes As ImageAttributes, _
                     Optional ByVal callback As LongPtr = vbNullPtr, _
@@ -831,13 +831,13 @@ Class Graphics
                 GetNative(imageAttributes), callback, callbackData))
     End Function
     
-    Function DrawImageI(image As Image, ByVal x&, ByVal y&, ByVal srcx&, ByVal srcy&, ByVal srcwidth&, ByVal srcheight&, ByVal srcUnit As GpUnit) As GpStatus
+    Function DrawImageI(image As GdiPlusImage, ByVal x&, ByVal y&, ByVal srcx&, ByVal srcy&, ByVal srcwidth&, ByVal srcheight&, ByVal srcUnit As GpUnit) As GpStatus
         Return SetStatus(gr.DrawImagePointRectI( _
             GetNative(image), _
             x, y, srcx, srcy, srcwidth, srcheight, srcUnit))
     End Function
     
-    Function DrawImage(image As Image, destRect As GpRect, srcRect As GpRect, ByVal srcUnit As GpUnit, _
+    Function DrawImage(image As GdiPlusImage, destRect As GpRect, srcRect As GpRect, ByVal srcUnit As GpUnit, _
                         Optional imageAttributes As ImageAttributes, _
                         Optional ByVal callback As LongPtr = vbNullPtr, _
                         Optional ByVal callbackData As LongPtr = vbNullPtr) As GpStatus
@@ -848,7 +848,7 @@ Class Graphics
             GetNative(imageAttributes), callback, callbackData))
     End Function
         
-    Function DrawImage(image As Image, destPoints() As GpPoint, _
+    Function DrawImage(image As GdiPlusImage, destPoints() As GpPoint, _
                         ByVal srcx&, ByVal srcy&, ByVal srcwidth&, ByVal srcheight&, ByVal srcUnit As GpUnit, _
                         Optional imageAttributes As ImageAttributes = Nothing, _
                         Optional ByVal callback As LongPtr, _
@@ -861,7 +861,7 @@ Class Graphics
     End Function
     
 '#if GDIPVER >= 0x0110 then
-    Function DrawImage(image As Image, sourceRect As GpRectF, xForm As Matrix, effect As Effect, _
+    Function DrawImage(image As GdiPlusImage, sourceRect As GpRectF, xForm As Matrix, effect As Effect, _
             imageAttributes As ImageAttributes, ByVal srcUnit As GpUnit) As GpStatus
         Return SetStatus(gr.DrawImageFX( _
             GetNative(image), sourceRect, _
@@ -1238,11 +1238,11 @@ Module GdipGraphics
         Return New Graphics(FromHWND + Buffered, hwnd)
     End Function
     
-    Function GraphicsFromImage(image As Image) As Graphics
+    Function GraphicsFromImage(image As GdiPlusImage) As Graphics
         Return New Graphics(image)
     End Function
     
-    Function Graphics(image As Image) As Graphics
+    Function Graphics(image As GdiPlusImage) As Graphics
         Return New Graphics(image)
     End Function
     
@@ -1269,7 +1269,7 @@ Module GdipGraphics
             Return Me.CreateFromHWNDICMInto(hWND, Me)
         End Function
         
-        Function CreateFromImage(image As Image) As GpStatus
+        Function CreateFromImage(image As GdiPlusImage) As GpStatus
             Dim img As GpImage = GetNative(image)
             If img.Native = 0 Then Return InvalidParameter
             Return Me.GetImageGraphicsContext(img, Me)

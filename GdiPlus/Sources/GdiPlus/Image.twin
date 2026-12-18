@@ -5,8 +5,8 @@
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
 [COMCreatable(False)]
-[Description("Abstract base class for Image and Metafile")]
-Class Image
+[Description("Base class of Bitmap and Metafile")]
+Class GdiPlusImage
     Inherits GdiPlusBase
     Protected im As GpImage
     Protected loadStatus As GpStatus
@@ -27,8 +27,8 @@ Class Image
         End If
     End Sub
         
-    Function Clone() As Image
-        Return CloneImpl(Of Image)(im)
+    Function Clone() As GdiPlusImage
+        Return CloneImpl(Of GdiPlusImage)(im)
     End Function
         
     Sub Class_Terminate()
@@ -53,7 +53,7 @@ Class Image
     End Function
 
     [Description("There should be a dummy encoderParams(0) that's not filled in. It's used internally.")]
-    Function SaveAddImage(newImage As Image, encoderParams() As GpEncoderParameter) As GpStatus
+    Function SaveAddImage(newImage As GdiPlusImage, encoderParams() As GpEncoderParameter) As GpStatus
         Return SetStatus(im.SaveAddImage(GetNative(newImage), encoderParams))
     End Function
     
@@ -118,16 +118,16 @@ Class Image
     
     '---------------------------------------------------------------'    
 
-    Function GetThumbnail(ByVal thumbSize As GpSize, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As Image
+    Function GetThumbnail(ByVal thumbSize As GpSize, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
         Dim thumbImage As GpImage
         SetStatus(im.GetThumbnail(thumbSize, thumbImage, callback, callbackData))
-        If LastResult = Ok Then Set GetThumbnail = New Image(thumbImage, LastResult)
+        If LastResult = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage, LastResult)
     End Function
     
-    Function GetThumbnail(ByVal thumbWidth&, ByVal thumbHeight&, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As Image
+    Function GetThumbnail(ByVal thumbWidth&, ByVal thumbHeight&, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
         Dim thumbImage As GpImage
         SetStatus(im.GetThumbnail2(thumbWidth, thumbHeight, thumbImage, callback, callbackData))
-        If LastResult = Ok Then Set GetThumbnail = New Image(thumbImage, LastResult)
+        If LastResult = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage, LastResult)
     End Function
 
     '---------------------------------------------------------------'
@@ -218,20 +218,20 @@ End Class
 Alias PROPID As Long
 
 Module GdipImage
-    Function Image(ByVal filename$, useEmbeddedColorManagement As Boolean = False) As Image
-        Return New Image(filename, useEmbeddedColorManagement)
+    Function GdiPlusImage(ByVal filename$, useEmbeddedColorManagement As Boolean = False) As GdiPlusImage
+        Return New GdiPlusImage(filename, useEmbeddedColorManagement)
     End Function
 
-    Function Image(stream As GDIP_IStream, useEmbeddedColorManagement As Boolean = False) As Image
-        Return New Image(stream, useEmbeddedColorManagement)
+    Function GdiPlusImage(stream As GDIP_IStream, useEmbeddedColorManagement As Boolean = False) As GdiPlusImage
+        Return New GdiPlusImage(stream, useEmbeddedColorManagement)
     End Function
     
-    Function FromFile(ByVal filename$, useEmbeddedColorManagement As Boolean = False) As Image
-        Return New Image(filename, useEmbeddedColorManagement)
+    Function FromFile(ByVal filename$, useEmbeddedColorManagement As Boolean = False) As GdiPlusImage
+        Return New GdiPlusImage(filename, useEmbeddedColorManagement)
     End Function
     
-    Function FromFile(ByVal stream As GDIP_IStream, useEmbeddedColorManagement As Boolean = False) As Image
-        Return New Image(stream, useEmbeddedColorManagement)
+    Function FromFile(ByVal stream As GDIP_IStream, useEmbeddedColorManagement As Boolean = False) As GdiPlusImage
+        Return New GdiPlusImage(stream, useEmbeddedColorManagement)
     End Function
     
     Type GpImage

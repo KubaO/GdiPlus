@@ -5,7 +5,7 @@
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
 [COMCreatable(False)]
-Class Font
+Class GdiPlusFont
     Inherits GdiPlusBase
     Dim ft As GpFont
     Protected metrics As Metrics
@@ -49,8 +49,8 @@ Class Font
         nativeFamily.Delete
     End Sub
 
-    Function Clone() As Font
-        Set Clone = CloneImpl(Of Font)(ft)
+    Function Clone() As GdiPlusFont
+        Set Clone = CloneImpl(Of GdiPlusFont)(ft)
         If Clone IsNot Nothing Then CloneMetricsTo(Clone)
     End Function
     
@@ -160,7 +160,7 @@ Class Font
         End If
     End Function
     
-    Protected Sub CloneMetricsTo(other As Font)
+    Protected Sub CloneMetricsTo(other As GdiPlusFont)
         If metrics.emHeight > 0 Then
             UnprotectedAccess(other).metrics = metrics
         End If
@@ -168,35 +168,35 @@ Class Font
 End Class
 
 Module GdipFont
-    Function Font(ByVal hdc As LongPtr) As Font
-        Return New Font(hdc)
+    Function GdiPlusFont(ByVal hdc As LongPtr) As GdiPlusFont
+        Return New GdiPlusFont(hdc)
     End Function
     
-    Function Font(ByVal hdc As LongPtr, ByVal hfont As LongPtr) As Font
-        Return New Font(hdc, hfont)
+    Function GdiPlusFont(ByVal hdc As LongPtr, ByVal hfont As LongPtr) As GdiPlusFont
+        Return New GdiPlusFont(hdc, hfont)
     End Function
     
-    Function Font(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTA) As Font
-        Return New Font(hdc, logfont)
+    Function GdiPlusFont(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTA) As GdiPlusFont
+        Return New GdiPlusFont(hdc, logfont)
     End Function
     
-    Function Font(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTW) As Font
-        Return New Font(hdc, logfont)
+    Function GdiPlusFont(ByVal hdc As LongPtr, logfont As GDIP_LOGFONTW) As GdiPlusFont
+        Return New GdiPlusFont(hdc, logfont)
     End Function
     
-    Function Font(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
-                ByVal unit As GpUnit = UnitPoint) As Font
-        Return New Font(family, emSize, style, unit)
+    Function GdiPlusFont(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
+                ByVal unit As GpUnit = UnitPoint) As GdiPlusFont
+        Return New GdiPlusFont(family, emSize, style, unit)
     End Function
     
-    Function Font(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
-                ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection) As Font
-        Return New Font(family, emSize, style, unit, fontCollection)
+    Function GdiPlusFont(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
+                ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection) As GdiPlusFont
+        Return New GdiPlusFont(family, emSize, style, unit, fontCollection)
     End Function
     
-    Function Font(ByVal familyName$, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
-                ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection) As Font
-        Return New Font(familyName, emSize, style, unit, fontCollection)
+    Function GdiPlusFont(ByVal familyName$, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
+                ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection) As GdiPlusFont
+        Return New GdiPlusFont(familyName, emSize, style, unit, fontCollection)
     End Function
     
     Type GpFont

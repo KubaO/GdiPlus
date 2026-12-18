@@ -25,7 +25,9 @@ the rules for the test cases while the API changes.
   until the section is rewritten for the new version: `Enumerations/CColor.md` becomes a page for
   `Colors`; the `Long` colour forms, `RGB`, `BGR`, `LinearRGBs`, `CenterRGB` and
   `UseTransparentAlpha` leave the brush, `Pen`, `Graphics`, `ImageAttributes`, `Types/Color` and
-  `VBGraphics` pages; `GdiplusStartupParams.md` gives Reserved1 and Reserved2 as 8 and 16; and
+  `VBGraphics` pages; `GdiplusStartupParams.md` gives Reserved1 and Reserved2 as 8 and 16; `Font.md` and
+  `Image.md` document `GdiPlusFont` and `GdiPlusImage`, and every page that names the classes
+  `Font` or `Image` follows; and
   the markers name the renamed and new cases. The branch's `RunAll.twin` lags the cases until
   the next run of `package_tests.mjs`, which rewrites it.
 
@@ -52,34 +54,38 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Names** (decision 5): rename the classes, their factory functions and the modules
-   `GdipFont` and `GdipImage` if they then read wrongly. Compile case `NewFontWithoutPrefix` and
-   run-time case `Font_VariableDeclaredAsFont` check this.
-2. **Constructors**: a form that takes a handle becomes a named factory (`FromHBITMAP`,
+1. **Constructors**: a form that takes a handle becomes a named factory (`FromHBITMAP`,
    `FromHdc`), not an overload of `New`. Each factory function is one `Return New X(...)`, and
    none may call itself (`GdiPlusUser.TestControlNoICM` and `TestControlForceBilinear` do).
+   Each must also match a constructor: `GdiPlusFont(family As FontFamily, ..., Optional
+   fontCollection)` (`Font.twin`) calls `New GdiPlusFont` with five arguments, and no
+   constructor takes a `FontFamily` and a collection.
    The module `Native` gets a name nothing else has, since it hides the `Native` property
    (`InstalledFontCollection.New` gets error 438). The overloads told apart only by a
    whole-number type go: `Bitmap(64, 64)` takes the HBITMAP form, `Metafile(filename)` is a type
    mismatch.
-3. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
+2. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
    their own status.
-4. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
+3. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
    `Transform` getter, `Graphics.Clip`, `GraphicsPath.PathData`, `Pen.CustomEndCap` and
    `ArrowCap.Clone`.
-5. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
-   blends (`SurroundColors`, the interpolation colours), `Image.Save` with encoder parameters,
+4. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
+   blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with encoder parameters,
    palettes, and the codec lists that never return. `StringFormat.GetTabStops` and the indexed
    `ASCII` property of the property items count from 1.
-6. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+5. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end.
-7. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+6. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-8. **The samples, `README.md` and `Documentation/index.md`** follow the API, the colour API
+7. **The samples, `README.md` and `Documentation/index.md`** follow the API, the colour API
    first: the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`, and
-   `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places. `CLAUDE.md`'s version and
-   architecture notes (the 1-based arrays, the default strategy, `CColor`) and
+   `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places. The same
+   three samples and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or
+   `GdiPlus.Font(...)`, which are now `GdiPlusFont`; `Documentation/index.md` names the classes
+   `Font` and `Image` throughout. `CLAUDE.md`'s version and
+   architecture notes (the 1-based arrays, the default strategy, `CColor`, the classes `Font`
+   and `Image`) and
    `GdiPlus/CHANGELOG.md` follow when the version is set.
 
 ## How to test

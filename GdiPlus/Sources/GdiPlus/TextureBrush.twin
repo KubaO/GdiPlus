@@ -11,7 +11,7 @@ Class TextureBrush
     Implements IBrush, ITransformable
     Protected br As GpTexture
     
-    Sub New(image As Image, ByVal wrapMode As GpWrapMode = WrapModeTile)
+    Sub New(image As GdiPlusImage, ByVal wrapMode As GpWrapMode = WrapModeTile)
         SetStatus(br.CreateInto(GetNative(image), wrapMode, br))
     End Sub
     
@@ -21,34 +21,34 @@ Class TextureBrush
     ' It is NOT used to crop the metafile image, so only the width 
     ' and height values matter for metafiles.
     
-    Sub New(image As Image, ByVal wrapmode As GpWrapMode, dstRect As GpRectF)
+    Sub New(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, dstRect As GpRectF)
         SetStatus(br.CreateInto(GetNative(image), wrapmode, _
                 dstRect.X, dstRect.Y, dstRect.Width, dstRect.Height, br))
     End Sub
     
-    Sub New(image As Image, dstRect As GpRectF, Optional imageAttributes As ImageAttributes)
+    Sub New(image As GdiPlusImage, dstRect As GpRectF, Optional imageAttributes As ImageAttributes)
         SetStatus(br.CreateIAInto(GetNative(image), GetNative(imageAttributes), _
                 dstRect.X, dstRect.Y, dstRect.Width, dstRect.Height, br))
     End Sub
     
-    Sub New(image As Image, dstRect As GpRect, Optional imageAttributes As ImageAttributes)
+    Sub New(image As GdiPlusImage, dstRect As GpRect, Optional imageAttributes As ImageAttributes)
         SetStatus(br.CreateIAIntoI(GetNative(image), GetNative(imageAttributes), _
                 dstRect.X, dstRect.Y, dstRect.Width, dstRect.Height, br))
     End Sub
     
-    Sub New(image As Image, ByVal wrapmode As GpWrapMode, dstRect As GpRect)
+    Sub New(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, dstRect As GpRect)
         SetStatus(br.CreateIntoI(GetNative(image), wrapmode, _
                 dstRect.X, dstRect.Y, dstRect.Width, dstRect.Height, br))
     End Sub
     
-    Sub New(image As Image, ByVal wrapmode As GpWrapMode, ByVal dstX!, ByVal dstY!, ByVal dstWidth!, ByVal dstHeight!)
+    Sub New(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, ByVal dstX!, ByVal dstY!, ByVal dstWidth!, ByVal dstHeight!)
         SetStatus(br.CreateInto(GetNative(image), wrapmode, _
                 dstX, dstY, dstWidth, dstHeight, br))
     End Sub
     
     ' The dummy is a disambiguator. The New TextureBrush() call will always default to the Single-taking signature above.
     ' This constructor is called from TextureBrushI, which is disambiguated by a suffix.
-    Sub New(image As Image, ByVal wrapmode As GpWrapMode, ByVal dstX&, ByVal dstY&, ByVal dstWidth&, ByVal dstHeight&, ByVal dummy&)
+    Sub New(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, ByVal dstX&, ByVal dstY&, ByVal dstWidth&, ByVal dstHeight&, ByVal dummy&)
         SetStatus(br.CreateIntoI(GetNative(image), wrapmode, _
                 dstX, dstY, dstWidth, dstHeight, br))
     End Sub
@@ -141,10 +141,10 @@ Class TextureBrush
         SetStatus(br.GetWrapMode(WrapMode))
     End Property
     
-    Property Get Image() As Image
+    Property Get Image() As GdiPlusImage
         Dim img As GpImage
         SetStatus(br.GetImage(img))
-        If LastResult = Ok Then Set Image = New Image(img, LastResult)
+        If LastResult = Ok Then Set Image = New GdiPlusImage(img, LastResult)
     End Property
         
     Public Sub New(ByVal nativeBrush As GpTexture, ByVal status As GpStatus = Ok)
@@ -158,31 +158,31 @@ Class TextureBrush
 End Class
 
 Module GdipTexture
-    Function TextureBrush(image As Image, ByVal wrapMode As GpWrapMode = WrapModeTile) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, ByVal wrapMode As GpWrapMode = WrapModeTile) As TextureBrush
         Return New TextureBrush(image, wrapMode)
     End Function
     
-    Function TextureBrush(image As Image, ByVal wrapmode As GpWrapMode, dstRect As GpRectF) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, dstRect As GpRectF) As TextureBrush
         Return New TextureBrush(image, wrapmode, dstRect)
     End Function
     
-    Function TextureBrush(image As Image, ByVal wrapmode As GpWrapMode, dstRect As GpRect) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, dstRect As GpRect) As TextureBrush
         Return New TextureBrush(image, wrapmode, dstRect)
     End Function
     
-    Function TextureBrush(image As Image, dstRect As GpRectF, Optional imageAttributes As ImageAttributes) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, dstRect As GpRectF, Optional imageAttributes As ImageAttributes) As TextureBrush
         Return New TextureBrush(image, dstRect, imageAttributes)
     End Function
     
-    Function TextureBrush(image As Image, dstRect As GpRect, Optional imageAttributes As ImageAttributes) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, dstRect As GpRect, Optional imageAttributes As ImageAttributes) As TextureBrush
         Return New TextureBrush(image, dstRect, imageAttributes)
     End Function
     
-    Function TextureBrush(image As Image, ByVal wrapmode As GpWrapMode, ByVal dstX!, ByVal dstY!, ByVal dstWidth!, ByVal dstHeight!) As TextureBrush
+    Function TextureBrush(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, ByVal dstX!, ByVal dstY!, ByVal dstWidth!, ByVal dstHeight!) As TextureBrush
         Return New TextureBrush(image, wrapmode, dstX, dstY, dstWidth, dstHeight)
     End Function
     
-    Function TextureBrushI(image As Image, ByVal wrapmode As GpWrapMode, ByVal dstX&, ByVal dstY&, ByVal dstWidth&, ByVal dstHeight&) As TextureBrush
+    Function TextureBrushI(image As GdiPlusImage, ByVal wrapmode As GpWrapMode, ByVal dstX&, ByVal dstY&, ByVal dstWidth&, ByVal dstHeight&) As TextureBrush
         Return New TextureBrush(image, wrapmode, dstX, dstY, dstWidth, dstHeight, 0)
     End Function
     

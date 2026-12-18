@@ -1,7 +1,7 @@
 Module ModMain
     Dim pBrush As SolidBrush
     Dim pPen As Pen
-    Dim pFont As Font
+    Dim pFont As GdiPlusFont
     Dim pFormat As StringFormat
     Const tickMS% = 5
     
@@ -11,7 +11,7 @@ Module ModMain
         
         Set pBrush = SolidBrush(Colors.White)
         Set pPen = Pen(Colors.Black)
-        Set pFont = Font(GenericSansSerif(), 10)
+        Set pFont = GdiPlusFont(GenericSansSerif(), 10)
         Set pFormat = StringFormat()
         
         With class

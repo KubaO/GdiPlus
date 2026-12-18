@@ -6,7 +6,7 @@
 
 [COMCreatable(False)]
 Class Metafile
-    Inherits Image
+    Inherits GdiPlusImage
     
     ' Playback a metafile from a HMETAFILE
     ' If deleteWmf is TRUE, then when the metafile is deleted,

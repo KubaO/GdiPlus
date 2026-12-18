@@ -33,7 +33,7 @@ Module Native
         If for IsNot Nothing Then GetNative = UnprotectedAccess(for).NativeBrush
     End Function
     
-    Public Function GetNative(for As Font) As GpFont
+    Public Function GetNative(for As GdiPlusFont) As GpFont
         If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
     End Function
     
@@ -93,7 +93,7 @@ Module Native
         If for IsNot Nothing Then GetNative = UnprotectedAccess(for).Native
     End Function
     
-    Function GetNative(image As Image) As GpImage
+    Function GetNative(image As GdiPlusImage) As GpImage
         If image IsNot Nothing Then GetNative = UnprotectedAccess(image).Native
     End Function
     
