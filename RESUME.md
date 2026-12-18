@@ -22,14 +22,25 @@ the rules for the test cases while the API changes.
   test project judges the published 0.9.45.0. The branch is merged when a new version is
   published and the section moves to it.
 - **The branch's section pages still document 0.9.45.0**, so its `check_package_tests.mjs` fails
-  until the section is rewritten for the new version: `Enumerations/CColor.md` becomes a page for
-  `Colors`; the `Long` colour forms, `RGB`, `BGR`, `LinearRGBs`, `CenterRGB` and
-  `UseTransparentAlpha` leave the brush, `Pen`, `Graphics`, `ImageAttributes`, `Types/Color` and
-  `VBGraphics` pages; `GdiplusStartupParams.md` gives Reserved1 and Reserved2 as 8 and 16; `Font.md` and
-  `Image.md` document `GdiPlusFont` and `GdiPlusImage`, and every page that names the classes
-  `Font` or `Image` follows; and
-  the markers name the renamed and new cases. The branch's `RunAll.twin` lags the cases until
-  the next run of `package_tests.mjs`, which rewrites it.
+  until the section is rewritten for the new version. The rewrite has to:
+  - make `Enumerations/CColor.md` a page for `Colors`, and take the `Long` colour forms, `RGB`,
+    `BGR`, `LinearRGBs`, `CenterRGB` and `UseTransparentAlpha` off the brush, `Pen`,
+    `Graphics`, `ImageAttributes`, `Types/Color` and `VBGraphics` pages;
+  - give Reserved1 and Reserved2 as 8 and 16 in `GdiplusStartupParams.md`;
+  - make `Font.md` and `Image.md` document `GdiPlusFont` and `GdiPlusImage`, and change every page
+    that names the classes `Font` or `Image`;
+  - document the factories that replace the handle forms: `Bitmap.md` (`Bitmap(hicon)` and the
+    HBITMAP form, and the example that declares `GdipCreateBitmapFromHBITMAP` itself),
+    `Metafile.md` (`Metafile(hEmf ...)`, `Metafile(hWmf, header ...)`, and the callout about the
+    type mismatch of the file-name forms, which no longer happens), `Region.md` (`FromHRGN`),
+    `Font.md` (the HDC, HFONT and LOGFONT forms), and `Graphics.md` and `VBGraphics.md`, whose
+    `(options, h1, h2)` functions are gone;
+  - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
+    on, and a case that reports *fixed* means its callout goes;
+  - make the markers name the renamed and new cases.
+
+  The branch's `RunAll.twin` lags the cases until the next run of `package_tests.mjs`, which
+  rewrites it.
 
 ## Decisions in force (owner, 2026-12-18)
 
@@ -59,31 +70,42 @@ against this tree before it is committed.
 2. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
    `Transform` getter, `Graphics.Clip` and `GraphicsPath.PathData`.
 3. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
-   blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with encoder parameters,
-   palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list `1 To numSought`,
-   an error for an empty collection), and the codec lists that never return. `StringFormat.GetTabStops` and the indexed
-   `ASCII` property of the property items count from 1.
+   blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with
+   encoder parameters, palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list
+   `1 To numSought`, an error for an empty collection), and the codec lists that never return.
+   `StringFormat.GetTabStops` and the indexed `ASCII` property of the property items count
+   from 1.
 4. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
    start and an end.
 5. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-6. **The samples, `README.md` and `Documentation/index.md`** follow the API, the colour API
-   first: the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`, and
-   `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places. The same
-   three samples and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or
-   `GdiPlus.Font(...)`, which are now `GdiPlusFont`; `Documentation/index.md` names the classes
-   `Font` and `Image` throughout, and gives the handle forms of `Bitmap` and `Region` as
-   constructors and `FromHRGN`. `CLAUDE.md`'s version and
-   architecture notes (the 1-based arrays, the default strategy, `CColor`, the classes `Font`
-   and `Image`) and
-   `GdiPlus/CHANGELOG.md` follow when the version is set. The changelog names each breaking change, among
-   them the factories that replace the handle forms: `BitmapFromHBITMAP`, `BitmapFromHICON`,
-   `BitmapFromResource`, `FontFromHDC`, `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`,
-   `MetafileFromHMETAFILE`, `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`);
-   and `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)` are gone, for the named
-   `GraphicsFrom...` factories. Old code that wrote `Metafile(hEmf, True)` still compiles, as
-   the recording form `Metafile(referenceHdc, type)`: the changelog says so.
+6. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+   - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
+     and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
+     now `GdiPlusFont`;
+   - `Documentation/index.md` uses `CColor` or the `Long` colour forms in four places, names the
+     classes `Font` and `Image` throughout, and gives the handle forms of `Bitmap` and `Region`
+     as constructors and `FromHRGN`;
+   - `CLAUDE.md`'s version and architecture notes (the 1-based arrays, the default strategy,
+     `CColor`, the classes `Font` and `Image`, the module `Native`, now the private
+     `GdipNative`) and `GdiPlus/CHANGELOG.md` follow when the version is set. The changelog
+     names each breaking change, among them the factories that replace the handle forms:
+     `BitmapFromHBITMAP`, `BitmapFromHICON`, `BitmapFromResource`, `FontFromHDC`,
+     `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`, `MetafileFromHMETAFILE`,
+     `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); and the functions
+     `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
+     `GraphicsFrom...` factories. Old code that wrote `Metafile(hEmf, True)` still compiles, as
+     the recording form `Metafile(referenceHdc, type)`: the changelog says so.
+
+## Open question for the owner
+
+- **`Graphics.New(options, h1, h2)` and `VBGraphics.New(options, h1, h2)` are kept.** They are
+  public constructors that take handles, a form the constructor step made a named factory
+  everywhere else; here the named factories (`GraphicsFromHDC`, `GraphicsFromHWND`,
+  the buffered ones) already exist and call them. No other overload is told apart from them by a
+  whole-number type. Removing them needs another way for a factory to put the buffered-paint
+  state (`hBP`, `hWND`, `ps`) into the object. Until the owner says otherwise, they stay.
 
 ## How to test
 
@@ -96,8 +118,9 @@ documentation repository:
   <temp>\GdiPlus.twinproj --arch win32 --drover`, and again with `--arch win64`. About ten
   seconds each.
 - **The cases:** from the worktree `.claude/worktrees/gdiplus-rework`, `node
-  scripts/package_tests.mjs GdiPlus --drover --package-from D:\OCP\wc\GdiPlus\GdiPlus`, about
-  five minutes. A case the rework fixes reports *fixed*; a case it breaks, or a new case that
+  scripts/package_tests.mjs GdiPlus --drover --package-from D:\OCP\wc\GdiPlus\GdiPlus`, five to
+  seven minutes. Its log ends in a list of every case not as `expect.json` says; the run's
+  `verdicts.json`, beside its `result.json`, gives every case's outcome, new cases included. A case the rework fixes reports *fixed*; a case it breaks, or a new case that
   fails, reports *changed*. Look at the log after two minutes: if the test project does not
   compile, every unit says so with `{ERROR}` lines, and the run is stopped with `python -m
   drover stop J-<n> --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's).
@@ -109,6 +132,15 @@ documentation repository:
   every constructor of `Metafile` that takes a file name or a description failed so.
 - **A derived class that declares a `Native` property beside its base class's** answers
   `Native.X` with error 438: `PrivateFontCollection` did. Give the derived one a name of its own.
+- **A call through the `Native` property works on a copy of the handle.** It is right for a
+  call that takes the handle, and wrong for one that creates it: `Native.Create()` and
+  `Native.Native = ...` wrote into the copy, and left the object without a handle. Create into a
+  local and store it, as the font collections now do.
+- **A handle that GDI+ lends is not the caller's to delete.** C++ clones what
+  `GdipGetFontCollectionFamilyList` returns before wrapping it, and so does the package now; check
+  each getter that returns a list of objects the same way.
+- **A module and a property of the same name** resolve to the module: the module `Native` hid the
+  property `Native`. A module gets a name that nothing else has.
 - **An error raised in `Class_Terminate` is lost**, so a broken call there goes unseen until
   the error before it is fixed. Fixing that 438 exposed `GdipDeletePrivateFontCollection`,
   which takes the address of the handle and was declared to take the handle.
