@@ -9,7 +9,7 @@ Class CustomLineCap
     Inherits GdiPlusBase
     Protected lc As GpCustomLineCap
                 
-    Sub New(fillPath As GraphicsPath, strokePath As GraphicsPath, ByVal baseCap As GpLineCap = linecapflat, ByVal baseInset& = 0)
+    Sub New(fillPath As GraphicsPath, strokePath As GraphicsPath, ByVal baseCap As GpLineCap = linecapflat, ByVal baseInset! = 0)
         SetStatus(lc.CreateInto(GetNative(fillPath), GetNative(strokePath), baseCap, baseInset, lc))
     End Sub
     
@@ -94,7 +94,7 @@ End Class
 
 Module GdipLineCap
     Function CustomLineCap(fillPath As GraphicsPath, strokePath As GraphicsPath, _
-            ByVal baseCap As GpLineCap = linecapflat, ByVal baseInset& = 0) As CustomLineCap
+            ByVal baseCap As GpLineCap = linecapflat, ByVal baseInset! = 0) As CustomLineCap
         Return New CustomLineCap(fillPath, strokePath, baseCap, baseInset)
     End Function
     

@@ -10,6 +10,7 @@ Class GdiPlusImage
     Inherits GdiPlusBase
     Protected im As GpImage
     Protected loadStatus As GpStatus
+    Private _abort As GdipAbortAdapter ' what GDI+ calls, while the image lives
    
     Sub New(ByVal filename$, useEmbeddedColorManagement As Boolean = False)
         If useEmbeddedColorManagement Then
@@ -215,9 +216,14 @@ Class GdiPlusImage
         Return SetStatus(im.GetItemData(item))
     End Function
     
-    [Description("⛔This API is not implemented in GdiPlus 1.0 nor 1.1.")]
-    Function SetAbort(pIAbort As GdiPlusAbort) As GpStatus
-        Return SetStatus(im.SetAbort(pIAbort))
+    ' GDI+ calls the object until another is set: Nothing sets none.
+    Function SetAbort(ByVal abort As GdiPlusAbort) As GpStatus
+        Dim adapter As GdipAbortAdapter
+        If Not abort Is Nothing Then Set adapter = New GdipAbortAdapter(abort)
+        SetAbort = im.SetAbort(AbortAddress(adapter))
+        ' the one before is released only now, when GDI+ no longer holds it
+        If SetAbort = Ok Then Set _abort = adapter
+        SetStatus(SetAbort)
     End Function
     '#endif //(GDIPVER >= 0x0110)     
     
@@ -381,9 +387,7 @@ Module GdipImage
         [UseGetLastError(False)]
         Declare PtrSafe Function GetGraphicsContext Lib "gdiplus" Alias "GdipGetImageGraphicsContext" (ByVal Me As GpImage, Graphics As GpGraphics) As GpStatus
         [UseGetLastError(False)]
-        [Description("⛔This API is not implemented in GdiPlus 1.0 nor 1.1." & vbCrLf _
-            & "⛔NOTE: This API is a placeholder until tB supports no-vtable interfaces")]
-        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpImage, pIAbort As Any /*GdiplusAbort*/) As GpStatus
+        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpImage, ByVal pIAbort As LongPtr /*GdiplusAbort*/) As GpStatus
         
         'This API is not exported by name from gdiplus.dll.
         'Public Declare PtrSafe Function ForceValidation Lib "gdiplus" Alias "GdipImageForceValidation " (ByVal Me As GpImage) As GpStatus

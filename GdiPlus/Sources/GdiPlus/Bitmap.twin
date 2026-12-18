@@ -103,8 +103,27 @@ Class Bitmap
     End Property
     
     '#if (GDIPVER >= 0x0110)
+    ' The colours come from palette, whatever paletteType says: InitializePalette fills one in.
     Function ConvertFormat(ByVal format As PixelFormat, ByVal ditherType As DitherType, ByVal paletteType As PaletteType, _
             palette As ColorPalette, ByVal alphaThresholdPercent!) As GpStatus
+        Return SetStatus(Native.ConvertFormat( _
+                format, ditherType, paletteType, palette, alphaThresholdPercent))
+    End Function
+
+    ' Fills in a palette of the type for an indexed format, as many colours as the format holds.
+    ' PaletteTypeCustom has no colours of its own, and needs the form with a palette.
+    Function ConvertFormat(ByVal format As PixelFormat, ByVal ditherType As DitherType, ByVal paletteType As PaletteType, _
+            Optional ByVal alphaThresholdPercent! = 0) As GpStatus
+        If (format And PixelFormatIndexed) = 0 Then
+            Return SetStatus(Native.ConvertFormat( _
+                    format, ditherType, paletteType, ByVal vbNullPtr, alphaThresholdPercent))
+        End If
+        If paletteType = PaletteTypeCustom Then Return SetStatus(InvalidParameter)
+        Dim palette As ColorPalette
+        palette.count = 2 ^ GetPixelFormatSize(format)
+        Dim status As GpStatus = GdipInitializePalette( _
+                palette, paletteType, palette.count, alphaThresholdPercent > 0, GetNative(Me))
+        If status <> Ok Then Return SetStatus(status)
         Return SetStatus(Native.ConvertFormat( _
                 format, ditherType, paletteType, palette, alphaThresholdPercent))
     End Function
@@ -422,9 +441,7 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function GetGraphicsContext Lib "gdiplus" Alias "GdipGetImageGraphicsContext" (ByVal Me As GpBitmap, Graphics As GpGraphics) As GpStatus
         [UseGetLastError(False)]
-        [Description("⛔This API is not implemented in GdiPlus 1.0 nor 1.1." & vbCrLf _
-            & "⛔NOTE: This API is a placeholder until tB supports no-vtable interfaces")]
-        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpBitmap, pIAbort As Any /*GdiplusAbort*/) As GpStatus
+        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpBitmap, ByVal pIAbort As LongPtr /*GdiplusAbort*/) As GpStatus
     End Type
     
     Function GpBitmap() As GpBitmap
@@ -436,12 +453,12 @@ Module GdipBitmap
     ' entries in the palette. If there are not enough, the API will fail.
     Function InitializePalette( _
             palette As ColorPalette, /* Palette to initialize. */ _
-            ByVal paletteTypee As PaletteType, _
+            ByVal paletteType As PaletteType, _
             ByVal optimalColors&, _
             ByVal useTransparentColor As Boolean, /* add a transparent color to the palette? */ _
             Optional bitmap As Bitmap /* optional bitmap for median cut */ _
             ) As GpStatus
-        Return InitializePalette(palette, PaletteType, optimalColors, useTransparentColor, GetNative(bitmap))
+        Return GdipInitializePalette(palette, paletteType, optimalColors, useTransparentColor, GetNative(bitmap))
     End Function
     
     Function ApplyEffect( _
@@ -491,7 +508,7 @@ Module GdipBitmap
     Declare PtrSafe Function SetPixel Lib "gdiplus" Alias "GdipBitmapSetPixel" (ByVal Me As GpImage, ByVal X&, ByVal Y&, ByVal Color As Color) As GpStatus
     
     [UseGetLastError(False)]
-    Declare PtrSafe Function InitializePalette Lib "gdiplus" Alias "GdipInitializePalette" (palette As ColorPalette, ByVal paletteType As PaletteType, ByVal optimalColors&, ByVal useTransparentColor As GDIP_BOOL, ByVal bitmap As GpBitmap) As GpStatus
+    Declare PtrSafe Function GdipInitializePalette Lib "gdiplus" (palette As ColorPalette, ByVal paletteType As PaletteType, ByVal optimalColors&, ByVal useTransparentColor As GDIP_BOOL, ByVal bitmap As GpBitmap) As GpStatus
     [UseGetLastError(False)]
     Declare PtrSafe Function CreateApplyEffect Lib "gdiplus" Alias "GdipBitmapCreateApplyEffect" (inputBitmaps As Any, ByVal numInputs&, ByVal effect As GpEffect, roi As GDIP_RECT, outputRect As GDIP_RECT, outputBitmap As GpBitmap, ByVal useAuxData As GDIP_BOOL, auxData As Any, auxDataSize As Long) As GpStatus
     

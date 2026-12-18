@@ -19,12 +19,25 @@ Class Matrix
         SetStatus(mx.CreateFromElementsInto(m11, m12, m21, m22, dx, dy, mx))
     End Sub
     
-    Sub New(rect As GpRectF, dstplg As GpPointF)
-        SetStatus(mx.CreateFromRectPointInto(rect, dstplg, mx))
+    ' Moves the rectangle, so that its upper-left corner comes to the point.
+    Sub New(rect As GpRectF, dstPoint As GpPointF)
+        Dim corners() As GpPointF = CornersAt(rect, dstPoint)
+        SetStatus(CreateMatrixFromRect(rect, corners, mx))
     End Sub
 
-    Sub New(rect As GpRect, dstplg As GpPoint)
-        SetStatus(mx.CreateFromRectPointIntoI(rect, dstplg, mx))
+    Sub New(rect As GpRect, dstPoint As GpPoint)
+        Dim corners() As GpPoint = CornersAtI(rect, dstPoint)
+        SetStatus(CreateMatrixFromRectI(rect, corners, mx))
+    End Sub
+
+    ' Maps the rectangle to a parallelogram: dstplg holds where its upper-left, upper-right and
+    ' lower-left corners come to, from any index.
+    Sub New(rect As GpRectF, dstplg() As GpPointF)
+        SetStatus(CreateMatrixFromRect(rect, dstplg, mx))
+    End Sub
+
+    Sub New(rect As GpRect, dstplg() As GpPoint)
+        SetStatus(CreateMatrixFromRectI(rect, dstplg, mx))
     End Sub
 
     Function Clone() As Matrix
@@ -208,14 +221,22 @@ Module GdipMatrix
         Return New Matrix(m11, m12, m21, m22, dx, dy)
     End Function
     
-    Function Matrix(rect As GpRectF, dstplg As GpPointF) As Matrix
+    Function Matrix(rect As GpRectF, dstPoint As GpPointF) As Matrix
+        Return New Matrix(rect, dstPoint)
+    End Function
+    
+    Function Matrix(rect As GpRect, dstPoint As GpPoint) As Matrix
+        Return New Matrix(rect, dstPoint)
+    End Function
+
+    Function Matrix(rect As GpRectF, dstplg() As GpPointF) As Matrix
         Return New Matrix(rect, dstplg)
     End Function
     
-    Function Matrix(rect As GpRect, dstplg As GpPoint) As Matrix
+    Function Matrix(rect As GpRect, dstplg() As GpPoint) As Matrix
         Return New Matrix(rect, dstplg)
     End Function
-    
+
     Type GpMatrix
         Native As LongPtr
 
@@ -228,9 +249,9 @@ Module GdipMatrix
         [UseGetLastError(False)]
         Public Declare PtrSafe Function CreateFromElementsInto Lib "gdiplus" Alias "GdipCreateMatrix2" (ByVal m11 As Single, ByVal m12 As Single, ByVal m21 As Single, ByVal m22 As Single, ByVal Dx As Single, ByVal Dy As Single, matrix As GpMatrix) As GpStatus
         [UseGetLastError(False)]
-        Public Declare PtrSafe Function CreateFromRectPointInto Lib "gdiplus" Alias "GdipCreateMatrix3" (rect As GpRectF, dstplg As GpPointF, matrix As GpMatrix) As GpStatus
+        Public Declare PtrSafe Function CreateFromRectPointsInto Lib "gdiplus" Alias "GdipCreateMatrix3" (rect As GpRectF, dstplg As GpPointF, matrix As GpMatrix) As GpStatus
         [UseGetLastError(False)]
-        Public Declare PtrSafe Function CreateFromRectPointIntoI Lib "gdiplus" Alias "GdipCreateMatrix3I" (rect As GpRect, dstplg As GpPoint, matrix As GpMatrix) As GpStatus
+        Public Declare PtrSafe Function CreateFromRectPointsIntoI Lib "gdiplus" Alias "GdipCreateMatrix3I" (rect As GpRect, dstplg As GpPoint, matrix As GpMatrix) As GpStatus
         [UseGetLastError(False)]
         Public Declare PtrSafe Function Clone Lib "gdiplus" Alias "GdipCloneMatrix" (ByVal Me As GpMatrix, cloneMatrix As GpMatrix) As GpStatus
         [UseGetLastError(False)]

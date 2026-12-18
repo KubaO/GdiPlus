@@ -4,6 +4,75 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
+' A GdiplusAbort as GDI+ expects one: a C++ object whose table holds the one method Abort, with
+' no IUnknown before it, so that a twinBASIC object cannot stand for it.
+[COMCreatable(False)]
+Private Class GdipAbortAdapter
+    Private _address As LongPtr
+    Private _abort As GdiPlusAbort
+
+    Sub New(ByVal abort As GdiPlusAbort)
+        Set _abort = abort
+        _address = NewAbortObject(ObjPtr(_abort))
+    End Sub
+
+    ' GDI+ gives the object to every copy it makes of an image, and a copy can outlive the
+    ' image. So the few bytes of the object are never freed: without its target it never stops.
+    Sub Class_Terminate()
+        ForgetAbortTarget(_address)
+    End Sub
+
+    Property Get Address() As LongPtr
+        Return _address
+    End Property
+End Class
+
+Private Module GdipAbortImplementation
+    Type GdipAbortObject
+        table As LongPtr
+        method As LongPtr
+        target As LongPtr
+    End Type
+
+    [UseGetLastError(False)]
+    Private Declare PtrSafe Function CoTaskMemAlloc Lib "ole32" (ByVal size As LongPtr) As LongPtr
+
+    Function NewAbortObject(ByVal target As LongPtr) As LongPtr
+        Dim address As LongPtr = CoTaskMemAlloc(LenB(Of GdipAbortObject))
+        If address = 0 Then Err.Raise 7
+        Dim object As GdipAbortObject
+        object.table = address + LenB(Of LongPtr)
+        object.method = AddressOf CallAbort
+        object.target = target
+        vbaCopyBytesRef(LenB(Of GdipAbortObject), ByVal address, object)
+        Return address
+    End Function
+
+    Sub ForgetAbortTarget(ByVal address As LongPtr)
+        If address <> 0 Then PutMemPtr(address + 2 * LenB(Of LongPtr), 0)
+    End Sub
+
+    Function AbortAddress(ByVal adapter As GdipAbortAdapter) As LongPtr
+        If Not adapter Is Nothing Then Return adapter.Address
+    End Function
+
+    ' Abort as GDI+ calls it. An error may not pass through GDI+, and stops the work.
+    Function CallAbort(this As GdipAbortObject) As Long
+        Const E_ABORT As Long = &H80004004
+        If this.target = 0 Then Return 0
+        Dim abort As GdiPlusAbort
+        On Error GoTo Failed
+        ' borrowed: the adapter holds the reference
+        PutMemPtr(VarPtr(abort), this.target)
+        CallAbort = abort.Abort()
+        PutMemPtr(VarPtr(abort), 0)
+        Exit Function
+    Failed:
+        PutMemPtr(VarPtr(abort), 0)
+        Return E_ABORT
+    End Function
+End Module
+
 Private Module GdipImplementation
     [Description("Returns the first dimension of the array.")]
     Function ArrayLen(Of T)(array() As T) As Long
@@ -38,6 +107,34 @@ Private Module GdipImplementation
         ReDim result(0 To length - 1)
         vbaCopyBytesRef(length, result(0), ByVal address)
         Return result
+    End Function
+
+    ' The upper-left, upper-right and lower-left corners of the rectangle moved to the point.
+    Function CornersAt(rect As GpRectF, at As GpPointF) As GpPointF()
+        Dim corners(0 To 2) As GpPointF
+        corners(0) = GpPointF(at.X, at.Y)
+        corners(1) = GpPointF(at.X + rect.Width, at.Y)
+        corners(2) = GpPointF(at.X, at.Y + rect.Height)
+        Return corners
+    End Function
+
+    Function CornersAtI(rect As GpRect, at As GpPoint) As GpPoint()
+        Dim corners(0 To 2) As GpPoint
+        corners(0) = GpPoint(at.X, at.Y)
+        corners(1) = GpPoint(at.X + rect.Width, at.Y)
+        corners(2) = GpPoint(at.X, at.Y + rect.Height)
+        Return corners
+    End Function
+
+    ' GDI+ reads three points.
+    Function CreateMatrixFromRect(rect As GpRectF, dstplg() As GpPointF, matrix As GpMatrix) As GpStatus
+        If ArrayLen(dstplg) < 3 Then Return InvalidParameter
+        Return matrix.CreateFromRectPointsInto(rect, dstplg(LBound(dstplg)), matrix)
+    End Function
+
+    Function CreateMatrixFromRectI(rect As GpRect, dstplg() As GpPoint, matrix As GpMatrix) As GpStatus
+        If ArrayLen(dstplg) < 3 Then Return InvalidParameter
+        Return matrix.CreateFromRectPointsIntoI(rect, dstplg(LBound(dstplg)), matrix)
     End Function
 
     Function SetRedEyeParameters(ByVal effect As GpEffect, params As RedEyeCorrectionParams) As GpStatus

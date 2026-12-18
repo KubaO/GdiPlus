@@ -78,6 +78,21 @@ the rules for the test cases while the API changes.
   - give the points, sizes and rectangles as taken by reference in every syntax line, without
     `ByVal`, and drop the advice to copy an element of an array into a variable before it is passed
     as a point or a size; calling a method of an element still needs the copy;
+  - describe `Matrix(rect, point)` as moving the rectangle to the point, and document
+    `Matrix(rect, dstplg())`, which maps it to the parallelogram of three points;
+  - give the *baseInset* of `CustomLineCap` as a `Single`;
+  - say that `InitializePalette` works, and document `ConvertFormat` without a palette, which fills
+    one in from *paletteType*; the form with a palette takes its colours from the palette alone, as
+    in C++, which is no defect;
+  - say in `GdiPlusAbort.md` that GDI+ does call **Abort** while it draws an image given to
+    `Image.SetAbort`, or a copy of the image, that a failure such as `E_ABORT` stops the drawing with
+    the status `Aborted`, and that `SetAbort Nothing` ends it; `Graphics.SetAbort` takes a
+    `GdiPlusAbort` too, and GDI+ accepts it and does not call it;
+  - make the second and third forms of `GdiplusStartupInput` the function `GdiplusStartupInputEx`,
+    whose last argument is *gdiplusVersion*, 2 by default; give the tokens of
+    `NotificationHookProc` and `NotificationUnhookProc` as `LongPtr`; and say that the module
+    function `NotificationHook` works, and returns `GenericError` in a process that has started
+    GDI+ with its background thread, as the IDE has;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -112,21 +127,7 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Defects that belong to no other step.** Their cases fail as `expect.json` records for
-   0.9.45.0, so a run does not list them. But for the matrix, no cause has been
-   looked for, nor whether the case is right:
-   - `Im_BitmapTests`: `InitializePalette_...` and `ConvertFormat_...WithABlankPalette`;
-   - `Br_CapTests.CustomLineCap_New_BaseInset_KeepsTheFraction`;
-   - `Gr_MatrixTests.Matrix_RectFAndPoint_...` and `Matrix_RectAndPoint_...`: not tried, but
-     `GdipCreateMatrix3` takes an array of three points, the corners of a parallelogram, and the
-     package passes one, so GDI+ reads beyond it;
-   - `Gr_LibraryTests.SetAbort_ThenDrawingTheImage_Works`: not tried, but `pIAbort As Any` passes
-     the address of the variable, not the object, and C++'s `GdiplusAbort` has no `IUnknown`, so
-     GDI+ calls the first method of the table, which is `QueryInterface` in a twinBASIC object;
-   - `Ty_StartupTests`: `Function_StartupParametersFormGivesVersionTwo` and
-     `Function_VersionFormGivesThatVersion` (win32), `ModuleFunctions_HookAndUnhook...`, and
-     `NotificationHookProc_DoesNotWriteBeyondTheToken` (win64).
-2. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+1. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -141,12 +142,26 @@ against this tree before it is committed.
      `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`, `MetafileFromHMETAFILE`,
      `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); the functions
      `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
-     `GraphicsFrom...` factories; and the default `GdipErrorHandlingStrategy`, now
-     `RaiseErrors`, under which a failed constructor raises an error and returns no object; and the
+     `GraphicsFrom...` factories; `GdiplusStartupInputEx` for the forms of `GdiplusStartupInput` with
+     startup parameters or a version, the `LongPtr` tokens of the notification hooks, and
+     `Graphics.SetAbort`, which takes an object instead of an address; and the default
+     `GdipErrorHandlingStrategy`, now `RaiseErrors`, under which a failed constructor raises an error and returns no object; and the
      changes to the arrays, which the list of the section's rewrite above gives (the dummy
      element 0 of an encoder parameter array has to go, since every element is a parameter). Old
      code that wrote `Metafile(hEmf, True)` still compiles, as the recording form
      `Metafile(referenceHdc, type)`: the changelog says so.
+
+## Open question for the owner
+
+**GDI+ is never shut down.** `gdiPlusToken.Startup(...)`, a `Declare` member with `Me` by reference,
+fills a copy, so the token stays -1: every `GdiPlusUser` starts GDI+ again, and none stops it. A
+plain `LongPtr` token cures that, but then GDI+ faults in an exe (win32 and win64) when an object is
+released after the last `GdiPlusUser`, which is what a procedure that declares its user first does.
+So the fix was tried and taken back. The choices:
+
+- every object keeps GDI+ running, and it stops when the last user and the last object are gone:
+  correct and safe, at the cost of one more small object, or a count, for each object of the package;
+- GDI+ runs until the process ends, on purpose: start it once, and drop the token and the count.
 
 ## How to test
 
@@ -169,8 +184,8 @@ documentation repository:
   and is not listed. So **compare the run with the one before it**: the `verdicts.json` beside
   each run's `result.json` (the log's last lines name the folder) holds every case, under
   `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
-  in the run before may fail. The last step's run ended with nothing broken,
-  and 21 of its 1256 results failing: the cases that step 1 names, and no other.
+  in the run before may fail. The last step's run ended with nothing broken and every case
+  passing, 1266 results.
 - **A few cases** take half a minute: stage the test project with the package embedded, as
   `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
   --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
@@ -245,6 +260,13 @@ documentation repository:
   `GetOffsetImpl` is. A dynamic array works.
 - **A function that assigns to another function's name** compiles and writes a temporary, so
   the function returns an empty value.
+- **A function and a `Declare` of the same name** are overloads, and a call meant for the `Declare`
+  can go to the function itself and overflow the stack, as `InitializePalette` did. Give the
+  `Declare` its own name.
+- **An interface without `IUnknown`** (`GdiplusAbort`) cannot be a twinBASIC object: GDI+ calls the
+  first method of its table. `GdipAbortAdapter` (`Implementation.twin`) builds the C++ object.
+- **A test case runs in the IDE's process**, where GDI+ is already started, with its background
+  thread. What depends on how GDI+ was started goes in the `exe` project.
 - **A structure that GDI+ fills with pointers into its own block** is read into a byte buffer, and
   each item copies its values (`CopyToBytes`). A pointer kept into a buffer dangles as soon as the
   item is copied out of its array.

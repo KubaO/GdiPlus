@@ -411,9 +411,7 @@ Module GdipMetafile
         [UseGetLastError(False)]
         Declare PtrSafe Function GetGraphicsContext Lib "gdiplus" Alias "GdipGetImageGraphicsContext" (ByVal Me As GpMetafile, Graphics As GpGraphics) As GpStatus
         [UseGetLastError(False)]
-        [Description("⛔This API is not implemented in GdiPlus 1.0 nor 1.1." & vbCrLf _
-            & "⛔NOTE: This API is a placeholder until tB supports no-vtable interfaces")]
-        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpMetafile, pIAbort As Any /*GdiplusAbort*/) As GpStatus
+        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipImageSetAbort" (ByVal Me As GpMetafile, ByVal pIAbort As LongPtr /*GdiplusAbort*/) As GpStatus
     End Type
     
     Function GpMetafile() As GpMetafile

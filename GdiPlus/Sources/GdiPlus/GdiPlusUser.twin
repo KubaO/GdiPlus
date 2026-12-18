@@ -33,6 +33,7 @@ Class GdiPlusUser
             Dim gsi As GdiplusStartupInput
             ' First try the version available on win10 build 20348
             gsi.GdiplusVersion = 2
+            gsi.StartupParameters = startupParams
             Dim started As GpStatus = gdiPlusToken.Startup(gsi, ByVal vbNullPtr)
             If started = UnsupportedGdiplusVersion Then
                 ' fall back to version 1 available from XP up
@@ -105,29 +106,19 @@ Module GdipGdiPlusUser
         GdiplusStartupInput.SuppressExternalCodecs = suppressExternalCodecs
     End Function
     
-    Function GdiplusStartupInput( _
-        ByVal startupParameters As GdiplusStartupParams = 0, _
+    ' The input of version 2 and up, which has startup parameters. It has a name of its own, as in
+    ' C++: a 32-bit build takes a number for a callback, and an overload would go unseen.
+    Function GdiplusStartupInputEx( _
+        ByVal startupParameters As GdiplusStartupParams = GdiplusStartupDefault, _
         Optional debugEventCallback As DebugEventProc, _
         ByVal suppressBackgroundThread As Boolean = False, _
-        ByVal suppressExternalCodecs As Boolean = False) As GdiplusStartupInput
-        GdiplusStartupInput.GdiplusVersion = 2
-        GdiplusStartupInput.DebugEventCallback = debugEventCallback
-        GdiplusStartupInput.SuppressBackgroundThread = suppressBackgroundThread
-        GdiplusStartupInput.SuppressExternalCodecs = suppressExternalCodecs
-        GdiplusStartupInput.StartupParameters = startupParameters
-    End Function
-    
-    Function GdiplusStartupInput( _
-        ByVal gdiplusVersion As UINT, _
-        ByVal startupParameters As GdiplusStartupParams = 0, _
-        Optional debugEventCallback As DebugEventProc, _
-        ByVal suppressBackgroundThread As Boolean = False, _
-        ByVal suppressExternalCodecs As Boolean = False) As GdiplusStartupInput
-        GdiplusStartupInput.GdiplusVersion = gdiplusVersion
-        GdiplusStartupInput.DebugEventCallback = debugEventCallback
-        GdiplusStartupInput.SuppressBackgroundThread = suppressBackgroundThread
-        GdiplusStartupInput.SuppressExternalCodecs = suppressExternalCodecs
-        GdiplusStartupInput.StartupParameters = startupParameters
+        ByVal suppressExternalCodecs As Boolean = False, _
+        ByVal gdiplusVersion As Long = 2) As GdiplusStartupInput
+        GdiplusStartupInputEx.GdiplusVersion = gdiplusVersion
+        GdiplusStartupInputEx.DebugEventCallback = debugEventCallback
+        GdiplusStartupInputEx.SuppressBackgroundThread = suppressBackgroundThread
+        GdiplusStartupInputEx.SuppressExternalCodecs = suppressExternalCodecs
+        GdiplusStartupInputEx.StartupParameters = startupParameters
     End Function
     
     Enum GdiplusStartupParams
@@ -155,8 +146,8 @@ Module GdipGdiPlusUser
     Public Delegate PtrSafe Sub DebugEventProc (ByVal level As GdiplusDebugEventLevel, ByRef charMessage As Any)
     
     ' Notification functions which the user must call appropriately if SuppressBackgroundThread is set.
-    Public Delegate PtrSafe Function NotificationHookProc (ByRef token As ULONG) As GpStatus
-    Public Delegate PtrSafe Sub NotificationUnhookProc (ByVal token As ULONG)
+    Public Delegate PtrSafe Function NotificationHookProc (ByRef token As LongPtr) As GpStatus
+    Public Delegate PtrSafe Sub NotificationUnhookProc (ByVal token As LongPtr)
     
     [UseGetLastError(False)]
     Public Declare PtrSafe Function NotificationHook Lib "gdiplus" Alias "GdiplusNotificationHook" (Me As LongPtr) As GpStatus

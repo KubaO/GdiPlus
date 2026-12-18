@@ -4,7 +4,9 @@
 ' Modeled after code and descriptions (c) Microsoft, taken from SDK headers and official documentation.
 ' Certain flat API function and type declarations taken from WinDevLib by fafalone, with thanks.
 
-' This is the main GDI+ Abort interface
+' This is the main GDI+ Abort interface. GDI+ calls Abort while it draws an image that was given
+' the object with SetAbort, or a copy of that image. It returns an HRESULT: 0 to go on, and a
+' failure, such as E_ABORT (&H80004004), to stop, which the drawing method answers with Aborted.
 Interface GdiPlusAbort
     Function Abort() As Long
 End Interface

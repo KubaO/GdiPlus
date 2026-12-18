@@ -9,6 +9,7 @@ Class Graphics
     Inherits GdiPlusBase
     Implements ITransformable, IDeviceContext
     Protected gr As GpGraphics
+    Private _abort As GdipAbortAdapter ' what GDI+ calls, while the graphics lives
     Dim nativeHDC As LongPtr
     Dim resource As Object  ' A reference to a resource we use, such as an image
     Dim hBP As LongPtr, hWND As LongPtr, ps As GDIP_PAINTSTRUCT ' For buffered painting
@@ -74,9 +75,13 @@ Class Graphics
         Return gr.Flush(intention)
     End Function
     
-    [Description("⛔NOTE: Not impemented in GdiPlus 1.0 and 1.1.")]
-    Function SetAbort(ByVal pIAbort As LongPtr) As GpStatus  ' GdiplusAbort
-        Return SetStatus(gr.SetAbort(pIAbort))
+    [Description("⛔NOTE: GDI+ accepts the object and does not call it. Image.SetAbort works.")]
+    Function SetAbort(ByVal abort As GdiPlusAbort) As GpStatus
+        Dim adapter As GdipAbortAdapter
+        If Not abort Is Nothing Then Set adapter = New GdipAbortAdapter(abort)
+        SetAbort = gr.SetAbort(AbortAddress(adapter))
+        If SetAbort = Ok Then Set _abort = adapter
+        SetStatus(SetAbort)
     End Function
 
     '------------------------------------------------------------------------
@@ -1293,7 +1298,7 @@ Module GdipGraphics
         Declare PtrSafe Function Flush Lib "gdiplus" Alias "GdipFlush" (ByVal Me As GpGraphics, ByVal intention As GpFlushIntention) As GpStatus
         [UseGetLastError(False)]
         [Description("⛔NOTE: This is not implemented in GdiPlus 1.0 and 1.1. This API is also a placeholder until tB supports no-vtable interfaces")]
-        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipGraphicsSetAbort" (ByVal Me As GpGraphics, pIAbort As Any /*GdiplusAbort*/) As GpStatus
+        Declare PtrSafe Function SetAbort Lib "gdiplus" Alias "GdipGraphicsSetAbort" (ByVal Me As GpGraphics, ByVal pIAbort As LongPtr /*GdiplusAbort*/) As GpStatus
         
         [UseGetLastError(False)]
         Declare PtrSafe Function GetDC Lib "gdiplus" Alias "GdipGetDC" (ByVal Me As GpGraphics, hDC As LongPtr) As GpStatus
