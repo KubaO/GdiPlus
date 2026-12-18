@@ -20,6 +20,9 @@
 - `GdiPlusImage.Save` without encoder parameters.
 - `SetAbort` works for images.
 
+### Changed
+- The sample `AnalogClock Raw` declares the Windows API it uses, and no longer needs WinDevLib.
+
 ### Fixed
 - GDI+ is shut down when the last `GdiPlusUser` and the last object of the package are gone. Before, every `GdiPlusUser` started it again, and nothing stopped it.
 - In 32-bit programs, passing an element of an array as a point or a size no longer crashes, and neither do `DrawImage` with a destination rectangle and `IsVisible` with a point.
