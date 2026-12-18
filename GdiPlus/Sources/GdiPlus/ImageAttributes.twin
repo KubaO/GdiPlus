@@ -91,10 +91,6 @@ Class ImageAttributes
         Return SetStatus(ia.ClearNoOp(type))
     End Function
 
-    Function SetColorKey(ByVal rgbLow&, ByVal rgbHigh&, ByVal type As ColorAdjustType = ColorAdjustTypeDefault) As GpStatus
-        Return SetStatus(ia.SetColorKeyRGB(rgbLow, rgbHigh, type))
-    End Function
-    
     Function SetColorKey(ByVal colorLow As Color, ByVal colorHigh As Color, ByVal type As ColorAdjustType = ColorAdjustTypeDefault) As GpStatus
         Return SetStatus(ia.SetColorKeys(type, GDIP_CTRUE, colorLow, colorHigh))
     End Function
@@ -133,10 +129,6 @@ Class ImageAttributes
 
     Function ClearBrushRemapTable() As GpStatus
         Return SetStatus(ia.ClearBrushRemapTable())
-    End Function
-    
-    Function SetWrapMode(ByVal wrap As GpWrapMode, ByVal rgb&, ByVal clamp As Boolean = False) As GpStatus
-        Return SetStatus(ia.SetWrapModeRGB(wrap, rgb, clamp))
     End Function
     
     Function SetWrapMode(ByVal wrap As GpWrapMode, ByVal color As Color, ByVal clamp As Boolean = False) As GpStatus
@@ -228,10 +220,6 @@ Module GdipImageAttributes
             Return Me.SetNoOpX(type, GDIP_CFALSE)
         End Function
         
-        Function SetColorKeyRGB(ByVal rgbLow&, ByVal rgbHigh&, ByVal type As ColorAdjustType = ColorAdjustTypeDefault) As GpStatus
-            Return Me.SetColorKeys(type, GDIP_CTRUE, FromCOLORREF(rgbLow), FromCOLORREF(rgbHigh))
-        End Function
-        
         Function SetColorKey(ByVal colorLow As Color, ByVal colorHigh As Color, ByVal type As ColorAdjustType = ColorAdjustTypeDefault) As GpStatus
             Return Me.SetColorKeys(type, GDIP_CTRUE, colorLow, colorHigh)
         End Function
@@ -272,10 +260,6 @@ Module GdipImageAttributes
 
         Function ClearBrushRemapTable() As GpStatus
             Return Me.SetRemapTableX(ColorAdjustTypeBrush, GDIP_CFALSE, 0, ByVal vbNullPtr)
-        End Function
-        
-        Function SetWrapModeRGB(ByVal wrap As GpWrapMode, ByVal rgb&, ByVal clamp As Boolean = False) As GpStatus
-            Return Me.SetWrapMode(wrap, FromCOLORREF(rgb), CType(Of GDIP_BOOL)(clamp))
         End Function
         
         Function SetCachedBackground(ByVal enabled As Boolean) As GpStatus

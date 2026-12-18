@@ -11,10 +11,6 @@ Class SolidBrush
     Implements IBrush
     Protected br As GpSolidFill
        
-    Sub New(ByVal rgb&)
-        SetStatus(br.CreateInto(FromCOLORREF(rgb), br))
-    End Sub
-    
     Sub New(ByVal color As Color)
         SetStatus(br.CreateInto(color, br))
     End Sub
@@ -50,13 +46,6 @@ Class SolidBrush
         SetStatus(br.SetColor(color))
     End Property
 
-    Property Let RGB(ByVal rgb&)
-        SetStatus(br.SetRGB(rgb))
-    End Property
-    
-    Property Get RGB() As Long
-        SetStatus(br.GetRGB(RGB))
-    End Property
         
     Sub New(ByVal nativeBrush As GpSolidFill, ByVal status As GpStatus = Ok)
         SetStatus(status)
@@ -69,10 +58,6 @@ Class SolidBrush
 End Class
 
 Module GdipSolidBrush
-    Function SolidBrush(ByVal rgb&) As SolidBrush
-        Return New SolidBrush(rgb)
-    End Function
-
     Function SolidBrush(ByVal color As Color) As SolidBrush
         Return New SolidBrush(color)
     End Function
@@ -99,16 +84,6 @@ Module GdipSolidBrush
         [UseGetLastError(False)]
         Declare PtrSafe Function GetType Lib "gdiplus" Alias "GdipGetBrushType" (ByVal Me As GpSolidFill, type As GpBrushType) As GpStatus
 
-        Function SetRGB(ByVal rgb&) As GpStatus
-            Return Me.SetColor(FromCOLORREF(rgb))
-        End Function
-    
-        Function GetRGB(rgb&) As GpStatus
-            Dim clr As Color
-            GetRGB = Me.GetColor(clr)
-            rgb = clr.argb And &h00FF_FFFF
-        End Function
-        
         [UseGetLastError(False)]
         Declare PtrSafe Function SetColor Lib "gdiplus" Alias "GdipSetSolidFillColor" (ByVal Me As GpSolidFill, ByVal color As Color) As GpStatus
         [UseGetLastError(False)]

@@ -38,11 +38,14 @@ how to run the cases, and `test/package-tests/GdiPlus/` holds the cases.
 
 ## The work left, in order
 
-1. **Colours** (decision 2): `Color.twin`, then every brush, `Pen`, `Graphics.Clear`,
-   `VBGraphics`, `ImageAttributes.SetColorKey`, `HatchBrush`, `LinearGradientBrush` and
-   `PathGradientBrush`. Today a `Long` is a COLORREF in some overloads and an ARGB value in
-   others. `CColor` is a `Long` enum of ARGB values, so `SolidBrush(CColor.Transparent)` takes
-   the COLORREF form.
+1. **Colours, the test cases** (decision 2). The package compiles with the new colour API:
+   `Colors.<Name>` (a `[MustBeQualified]` property returning a `Color`), `ColorFromARGB`,
+   `ColorFromVB`, `Color.ToVB`, `Color()` as opaque black, palette entries as `Color`, and the VB
+   syntax of `VBGraphics` (`Line`, `Circle`, `PSet`) taking a VB colour. The test project's cases
+   still use the old spellings (`CColor.`, `SolidBrush(vbRed)`, `.RGB`, `UseTransparentAlpha`):
+   rewrite them, run them against the local tree, and check each colour case's meaning survives.
+   Where the rewritten cases live while 0.9.45.0 is still the published version is the owner's
+   question (see the documentation repository's `WIP.GdiPlus.md`).
 2. **Names** (decision 5): rename the classes, their factory functions and the modules
    `GdipFont` and `GdipImage` if they then read wrongly. Compile case `NewFontWithoutPrefix` and
    run-time case `Font_VariableDeclaredAsFont` check this.

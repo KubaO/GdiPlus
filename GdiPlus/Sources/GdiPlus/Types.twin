@@ -1218,12 +1218,17 @@ Module Types
     Public Type ColorPalette
         flags As PaletteFlags       ' see PixelFormats for definition
         count As Long
-        entries(0 To 255) As Long
+        entries(0 To 255) As Color
     End Type
-    
-    Function ColorPalette(ByVal flags As PaletteFlags, entries() As Long) As ColorPalette
+
+    ' entries may start at any index; the first 256 are used.
+    Function ColorPalette(ByVal flags As PaletteFlags, entries() As Color) As ColorPalette
         ColorPalette.flags = flags
-        ColorPalette.count = GdipMin(256, ArrayLen(entries))
-        vbaCopyBytesRef(ColorPalette.count * LenB(Of Color), ColorPalette.entries, ByVal ArrayPtr(entries))
+        Dim n As Long = GdipMin(256, ArrayLen(entries))
+        ColorPalette.count = n
+        Dim i As Long
+        For i = 0 To n - 1
+            ColorPalette.entries(i) = entries(LBound(entries) + i)
+        Next
     End Function
 End Module

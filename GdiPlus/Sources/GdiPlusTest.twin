@@ -9,8 +9,8 @@ Module ModMain
         Dim user As Any = GdiPlusUser()
         Dim class As WNDCLASS
         
-        Set pBrush = SolidBrush(White)
-        Set pPen = Pen(0)
+        Set pBrush = SolidBrush(Colors.White)
+        Set pPen = Pen(Colors.Black)
         Set pFont = Font(GenericSansSerif(), 10)
         Set pFormat = StringFormat()
         
@@ -64,7 +64,7 @@ Module ModMain
         Dim time$
         Dim i%, phi!
         
-        pBrush.RGB = White
+        pBrush.Color = Colors.White
         If rect.Width > side Then
             gr.FillRectangle(pBrush, 0, 0, (rect.Width - side) / 2 + 1, rect.Height)
             gr.FillRectangle(pBrush, (rect.Width + side) / 2 - 1, 0, (rect.Width - side) / 2 + 2, rect.Height)
@@ -75,7 +75,7 @@ Module ModMain
         
         gr.TranslateTransform((rect.Width - side) / 2, (rect.Height - side) / 2)
         
-        pBrush.RGB = White
+        pBrush.Color = Colors.White
         gr.SmoothingMode = SmoothingModeAntiAlias
         gr.FillRectangle(pBrush, 0, 0, side, side)
         
@@ -84,32 +84,32 @@ Module ModMain
         gr.ScaleTransform(side / 200, side / 200)
         
         ' Face
-        pBrush.RGB = Coral
+        pBrush.Color = Colors.Coral
         gr.FillEllipse(pBrush, -100, -100, 200, 200)
-        pBrush.RGB = LightCoral
+        pBrush.Color = Colors.LightCoral
         gr.FillEllipse(pBrush, -92, -92, 184, 184)
         
         ' Datum
-        pPen.Set(Red, 0.5)
+        pPen.Set(Colors.Red, 0.5)
         gr.RotateTransform(-90)
         gr.DrawLine(pPen, 0, 0, 100, 0)
         
         ' Minute Ticks
-        pPen.Set(LightGray, 3)
+        pPen.Set(Colors.LightGray, 3)
         For i = 1 To 60
             gr.DrawLine(pPen, 88, 0, 95, 0)
             gr.RotateTransform(360 / 60)
         Next
         
         ' Hour Ticks
-        pPen.Set(DarkGray, 4)
+        pPen.Set(Colors.DarkGray, 4)
         For i = 1 To 12
             gr.DrawLine(pPen, 80, 0, 95, 0)
             gr.RotateTransform(360 / 12)
         Next
         
         ' Time
-        pBrush.RGB = Black
+        pBrush.Color = Colors.Black
         pFormat.Alignment = StringAlignmentCenter
         time = Format(Int(tSeconds / 3600) Mod 24, "00") & ":" & _
             Format(Int(tSeconds / 60) Mod 60, "00") & ":" & _
@@ -119,8 +119,8 @@ Module ModMain
         gr.DrawString(time, pFont, 0!, 40!, pFormat, pBrush)
         gr.RotateTransform(-90)
         
-        pPen.Set(Black, 1)
-        pBrush.RGB = LightGray
+        pPen.Set(Colors.Black, 1)
+        pBrush.Color = Colors.LightGray
         
         ' Hours Arm
         phi = (tSeconds / 3600) * 360 / 12
@@ -139,7 +139,7 @@ Module ModMain
         ' Seconds Arm
         phi = (tSeconds) * 360 / 60
         gr.RotateTransform(phi)
-        pPen.RGB = Black
+        pPen.Color = Colors.Black
         gr.DrawLine(pPen, -10, 0, 100, 0)
     End Sub
     

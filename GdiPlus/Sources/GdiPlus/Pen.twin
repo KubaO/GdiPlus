@@ -9,10 +9,6 @@ Class Pen
     Inherits GdiPlusBase
     Dim pn As GpPen
     
-    Sub New(ByVal rgb As Long, ByVal width! = 1.0!, ByVal unit As GpUnit = UnitWorld)
-        SetStatus(pn.CreateInto1(FromCOLORREF(rgb), width, unit, pn))
-    End Sub
-    
     Sub New(ByVal color As Color, ByVal width! = 1.0!, ByVal unit As GpUnit = UnitWorld)
         SetStatus(pn.CreateInto1(color, width, unit, pn))
     End Sub
@@ -46,10 +42,6 @@ Class Pen
         SetStatus(pn.Set2(color, width))
     End Sub
 
-    Sub Set(ByVal rgb&, ByVal width!)
-        SetStatus(pn.SetRGB2(rgb, width))
-    End Sub
-    
     ' Set/get line caps: start, End, and dash
     ' Line cap and join APIs by using LineCap and LineJoin enums.
     
@@ -167,14 +159,6 @@ Class Pen
         SetStatus(pn.GetFillType(PenType))
     End Property
     
-    Property Let RGB(ByVal rgb&)
-        SetStatus(pn.SetRGB(rgb))
-    End Property
-    
-    Property Get RGB() As Long
-        SetStatus(pn.GetRGB(RGB))
-    End Property
-    
     Property Let Color(ByVal color As Color)
         SetStatus(pn.SetColor(color))
     End Property
@@ -247,10 +231,6 @@ Class Pen
 End Class
 
 Module GdipPen
-    Function Pen(ByVal rgb As Long, ByVal width! = 1.0!, ByVal unit As GpUnit = UnitWorld) As Pen
-        Return New Pen(rgb, width, unit)
-    End Function
-    
     Function Pen(ByVal color As Color, ByVal width! = 1.0!, ByVal unit As GpUnit = UnitWorld) As Pen
         Return New Pen(color, width, unit)
     End Function
@@ -379,28 +359,12 @@ Module GdipPen
         [UseGetLastError(False)]
         Declare PtrSafe Function GetMiterLimit Lib "gdiplus" Alias "GdipGetPenMiterLimit" (ByVal Me As GpPen, miterLimit As Single) As GpStatus
         
-        Function SetRGB(ByVal rgb&) As GpStatus
-            Return Me.SetColor(FromCOLORREF(rgb))
-        End Function
-    
-        Function GetRGB(rgb&) As GpStatus
-            Dim clr As Color
-            GetRGB = Me.GetColor(clr)
-            rgb = clr.argb And &h00FF_FFFF
-        End Function
-        
         Function Set2(ByVal color As Color, ByVal width!) As GpStatus
             Dim status As Any = Me.SetColor(color)
             If status = Ok Then status = Me.SetWidth(width)
             Return status
         End Function
 
-        Function SetRGB2(ByVal rgb&, ByVal width!) As GpStatus
-            Dim status As Any = Me.SetColor(FromCOLORREF(rgb))
-            If status = Ok Then status = Me.SetWidth(width)
-            Return status
-        End Function
-        
         [UseGetLastError(False)]
         Declare PtrSafe Function SetColor Lib "gdiplus" Alias "GdipSetPenColor" (ByVal Me As GpPen, ByVal color As Color) As GpStatus
         [UseGetLastError(False)]

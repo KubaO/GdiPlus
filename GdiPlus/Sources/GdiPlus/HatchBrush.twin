@@ -11,10 +11,6 @@ Class HatchBrush
     Implements IBrush
     Protected br As GpHatch
     
-    Sub New(ByVal hatchStyle As GpHatchStyle, ByVal foreRgb&, ByVal backRgb&)
-        SetStatus(br.CreateInto(hatchStyle, FromCOLORREF(foreRgb), FromCOLORREF(backRgb), br))
-    End Sub
-    
     Sub New(ByVal hatchStyle As GpHatchStyle, ByVal foreColor As Color, ByVal backColor As Color)
         SetStatus(br.CreateInto(hatchStyle, foreColor, backColor, br))
     End Sub
@@ -65,10 +61,6 @@ Class HatchBrush
 End Class
 
 Module GdipHatch
-    Function HatchBrush(ByVal hatchStyle As GpHatchStyle, ByVal foreRgb&, ByVal backRgb&) As HatchBrush
-        Return HatchBrush(hatchStyle, foreRgb&, backRgb&)
-    End Function
-    
     Function HatchBrush(ByVal hatchStyle As GpHatchStyle, ByVal foreColor As Color, ByVal backColor As Color) As HatchBrush
         Return HatchBrush(hatchStyle, foreColor, backColor)
     End Function

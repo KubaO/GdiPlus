@@ -10,68 +10,32 @@ Class LinearGradientBrush
     Implements IBrush, ITransformable
     Protected br As GpLineGradient
         
-    Sub New(rect As GpRectF, ByVal rgb1&, ByVal rgb2&)
-        SetStatus(br.CreateInto(rect.TopLeft, rect.BottomRight, _
-                FromCOLORREF(rgb1), FromCOLORREF(rgb2), WrapModeTile, br))
-    End Sub
-    
     Sub New(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateInto(rect.TopLeft, rect.BottomRight, color1, color2, WrapModeTile, br))
     End Sub
 
-    Sub New(rect As GpRect, ByVal rgb1&, ByVal rgb2&)
-        SetStatus(br.CreateIntoI(rect.TopLeft, rect.BottomRight, _
-                FromCOLORREF(rgb1), FromCOLORREF(rgb2), WrapModeTile, br))
-    End Sub
-    
     Sub New(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateIntoI(rect.TopLeft, rect.BottomRight, color1, color2, WrapModeTile, br))
-    End Sub
-    
-    Sub New(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal rgb1&, ByVal rgb2&)
-        SetStatus(br.CreateInto(point1, point2, FromCOLORREF(rgb1), FromCOLORREF(rgb2), WrapModeTile, br))
     End Sub
     
     Sub New(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateInto(point1, point2, color1, color2, WrapModeTile, br))
     End Sub
     
-    Sub New(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal rgb1&, ByVal rgb2&)
-        SetStatus(br.CreateIntoI(point1, point2, FromCOLORREF(rgb1), FromCOLORREF(rgb2), WrapModeTile, br))
-    End Sub
-    
     Sub New(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color)
         SetStatus(br.CreateIntoI(point1, point2, color1, color2, WrapModeTile, br))
-    End Sub
-    
-    Sub New(rect As GpRectF, ByVal rgb1&, ByVal rgb2&, ByVal mode As GpLinearGradientMode)
-        SetStatus(br.CreateFromRectInto(rect, FromCOLORREF(rgb1), FromCOLORREF(rgb2), mode, WrapModeTile, br))
     End Sub
     
     Sub New(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color, ByVal mode As GpLinearGradientMode)
         SetStatus(br.CreateFromRectInto(rect, color1, color2, mode, WrapModeTile, br))
     End Sub
 
-    Sub New(rect As GpRect, ByVal rgb1&, ByVal rgb2&, ByVal mode As GpLinearGradientMode)
-        SetStatus(br.CreateFromRectIntoI(rect, FromCOLORREF(rgb1), FromCOLORREF(rgb2), mode, WrapModeTile, br))
-    End Sub
-    
     Sub New(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color, ByVal mode As GpLinearGradientMode)
         SetStatus(br.CreateFromRectIntoI(rect, color1, color2, mode, WrapModeTile, br))
     End Sub
     
-    Sub New(rect As GpRectF, ByVal rgb1&, ByVal rgb2&, ByVal angle!, ByVal isAngleScalable As Boolean = False)
-        SetStatus(br.CreateFromRectWithAngleInto(rect, FromCOLORREF(rgb1), FromCOLORREF(rgb2), _
-                angle, isAngleScalable, WrapModeTile, br))
-    End Sub
-    
     Sub New(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color, ByVal angle!, ByVal isAngleScalable As Boolean = False)
         SetStatus(br.CreateFromRectWithAngleInto(rect, color1, color2, angle, isAngleScalable, WrapModeTile, br))
-    End Sub
-    
-    Sub New(rect As GpRect, ByVal rgb1&, ByVal rgb2&, ByVal angle!, ByVal isAngleScalable As Boolean = False)
-        SetStatus(br.CreateFromRectWithAngleIntoI(rect, FromCOLORREF(rgb1), FromCOLORREF(rgb2), _
-                angle, isAngleScalable, WrapModeTile, br))
     End Sub
     
     Sub New(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color, ByVal angle!, ByVal isAngleScalable As Boolean = False)
@@ -101,19 +65,9 @@ Class LinearGradientBrush
         Return ty
     End Property
     
-    Function SetLinearColors(ByVal rgb1&, ByVal rgb2&) As GpStatus
-        Return SetStatus(br.SetLinearColors(FromCOLORREF(rgb1), FromCOLORREF(rgb2)))
-    End Function
-    
     Function SetLinearColors(ByVal color1 As Color, ByVal color2 As Color) As GpStatus
         Return SetStatus(br.SetLinearColors(color1, color2))
     End Function
-    
-    Property Get LinearRGBs() As Long()
-        Dim result(2) As Long
-        SetStatus(br.GetLinearRGBs(result(1)))
-        If LastResult = Ok Then LinearRGBs = result
-    End Property
     
     Property Get LinearColors() As Color()
         Dim result(2) As Color
@@ -281,67 +235,33 @@ Class LinearGradientBrush
 End Class
 
 Module GdipLineGradient
-    Function LinearGradientBrush(rect As GpRectF, ByVal rgb1&, ByVal rgb2&) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1, rgb2)
-    End Function
-
     Function LinearGradientBrush(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(rect, color1, color2)
-    End Function
-
-    Function LinearGradientBrush(rect As GpRect, ByVal rgb1&, ByVal rgb2&) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1, rgb2)
     End Function
 
     Function LinearGradientBrush(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(rect, color1, color2)
     End Function
     
-    Function LinearGradientBrush(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal rgb1&, ByVal rgb2&) As LinearGradientBrush
-        Return New LinearGradientBrush(point1, point2, rgb1, rgb2)
-    End Function
-
     Function LinearGradientBrush(ByVal point1 As GpPointF, ByVal point2 As GpPointF, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(point1, point2, color1, color2)
-    End Function
-
-    Function LinearGradientBrush(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal rgb1&, ByVal rgb2&) As LinearGradientBrush
-        Return New LinearGradientBrush(point1, point2, rgb1, rgb2)
     End Function
 
     Function LinearGradientBrush(ByVal point1 As GpPoint, ByVal point2 As GpPoint, ByVal color1 As Color, ByVal color2 As Color) As LinearGradientBrush
         Return New LinearGradientBrush(point1, point2, color1, color2)
     End Function
 
-    Function LinearGradientBrush(rect As GpRectF, ByVal rgb1&, ByVal rgb2&, ByVal mode As GpLinearGradientMode) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1, rgb2, mode)
-    End Function
-
     Function LinearGradientBrush(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color, ByVal mode As GpLinearGradientMode) As LinearGradientBrush
         Return New LinearGradientBrush(rect, color1, color2, mode)
     End Function
 
-    Function LinearGradientBrush(rect As GpRect, ByVal rgb1&, ByVal rgb2&, ByVal mode As GpLinearGradientMode) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1, rgb2, mode)
-    End Function
-    
     Function LinearGradientBrush(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color, ByVal mode As GpLinearGradientMode) As LinearGradientBrush
         Return New LinearGradientBrush(rect, color1, color2, mode)
-    End Function
-
-    Function LinearGradientBrush(rect As GpRectF, ByVal rgb1&, ByVal rgb2&, _
-            ByVal angle!, ByVal isAngleScalable As Boolean = False) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1&, rgb2&, angle, isAngleScalable)
     End Function
 
     Function LinearGradientBrush(rect As GpRectF, ByVal color1 As Color, ByVal color2 As Color, _
             ByVal angle!, ByVal isAngleScalable As Boolean = False) As LinearGradientBrush
         Return New LinearGradientBrush(rect, color1, color2, angle, isAngleScalable)
-    End Function
-
-    Function LinearGradientBrush(rect As GpRect, ByVal rgb1&, ByVal rgb2&, _
-            ByVal angle!, ByVal isAngleScalable As Boolean = False) As LinearGradientBrush
-        Return New LinearGradientBrush(rect, rgb1&, rgb2&, angle, isAngleScalable)
     End Function
 
     Function LinearGradientBrush(rect As GpRect, ByVal color1 As Color, ByVal color2 As Color, _
@@ -404,8 +324,6 @@ Module GdipLineGradient
         
         [UseGetLastError(False)]
         Declare PtrSafe Function SetLinearColors Lib "gdiplus" Alias "GdipSetLineColors" (ByVal Me As GpLineGradient, ByVal color1 As Color, ByVal color2 As Color) As GpStatus
-        [UseGetLastError(False)]
-        Declare PtrSafe Function GetLinearRGBs Lib "gdiplus" Alias "GdipGetLineColors" (ByVal Me As GpLineGradient, rgbs As Long) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function GetLinearColors Lib "gdiplus" Alias "GdipGetLineColors" (ByVal Me As GpLineGradient, colors As Color) As GpStatus
         [UseGetLastError(False)]

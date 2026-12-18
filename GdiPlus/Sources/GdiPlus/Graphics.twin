@@ -518,10 +518,6 @@ Class Graphics
     
     '-----------------------------------------------------------------------'
     
-    Function Clear(ByVal rgb&) As GpStatus
-        Return SetStatus(gr.ClearRGB(rgb))
-    End Function
-    
     Function Clear(ByVal color As Color) As GpStatus
         Return SetStatus(gr.Clear(color))
     End Function
@@ -1254,12 +1250,6 @@ Module GdipGraphics
         Return New Graphics(options, h1, h2)
     End Function
     
-    [Flags]
-    Enum GraphicsFlags
-        LegacyTransparentDrawing
-        None = 0
-    End Enum
-    
     Type GpGraphics
         Native As LongPtr
         
@@ -1651,10 +1641,6 @@ Module GdipGraphics
         Declare PtrSafe Function DrawClosedCurve2X Lib "gdiplus" Alias "GdipDrawClosedCurve2" (ByVal Me As GpGraphics, ByVal pen As GpPen, Points As GpPointF, ByVal count&, ByVal tension!) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function DrawClosedCurve2XI Lib "gdiplus" Alias "GdipDrawClosedCurve2I" (ByVal Me As GpGraphics, ByVal pen As GpPen, Points As GpPoint, ByVal count&, ByVal tension!) As GpStatus
-        
-        Function ClearRGB(ByVal rgb&) As GpStatus
-            Return Me.Clear(FromCOLORREF(rgb))
-        End Function
         
         [UseGetLastError(False)]
         Declare PtrSafe Function Clear Lib "gdiplus" Alias "GdipGraphicsClear" (ByVal Me As GpGraphics, ByVal color As Color) As GpStatus

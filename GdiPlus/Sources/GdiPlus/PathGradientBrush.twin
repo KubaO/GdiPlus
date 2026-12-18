@@ -53,10 +53,6 @@ Class PathGradientBrush
         SetStatus(br.SetCenterColor(color))
     End Property
 
-    Property Let CenterRGB(ByVal rgb&)
-        SetStatus(br.SetCenterColor(FromCOLORREF(rgb)))
-    End Property
-    
     Property Get PointCount() As Long
         SetStatus(br.GetPointCount(PointCount))
     End Property

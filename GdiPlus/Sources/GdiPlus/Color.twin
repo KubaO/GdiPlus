@@ -35,11 +35,10 @@ Module GdipColor
     ' Color
     '----------------------------------------------------------------------------
     
-    Private Const Black = &H000000
-    
     [ConstantFoldable]
+    [Description("Opaque black, as the C++ Color() is.")]
     Public Function Color() As Color
-        Color.argb = Black
+        Color.argb = &HFF00_0000
     End Function
     
     [ConstantFoldable]
@@ -60,8 +59,9 @@ Module GdipColor
         Color.argb = MakeARGB(a, r, g, b)
     End Function
     
-    Public Function Color(ByVal argb As ARGB) As Color
-        Color.argb = argb
+    [Description("Makes a Color from an ARGB value, &Haarrggbb. A VB colour goes through ColorFromVB instead.")]
+    Public Function ColorFromARGB(ByVal argb As ARGB) As Color
+        ColorFromARGB.argb = argb
     End Function
        
     [Description("A color representation with r,g,b,a values having 256 discrete values each.")]
@@ -141,36 +141,18 @@ Module GdipColor
         End Property
         
         Property Get IsTransparent() As Boolean
-            Return Me.argb = Transparent
+            Return Me.argb = Colors.Transparent.argb
         End Property
         
         Property Let Value(ByVal argb As ARGB)
             Me.argb = argb
         End Property
         
-        Sub SetFromCOLORREF(ByVal rgb As Long)
-            ' Yes, RGB_B..RGB_R are not named correctly for this ARGB format, but they do the job.
-            ' COLORREF: &h00bb_ggrr
-            ' ARGB: &haarr_ggbb <- RGB_ functions work on this format
-            Me.argb = MakeARGB(255, RGB_B(rgb), RGB_G(rgb), RGB_R(rgb))
-        End Sub
-        
-        Function AsCOLORREF() As Long
-            Return Me.argb And &h00FF_FFFF
-        End Function
-        
-        Property Get RGB() As Long
-            Return Me.argb And &h00FF_FFFF
-        End Property
-        
-        Property Get BGR() As Long
+        [Description("Gets the color as a VB colour (OLE_COLOR, &H00bbggrr), without its alpha.")]
+        Function ToVB() As OLE_COLOR
             Return MakeARGB(0, Me.B, Me.G, Me.R)
-        End Property
-        
-        Property Let BGR(ByVal bgr&)
-            Me.argb = MakeARGB(255, RGB_R(bgr), RGB_G(bgr), RGB_B(bgr))
-        End Property
-        
+        End Function
+
         [Description("Extracts the RGB components. The output range is [0, 255]")]
         Sub GetRGBB(r As Byte, g As Byte, b As Byte)
             r = CByte(Me.R)
@@ -348,7 +330,7 @@ Module GdipColor
     
     [DebugOnly]
     Private Sub CheckColor()
-        Dim a As Any = Color(&hFFEEDDCC)
+        Dim a As Any = ColorFromARGB(&hFFEEDDCC)
         Debug.Print a.Alpha ; " " ; &hFF
         Debug.Print a.Red ; " " ; &hEE
         Debug.Print a.Green ; " " ; &hDD
@@ -367,9 +349,16 @@ Module GdipColor
         Debug.Print (170 + 180 - h), 40 - s, 50 - l, 60 - a
     End Sub
     
-    Function FromCOLORREF(ByVal rgb As Long) As Color
-        FromCOLORREF.SetFromCOLORREF(rgb)
+    [Description("Makes an opaque Color from a VB colour (OLE_COLOR): an RGB value such as vbRed or RGB(r, g, b), or a system colour such as vbButtonFace, which gives the colour it has now. A value that is not a VB colour, such as an ARGB value with an alpha, raises error 5.")]
+    Public Function ColorFromVB(ByVal value As OLE_COLOR) As Color
+        Dim rgb As Long
+        If OleTranslateColor(value, 0, rgb) <> 0 Then
+            Err.Raise 5, "ColorFromVB", "&H" & Hex$(value) & " is not a VB colour; use ColorFromARGB for an ARGB value"
+        End If
+        ColorFromVB.argb = MakeARGB(255, rgb And &HFF, (rgb >> 8) And &HFF, (rgb >> 16) And &HFF)
     End Function
+
+    Private Declare PtrSafe Function OleTranslateColor Lib "oleaut32" (ByVal clr As OLE_COLOR, ByVal hpal As LongPtr, lpcolorref As Long) As Long
     
     Public Function MakeARGB(ByVal a&, ByVal r&, ByVal g&, ByVal b&) As Long
         MakeARGB = ((b And &hFF) << BlueShift) Or _
@@ -396,154 +385,6 @@ Module GdipColor
     End Function
     
     '----------------------------------------------------------------------------
-    ' Common color constants
-    '----------------------------------------------------------------------------
-    
-    Enum CColor
-        AliceBlue = &hFFF0F8FF
-        AntiqueWhite = &hFFFAEBD7
-        Aqua = &hFF00FFFF
-        Aquamarine = &hFF7FFFD4
-        Azure = &hFFF0FFFF
-        Beige = &hFFF5F5DC
-        Bisque = &hFFFFE4C4
-        Black = &hFF000000
-        BlanchedAlmond = &hFFFFEBCD
-        Blue = &hFF0000FF
-        BlueViolet = &hFF8A2BE2
-        Brown = &hFFA52A2A
-        BurlyWood = &hFFDEB887
-        CadetBlue = &hFF5F9EA0
-        Chartreuse = &hFF7FFF00
-        Chocolate = &hFFD2691E
-        Coral = &hFFFF7F50
-        CornflowerBlue = &hFF6495ED
-        Cornsilk = &hFFFFF8DC
-        Crimson = &hFFDC143C
-        Cyan = &hFF00FFFF
-        DarkBlue = &hFF00008B
-        DarkCyan = &hFF008B8B
-        DarkGoldenrod = &hFFB8860B
-        DarkGray = &hFFA9A9A9
-        DarkGreen = &hFF006400
-        DarkKhaki = &hFFBDB76B
-        DarkMagenta = &hFF8B008B
-        DarkOliveGreen = &hFF556B2F
-        DarkOrange = &hFFFF8C00
-        DarkOrchid = &hFF9932CC
-        DarkRed = &hFF8B0000
-        DarkSalmon = &hFFE9967A
-        DarkSeaGreen = &hFF8FBC8F
-        DarkSlateBlue = &hFF483D8B
-        DarkSlateGray = &hFF2F4F4F
-        DarkTurquoise = &hFF00CED1
-        DarkViolet = &hFF9400D3
-        DeepPink = &hFFFF1493
-        DeepSkyBlue = &hFF00BFFF
-        DimGray = &hFF696969
-        DodgerBlue = &hFF1E90FF
-        Firebrick = &hFFB22222
-        FloralWhite = &hFFFFFAF0
-        ForestGreen = &hFF228B22
-        Fuchsia = &hFFFF00FF
-        Gainsboro = &hFFDCDCDC
-        GhostWhite = &hFFF8F8FF
-        Gold = &hFFFFD700
-        Goldenrod = &hFFDAA520
-        Gray = &hFF808080
-        Green = &hFF008000
-        GreenYellow = &hFFADFF2F
-        Honeydew = &hFFF0FFF0
-        HotPink = &hFFFF69B4
-        IndianRed = &hFFCD5C5C
-        Indigo = &hFF4B0082
-        Ivory = &hFFFFFFF0
-        Khaki = &hFFF0E68C
-        Lavender = &hFFE6E6FA
-        LavenderBlush = &hFFFFF0F5
-        LawnGreen = &hFF7CFC00
-        LemonChiffon = &hFFFFFACD
-        LightBlue = &hFFADD8E6
-        LightCoral = &hFFF08080
-        LightCyan = &hFFE0FFFF
-        LightGoldenrodYellow = &hFFFAFAD2
-        LightGray = &hFFD3D3D3
-        LightGreen = &hFF90EE90
-        LightPink = &hFFFFB6C1
-        LightSalmon = &hFFFFA07A
-        LightSeaGreen = &hFF20B2AA
-        LightSkyBlue = &hFF87CEFA
-        LightSlateGray = &hFF778899
-        LightSteelBlue = &hFFB0C4DE
-        LightYellow = &hFFFFFFE0
-        Lime = &hFF00FF00
-        LimeGreen = &hFF32CD32
-        Linen = &hFFFAF0E6
-        Magenta = &hFFFF00FF
-        Maroon = &hFF800000
-        MediumAquamarine = &hFF66CDAA
-        MediumBlue = &hFF0000CD
-        MediumOrchid = &hFFBA55D3
-        MediumPurple = &hFF9370DB
-        MediumSeaGreen = &hFF3CB371
-        MediumSlateBlue = &hFF7B68EE
-        MediumSpringGreen = &hFF00FA9A
-        MediumTurquoise = &hFF48D1CC
-        MediumVioletRed = &hFFC71585
-        MidnightBlue = &hFF191970
-        MintCream = &hFFF5FFFA
-        MistyRose = &hFFFFE4E1
-        Moccasin = &hFFFFE4B5
-        NavajoWhite = &hFFFFDEAD
-        Navy = &hFF000080
-        OldLace = &hFFFDF5E6
-        Olive = &hFF808000
-        OliveDrab = &hFF6B8E23
-        Orange = &hFFFFA500
-        OrangeRed = &hFFFF4500
-        Orchid = &hFFDA70D6
-        PaleGoldenrod = &hFFEEE8AA
-        PaleGreen = &hFF98FB98
-        PaleTurquoise = &hFFAFEEEE
-        PaleVioletRed = &hFFDB7093
-        PapayaWhip = &hFFFFEFD5
-        PeachPuff = &hFFFFDAB9
-        Peru = &hFFCD853F
-        Pink = &hFFFFC0CB
-        Plum = &hFFDDA0DD
-        PowderBlue = &hFFB0E0E6
-        Purple = &hFF800080
-        Red = &hFFFF0000
-        RosyBrown = &hFFBC8F8F
-        RoyalBlue = &hFF4169E1
-        SaddleBrown = &hFF8B4513
-        Salmon = &hFFFA8072
-        SandyBrown = &hFFF4A460
-        SeaGreen = &hFF2E8B57
-        SeaShell = &hFFFFF5EE
-        Sienna = &hFFA0522D
-        Silver = &hFFC0C0C0
-        SkyBlue = &hFF87CEEB
-        SlateBlue = &hFF6A5ACD
-        SlateGray = &hFF708090
-        Snow = &hFFFFFAFA
-        SpringGreen = &hFF00FF7F
-        SteelBlue = &hFF4682B4
-        Tan = &hFFD2B48C
-        Teal = &hFF008080
-        Thistle = &hFFD8BFD8
-        Tomato = &hFFFF6347
-        Transparent = &h00FFFFFF
-        Turquoise = &hFF40E0D0
-        Violet = &hFFEE82EE
-        Wheat = &hFFF5DEB3
-        White = &hFFFFFFFF
-        WhiteSmoke = &hFFF5F5F5
-        Yellow = &hFFFFFF00
-        YellowGreen = &hFF9ACD32
-    End Enum
-    
-    '----------------------------------------------------------------------------
     ' Shift count and bit mask for A, R, G, B components
     '----------------------------------------------------------------------------
     
@@ -560,4 +401,713 @@ Module GdipColor
         GreenMask = &Hff& << GreenShift
         BlueMask = &Hff& << BlueShift
     End Enum
+End Module
+
+[Description("The named colours of GDI+, as Color values. Write each with its module name: Colors.Red.")]
+Module Colors
+    [MustBeQualified]
+    Public Property Get AliceBlue() As Color
+        AliceBlue.argb = &HFFF0F8FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get AntiqueWhite() As Color
+        AntiqueWhite.argb = &HFFFAEBD7
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Aqua() As Color
+        Aqua.argb = &HFF00FFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Aquamarine() As Color
+        Aquamarine.argb = &HFF7FFFD4
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Azure() As Color
+        Azure.argb = &HFFF0FFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Beige() As Color
+        Beige.argb = &HFFF5F5DC
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Bisque() As Color
+        Bisque.argb = &HFFFFE4C4
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Black() As Color
+        Black.argb = &HFF000000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get BlanchedAlmond() As Color
+        BlanchedAlmond.argb = &HFFFFEBCD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Blue() As Color
+        Blue.argb = &HFF0000FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get BlueViolet() As Color
+        BlueViolet.argb = &HFF8A2BE2
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Brown() As Color
+        Brown.argb = &HFFA52A2A
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get BurlyWood() As Color
+        BurlyWood.argb = &HFFDEB887
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get CadetBlue() As Color
+        CadetBlue.argb = &HFF5F9EA0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Chartreuse() As Color
+        Chartreuse.argb = &HFF7FFF00
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Chocolate() As Color
+        Chocolate.argb = &HFFD2691E
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Coral() As Color
+        Coral.argb = &HFFFF7F50
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get CornflowerBlue() As Color
+        CornflowerBlue.argb = &HFF6495ED
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Cornsilk() As Color
+        Cornsilk.argb = &HFFFFF8DC
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Crimson() As Color
+        Crimson.argb = &HFFDC143C
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Cyan() As Color
+        Cyan.argb = &HFF00FFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkBlue() As Color
+        DarkBlue.argb = &HFF00008B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkCyan() As Color
+        DarkCyan.argb = &HFF008B8B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkGoldenrod() As Color
+        DarkGoldenrod.argb = &HFFB8860B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkGray() As Color
+        DarkGray.argb = &HFFA9A9A9
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkGreen() As Color
+        DarkGreen.argb = &HFF006400
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkKhaki() As Color
+        DarkKhaki.argb = &HFFBDB76B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkMagenta() As Color
+        DarkMagenta.argb = &HFF8B008B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkOliveGreen() As Color
+        DarkOliveGreen.argb = &HFF556B2F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkOrange() As Color
+        DarkOrange.argb = &HFFFF8C00
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkOrchid() As Color
+        DarkOrchid.argb = &HFF9932CC
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkRed() As Color
+        DarkRed.argb = &HFF8B0000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkSalmon() As Color
+        DarkSalmon.argb = &HFFE9967A
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkSeaGreen() As Color
+        DarkSeaGreen.argb = &HFF8FBC8F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkSlateBlue() As Color
+        DarkSlateBlue.argb = &HFF483D8B
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkSlateGray() As Color
+        DarkSlateGray.argb = &HFF2F4F4F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkTurquoise() As Color
+        DarkTurquoise.argb = &HFF00CED1
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DarkViolet() As Color
+        DarkViolet.argb = &HFF9400D3
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DeepPink() As Color
+        DeepPink.argb = &HFFFF1493
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DeepSkyBlue() As Color
+        DeepSkyBlue.argb = &HFF00BFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DimGray() As Color
+        DimGray.argb = &HFF696969
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get DodgerBlue() As Color
+        DodgerBlue.argb = &HFF1E90FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Firebrick() As Color
+        Firebrick.argb = &HFFB22222
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get FloralWhite() As Color
+        FloralWhite.argb = &HFFFFFAF0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get ForestGreen() As Color
+        ForestGreen.argb = &HFF228B22
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Fuchsia() As Color
+        Fuchsia.argb = &HFFFF00FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Gainsboro() As Color
+        Gainsboro.argb = &HFFDCDCDC
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get GhostWhite() As Color
+        GhostWhite.argb = &HFFF8F8FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Gold() As Color
+        Gold.argb = &HFFFFD700
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Goldenrod() As Color
+        Goldenrod.argb = &HFFDAA520
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Gray() As Color
+        Gray.argb = &HFF808080
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Green() As Color
+        Green.argb = &HFF008000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get GreenYellow() As Color
+        GreenYellow.argb = &HFFADFF2F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Honeydew() As Color
+        Honeydew.argb = &HFFF0FFF0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get HotPink() As Color
+        HotPink.argb = &HFFFF69B4
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get IndianRed() As Color
+        IndianRed.argb = &HFFCD5C5C
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Indigo() As Color
+        Indigo.argb = &HFF4B0082
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Ivory() As Color
+        Ivory.argb = &HFFFFFFF0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Khaki() As Color
+        Khaki.argb = &HFFF0E68C
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Lavender() As Color
+        Lavender.argb = &HFFE6E6FA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LavenderBlush() As Color
+        LavenderBlush.argb = &HFFFFF0F5
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LawnGreen() As Color
+        LawnGreen.argb = &HFF7CFC00
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LemonChiffon() As Color
+        LemonChiffon.argb = &HFFFFFACD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightBlue() As Color
+        LightBlue.argb = &HFFADD8E6
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightCoral() As Color
+        LightCoral.argb = &HFFF08080
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightCyan() As Color
+        LightCyan.argb = &HFFE0FFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightGoldenrodYellow() As Color
+        LightGoldenrodYellow.argb = &HFFFAFAD2
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightGray() As Color
+        LightGray.argb = &HFFD3D3D3
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightGreen() As Color
+        LightGreen.argb = &HFF90EE90
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightPink() As Color
+        LightPink.argb = &HFFFFB6C1
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightSalmon() As Color
+        LightSalmon.argb = &HFFFFA07A
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightSeaGreen() As Color
+        LightSeaGreen.argb = &HFF20B2AA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightSkyBlue() As Color
+        LightSkyBlue.argb = &HFF87CEFA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightSlateGray() As Color
+        LightSlateGray.argb = &HFF778899
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightSteelBlue() As Color
+        LightSteelBlue.argb = &HFFB0C4DE
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LightYellow() As Color
+        LightYellow.argb = &HFFFFFFE0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Lime() As Color
+        Lime.argb = &HFF00FF00
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get LimeGreen() As Color
+        LimeGreen.argb = &HFF32CD32
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Linen() As Color
+        Linen.argb = &HFFFAF0E6
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Magenta() As Color
+        Magenta.argb = &HFFFF00FF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Maroon() As Color
+        Maroon.argb = &HFF800000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumAquamarine() As Color
+        MediumAquamarine.argb = &HFF66CDAA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumBlue() As Color
+        MediumBlue.argb = &HFF0000CD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumOrchid() As Color
+        MediumOrchid.argb = &HFFBA55D3
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumPurple() As Color
+        MediumPurple.argb = &HFF9370DB
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumSeaGreen() As Color
+        MediumSeaGreen.argb = &HFF3CB371
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumSlateBlue() As Color
+        MediumSlateBlue.argb = &HFF7B68EE
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumSpringGreen() As Color
+        MediumSpringGreen.argb = &HFF00FA9A
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumTurquoise() As Color
+        MediumTurquoise.argb = &HFF48D1CC
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MediumVioletRed() As Color
+        MediumVioletRed.argb = &HFFC71585
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MidnightBlue() As Color
+        MidnightBlue.argb = &HFF191970
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MintCream() As Color
+        MintCream.argb = &HFFF5FFFA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get MistyRose() As Color
+        MistyRose.argb = &HFFFFE4E1
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Moccasin() As Color
+        Moccasin.argb = &HFFFFE4B5
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get NavajoWhite() As Color
+        NavajoWhite.argb = &HFFFFDEAD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Navy() As Color
+        Navy.argb = &HFF000080
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get OldLace() As Color
+        OldLace.argb = &HFFFDF5E6
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Olive() As Color
+        Olive.argb = &HFF808000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get OliveDrab() As Color
+        OliveDrab.argb = &HFF6B8E23
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Orange() As Color
+        Orange.argb = &HFFFFA500
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get OrangeRed() As Color
+        OrangeRed.argb = &HFFFF4500
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Orchid() As Color
+        Orchid.argb = &HFFDA70D6
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PaleGoldenrod() As Color
+        PaleGoldenrod.argb = &HFFEEE8AA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PaleGreen() As Color
+        PaleGreen.argb = &HFF98FB98
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PaleTurquoise() As Color
+        PaleTurquoise.argb = &HFFAFEEEE
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PaleVioletRed() As Color
+        PaleVioletRed.argb = &HFFDB7093
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PapayaWhip() As Color
+        PapayaWhip.argb = &HFFFFEFD5
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PeachPuff() As Color
+        PeachPuff.argb = &HFFFFDAB9
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Peru() As Color
+        Peru.argb = &HFFCD853F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Pink() As Color
+        Pink.argb = &HFFFFC0CB
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Plum() As Color
+        Plum.argb = &HFFDDA0DD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get PowderBlue() As Color
+        PowderBlue.argb = &HFFB0E0E6
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Purple() As Color
+        Purple.argb = &HFF800080
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Red() As Color
+        Red.argb = &HFFFF0000
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get RosyBrown() As Color
+        RosyBrown.argb = &HFFBC8F8F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get RoyalBlue() As Color
+        RoyalBlue.argb = &HFF4169E1
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SaddleBrown() As Color
+        SaddleBrown.argb = &HFF8B4513
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Salmon() As Color
+        Salmon.argb = &HFFFA8072
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SandyBrown() As Color
+        SandyBrown.argb = &HFFF4A460
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SeaGreen() As Color
+        SeaGreen.argb = &HFF2E8B57
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SeaShell() As Color
+        SeaShell.argb = &HFFFFF5EE
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Sienna() As Color
+        Sienna.argb = &HFFA0522D
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Silver() As Color
+        Silver.argb = &HFFC0C0C0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SkyBlue() As Color
+        SkyBlue.argb = &HFF87CEEB
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SlateBlue() As Color
+        SlateBlue.argb = &HFF6A5ACD
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SlateGray() As Color
+        SlateGray.argb = &HFF708090
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Snow() As Color
+        Snow.argb = &HFFFFFAFA
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SpringGreen() As Color
+        SpringGreen.argb = &HFF00FF7F
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get SteelBlue() As Color
+        SteelBlue.argb = &HFF4682B4
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Tan() As Color
+        Tan.argb = &HFFD2B48C
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Teal() As Color
+        Teal.argb = &HFF008080
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Thistle() As Color
+        Thistle.argb = &HFFD8BFD8
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Tomato() As Color
+        Tomato.argb = &HFFFF6347
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Transparent() As Color
+        Transparent.argb = &H00FFFFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Turquoise() As Color
+        Turquoise.argb = &HFF40E0D0
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Violet() As Color
+        Violet.argb = &HFFEE82EE
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Wheat() As Color
+        Wheat.argb = &HFFF5DEB3
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get White() As Color
+        White.argb = &HFFFFFFFF
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get WhiteSmoke() As Color
+        WhiteSmoke.argb = &HFFF5F5F5
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get Yellow() As Color
+        Yellow.argb = &HFFFFFF00
+    End Property
+    
+    [MustBeQualified]
+    Public Property Get YellowGreen() As Color
+        YellowGreen.argb = &HFF9ACD32
+    End Property
+    
 End Module
