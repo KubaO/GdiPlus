@@ -33,12 +33,13 @@ Class GdiPlusUser
             Dim gsi As GdiplusStartupInput
             ' First try the version available on win10 build 20348
             gsi.GdiplusVersion = 2
-            SetStatus(gdiPlusToken.Startup(gsi, ByVal vbNullPtr))
-            If LastResult = UnsupportedGdiplusVersion Then
+            Dim started As GpStatus = gdiPlusToken.Startup(gsi, ByVal vbNullPtr)
+            If started = UnsupportedGdiplusVersion Then
                 ' fall back to version 1 available from XP up
                 gsi.GdiplusVersion = 1
-                SetStatus(gdiPlusToken.Startup(gsi, ByVal vbNullPtr))
+                started = gdiPlusToken.Startup(gsi, ByVal vbNullPtr)
             End If
+            SetStatus(started)
         End If
     End Sub
     

@@ -23,8 +23,7 @@ Class FontCollection
     
     Function Families() As FontFamily()
         Dim nativeFamilies() As GpFontFamily
-        SetStatus(fc.GetFamilyList(nativeFamilies))
-        If LastResult = Ok Then Return GpArrayToObjArray(Of FontFamily)(nativeFamilies)
+        If SetStatus(fc.GetFamilyList(nativeFamilies)) = Ok Then Return GpArrayToObjArray(Of FontFamily)(nativeFamilies)
     End Function
     
     Protected Property Get Native() As GpFontCollection

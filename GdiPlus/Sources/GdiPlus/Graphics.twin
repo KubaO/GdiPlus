@@ -24,7 +24,7 @@ Class Graphics
                 ' h1 is hDC, h2 points to a RECT
                 If h1 = 0 Or h2 = 0 Then
                     SetStatus(InvalidParameter)
-                    GoTo error
+                    Exit Sub
                 End If
                 hBP = BeginBufferedPaint(h1, ByVal h2, BPBF_COMPATIBLEBITMAP, ByVal vbNullPtr, bDC)
                 If hBP = 0 Then GoTo error
@@ -37,7 +37,7 @@ Class Graphics
                 ' h1 is hWND, h2 is an optional pointer to BP_PAINTPARAMS
                 If h1 = 0 Then
                     SetStatus(InvalidParameter)
-                    GoTo error
+                    Exit Sub
                 End If
                 hWND = h1
                 If BeginPaint(h1, ps) = 0 Then GoTo error
@@ -50,9 +50,8 @@ Class Graphics
         End Select
         Exit Sub
         error:
-            If LastResult = Ok Then
-                SetStatus(GetLastError() + LastGpStatus)
-            End If
+            ' A Win32 call failed: its error code goes past the last GpStatus.
+            SetStatus(GetLastError() + LastGpStatus)
     End Sub
     
     Sub New(image As GdiPlusImage)
@@ -60,9 +59,7 @@ Class Graphics
             SetStatus(InvalidParameter)
             Exit Sub
         End If
-        Set resource = image
-        SetStatus(gr.GetImageGraphicsContext(GetNative(image), gr))
-        If LastResult <> Ok Then Set resource = Nothing
+        If SetStatus(gr.GetImageGraphicsContext(GetNative(image), gr)) = Ok Then Set resource = image
     End Sub
     
     Sub Class_Terminate()
@@ -190,8 +187,7 @@ Class Graphics
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
         Dim nativeMatrix As GpMatrix
-        SetStatus(gr.GetWorldTransform(nativeMatrix))
-        If LastResult = Ok Then Set Transform = New Matrix(nativeMatrix)
+        If SetStatus(gr.GetWorldTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
     End Property
     
     Function GetTransform(matrix As Matrix) As GpStatus _
@@ -1071,8 +1067,7 @@ Class Graphics
     
     Property Get Clip() As Region
         Dim nativeRegion As GpRegion
-        SetStatus(gr.GetClip(nativeRegion))
-        If LastResult = Ok Then Set Clip = New Region(nativeRegion)
+        If SetStatus(gr.GetClip(nativeRegion)) = Ok Then Set Clip = New Region(nativeRegion)
     End Property
     
     '-----------------------------------------------------------------------'

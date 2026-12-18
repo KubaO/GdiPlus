@@ -108,8 +108,10 @@ Class GdiPlusImage
     End Property
     
     Property Get Palette() As ColorPalette()
-        ReDim Palette(1 To PaletteSize)
-        If LastResult = Ok Then SetStatus(im.GetPalette(Palette(1), PaletteSize))
+        Dim size&
+        If SetStatus(im.GetPaletteSize(size)) <> Ok Then Exit Property
+        ReDim Palette(1 To size)
+        SetStatus(im.GetPalette(Palette(1), size))
     End Property
     
     Property Let Palette(palette() As ColorPalette)
@@ -120,14 +122,12 @@ Class GdiPlusImage
 
     Function GetThumbnail(ByVal thumbSize As GpSize, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
         Dim thumbImage As GpImage
-        SetStatus(im.GetThumbnail(thumbSize, thumbImage, callback, callbackData))
-        If LastResult = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage, LastResult)
+        If SetStatus(im.GetThumbnail(thumbSize, thumbImage, callback, callbackData)) = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage)
     End Function
     
     Function GetThumbnail(ByVal thumbWidth&, ByVal thumbHeight&, Optional callback As GetThumbnailImageAbort, callbackData As LongPtr = 0) As GdiPlusImage
         Dim thumbImage As GpImage
-        SetStatus(im.GetThumbnail2(thumbWidth, thumbHeight, thumbImage, callback, callbackData))
-        If LastResult = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage, LastResult)
+        If SetStatus(im.GetThumbnail2(thumbWidth, thumbHeight, thumbImage, callback, callbackData)) = Ok Then Set GetThumbnail = New GdiPlusImage(thumbImage)
     End Function
 
     '---------------------------------------------------------------'

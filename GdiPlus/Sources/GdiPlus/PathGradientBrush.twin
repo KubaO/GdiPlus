@@ -40,8 +40,7 @@ Class PathGradientBrush
     
     Property Get Type() As GpBrushType Implements IBrush.Type
         Dim ty As GpBrushType
-        SetStatus(br.GetType(ty))
-        Debug.Assert ty = BrushTypeLinearGradient OrElse LastResult <> Ok
+        If SetStatus(br.GetType(ty)) = Ok Then Debug.Assert ty = BrushTypePathGradient
         Return ty
     End Property
     
@@ -62,17 +61,18 @@ Class PathGradientBrush
     End Property
 
     Property Get SurroundColors() As Color()
-        Dim count& = SurroundColorCount
-        If LastResult <> Ok Then Exit Property
+        Dim count&
+        If SetStatus(br.GetSurroundColorCount(count)) <> Ok Then Exit Property
         ReDim SurroundColors(1 To count)
         SetStatus(br.GetSurroundColorsWithCount(SurroundColors(1), count))
     End Property
     
     Property Let SurroundColors(colors() As Color)
-        Dim count& = PointCount
-        If LastResult <> Ok Then Exit Property
+        Dim count&
+        If SetStatus(br.GetPointCount(count)) <> Ok Then Exit Property
         If ArrayLen(colors) > count Then
             SetStatus(InvalidParameter)
+            Exit Property
         End If
         count = ArrayLen(colors)
         SetStatus(br.SetSurroundColorsWithCount(ByVal ArrayPtr(colors), count))
@@ -80,8 +80,7 @@ Class PathGradientBrush
     
     Property Get GraphicsPath() As GraphicsPath
         Dim nativePath As GpPath
-        SetStatus(br.GetPath(nativePath))
-        If LastResult = Ok Then Set GraphicsPath = New GraphicsPath(nativePath)
+        If SetStatus(br.GetPath(nativePath)) = Ok Then Set GraphicsPath = New GraphicsPath(nativePath)
     End Property
     
     Property Let GraphicsPath(path As GraphicsPath)
@@ -127,8 +126,9 @@ Class PathGradientBrush
     End Property
 
     Function GetBlend(blendFactors() As Single, blendPositions() As Single) As GpStatus
-        Dim count& = BlendCount
-        If LastResult <> Ok Then Return LastResult
+        Dim count&
+        Dim counted As GpStatus = SetStatus(br.GetBlendCount(count))
+        If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
         ReDim blendFactors(1 To count)
         ReDim blendPositions(1 To count)
@@ -154,7 +154,9 @@ Class PathGradientBrush
     End Function
 
     Function GetInterpolationColors(presetColors() As Color, blendPositions!()) As GpStatus
-        Dim count& = InterpolationColorCount
+        Dim count&
+        Dim counted As GpStatus = SetStatus(br.GetPresetBlendCount(count))
+        If counted <> Ok Then Return counted
         If count < 1 Then Return SetStatus(WrongState)
         ReDim presetColors(1 To count)
         ReDim blendPositions(1 To count)
@@ -172,8 +174,7 @@ Class PathGradientBrush
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
         Dim nativeTransform As GpMatrix
-        SetStatus(br.GetTransform(nativeTransform))
-        If LastResult = Ok Then Set Transform = New Matrix()
+        If SetStatus(br.GetTransform(nativeTransform)) = Ok Then Set Transform = New Matrix()
     End Property
     
     Property Let Transform(matrix As Matrix) _

@@ -33,8 +33,7 @@ Class SolidBrush
     
     Property Get Type() As GpBrushType Implements IBrush.Type
         Dim ty As GpBrushType
-        SetStatus(br.GetType(ty))
-        Debug.Assert ty = BrushTypeSolidColor OrElse LastResult <> Ok
+        If SetStatus(br.GetType(ty)) = Ok Then Debug.Assert ty = BrushTypeSolidColor
         Return ty
     End Property
         

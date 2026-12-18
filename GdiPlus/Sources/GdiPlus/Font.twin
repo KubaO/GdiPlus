@@ -12,16 +12,14 @@ Class GdiPlusFont
 
     Sub New(family As FontFamily, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
             ByVal unit As GpUnit = UnitPoint)
-        SetStatus(ft.CreateInto(GetNative(family), emSize, style, unit, ft))
-        InitMetrics(GetNative(family))
+        If SetStatus(ft.CreateInto(GetNative(family), emSize, style, unit, ft)) = Ok Then InitMetrics(GetNative(family))
     End Sub
 
     Sub New(ByVal familyName$, ByVal emSize!, ByVal style As GpFontStyle = FontStyleRegular, _
             ByVal unit As GpUnit = UnitPoint, Optional fontCollection As FontCollection)
 
         Dim nativeFamily As GpFontFamily
-        SetStatus(ft.Create(familyName, emSize, GetNative(fontCollection), nativeFamily, style, unit))
-        If LastResult = Ok Then InitMetrics(nativeFamily)
+        If SetStatus(ft.Create(familyName, emSize, GetNative(fontCollection), nativeFamily, style, unit)) = Ok Then InitMetrics(nativeFamily)
         nativeFamily.Delete
     End Sub
 
@@ -76,8 +74,7 @@ Class GdiPlusFont
     
     Property Get Family() As FontFamily
         Dim nativeFamily As GpFontFamily
-        SetStatus(ft.GetFamily(nativeFamily))
-        If LastResult = Ok Then Set Family = New FontFamily(nativeFamily)
+        If SetStatus(ft.GetFamily(nativeFamily)) = Ok Then Set Family = New FontFamily(nativeFamily)
     End Property
     
     Property Get Ascent() As Single
@@ -115,25 +112,25 @@ Class GdiPlusFont
     End Type
     
     Protected Function InitMetrics() As Boolean
-        InitMetrics = True
-        If metrics.emHeight < 1 Then
-            Dim nativeFamily As GpFontFamily
-            SetStatus(ft.GetFamily(nativeFamily))
+        If metrics.emHeight > 0 Then Return True
+        Dim nativeFamily As GpFontFamily
+        If SetStatus(ft.GetFamily(nativeFamily)) = Ok Then
             InitMetrics = InitMetrics(nativeFamily)
             nativeFamily.Delete
         End If
     End Function
-    
+
+    ' The metrics are kept only when every call that reads them succeeds.
     Protected Function InitMetrics(ByVal nativeFamily As GpFontFamily) As Boolean
-        InitMetrics = True
-        If metrics.emHeight < 1 Then
-            Dim myStyle As GpFontStyle = Style
-            SetStatus(nativeFamily.GetEmHeight(myStyle, metrics.emHeight))
-            SetStatus(nativeFamily.GetCellAscent(myStyle, metrics.ascent))
-            SetStatus(nativeFamily.GetCellDescent(myStyle, metrics.descent))
-            SetStatus(nativeFamily.GetLineSpacing(myStyle, metrics.lineSpacing))
-            InitMetrics = (LastResult = Ok)
-        End If
+        If metrics.emHeight > 0 Then Return True
+        Dim values As Metrics
+        Dim myStyle As GpFontStyle = Style
+        If SetStatus(nativeFamily.GetEmHeight(myStyle, values.emHeight)) <> Ok Then Return False
+        If SetStatus(nativeFamily.GetCellAscent(myStyle, values.ascent)) <> Ok Then Return False
+        If SetStatus(nativeFamily.GetCellDescent(myStyle, values.descent)) <> Ok Then Return False
+        If SetStatus(nativeFamily.GetLineSpacing(myStyle, values.lineSpacing)) <> Ok Then Return False
+        metrics = values
+        Return True
     End Function
     
     Protected Sub CloneMetricsTo(other As GdiPlusFont)

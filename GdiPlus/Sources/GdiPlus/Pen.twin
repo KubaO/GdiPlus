@@ -91,8 +91,7 @@ Class Pen
     
     Property Get CustomStartCap() As CustomLineCap
         Dim customCap As GpCustomLineCap
-        SetStatus(pn.GetCustomStartCap(customCap))
-        If LastResult = Ok Then Set CustomStartCap = CustomLineCapFromNative(customCap)
+        If SetStatus(pn.GetCustomStartCap(customCap)) = Ok Then Set CustomStartCap = CustomLineCapFromNative(customCap)
     End Property
     
     Property Let CustomEndCap(customCap As CustomLineCap)
@@ -101,8 +100,7 @@ Class Pen
     
     Property Get CustomEndCap() As CustomLineCap
         Dim customCap As GpCustomLineCap
-        SetStatus(pn.GetCustomEndCap(customCap))
-        If LastResult = Ok Then Set CustomEndCap = CustomLineCapFromNative(customCap)
+        If SetStatus(pn.GetCustomEndCap(customCap)) = Ok Then Set CustomEndCap = CustomLineCapFromNative(customCap)
     End Property
     
     Property Let MiterLimit(ByVal miterLimit!)
@@ -127,8 +125,7 @@ Class Pen
     
     Property Get Transform() As Matrix
         Dim nativeMatrix As GpMatrix
-        SetStatus(pn.GetTransform(nativeMatrix))
-        If LastResult = Ok Then Set Transform = New Matrix(nativeMatrix)
+        If SetStatus(pn.GetTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
     End Property
         
     Function ResetTransform() As GpStatus
@@ -166,8 +163,7 @@ Class Pen
     Property Get Color() As Color
         If PenType = PenTypeSolidColor Then
             Dim temp As Color
-            SetStatus(pn.GetColor(temp))
-            If LastResult = Ok Then Color = temp
+            If SetStatus(pn.GetColor(temp)) = Ok Then Color = temp
         End If
     End Property
     
@@ -177,8 +173,7 @@ Class Pen
     
     Property Get Brush() As Brush
         Dim nativeBrush As GpBrush
-        SetStatus(pn.GetBrushFill(nativeBrush))
-        If LastResult = Ok Then Set Brush = BrushFrom(nativeBrush)
+        If SetStatus(pn.GetBrushFill(nativeBrush)) = Ok Then Set Brush = BrushFrom(nativeBrush)
     End Property
 
     Property Get DashStyle() As GpDashStyle

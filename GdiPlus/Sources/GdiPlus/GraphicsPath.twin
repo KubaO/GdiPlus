@@ -55,8 +55,7 @@ Class GraphicsPath
     
     Property Get PathData() As PathData
         Dim pd As GpPathData
-        SetStatus(pa.GetData(pd))
-        If LastResult = Ok Then Set PathData = New PathData(pd)
+        If SetStatus(pa.GetData(pd)) = Ok Then Set PathData = New PathData(pd)
     End Property
     
     Function StartFigure() As GpStatus

@@ -60,8 +60,7 @@ Class LinearGradientBrush
     
     Property Get Type() As GpBrushType Implements IBrush.Type
         Dim ty As GpBrushType
-        SetStatus(br.GetType(ty))
-        Debug.Assert ty = BrushTypeLinearGradient OrElse LastResult <> Ok
+        If SetStatus(br.GetType(ty)) = Ok Then Debug.Assert ty = BrushTypeLinearGradient
         Return ty
     End Property
     
@@ -72,8 +71,7 @@ Class LinearGradientBrush
     Property Get LinearColors() As Color()
         ' The start colour, then the end colour, from index 0.
         Dim result(0 To 1) As Color
-        SetStatus(br.GetLinearColors(result(0)))
-        If LastResult = Ok Then LinearColors = result
+        If SetStatus(br.GetLinearColors(result(0))) = Ok Then LinearColors = result
     End Property
         
     Property Get Rectangle() As GpRectF
@@ -110,7 +108,10 @@ Class LinearGradientBrush
     End Function
     
     Function GetBlend(blendFactors!(), blendPositions!()) As GpStatus
-        Dim count& = BlendCount
+        Dim count&
+        Dim counted As GpStatus = SetStatus(br.GetBlendCount(count))
+        If counted <> Ok Then Return counted
+        If count < 1 Then Return SetStatus(WrongState)
         ReDim blendFactors(1 To count)
         ReDim blendPositions(1 To count)
         Return SetStatus(br.GetBlend(blendFactors(1), blendPositions(1), count))
@@ -139,7 +140,10 @@ Class LinearGradientBrush
     End Function
     
     Function GetInterpolationColors(presetColors() As Color, blendPositions!()) As GpStatus
-        Dim count& = InterpolationColorCount
+        Dim count&
+        Dim counted As GpStatus = SetStatus(br.GetInterpolationColorCount(count))
+        If counted <> Ok Then Return counted
+        If count < 1 Then Return SetStatus(WrongState)
         ReDim presetColors(1 To count)
         ReDim blendPositions(1 To count)
         Return SetStatus(br.GetInterpolationColors(presetColors(1), blendPositions(1), count))
@@ -168,8 +172,7 @@ Class LinearGradientBrush
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
         Dim nativeMatrix As GpMatrix
-        SetStatus(br.GetTransform(nativeMatrix))
-        If LastResult = Ok Then Set Transform = New Matrix(nativeMatrix)
+        If SetStatus(br.GetTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
     End Property
         
     Function GetTransform(outMatrix As Matrix) As GpStatus _

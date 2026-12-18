@@ -66,26 +66,22 @@ Class Bitmap
 
     Function Clone(rect As GpRectF, ByVal format As PixelFormat) As Bitmap
         Dim dstNative As GpBitmap
-        SetStatus(CloneBitmapArea(rect, format, Native, dstNative))
-        If LastResult = Ok Then Set Clone = New Bitmap(dstNative)
+        If SetStatus(CloneBitmapArea(rect, format, Native, dstNative)) = Ok Then Set Clone = New Bitmap(dstNative)
     End Function
     
     Function Clone(rect As GpRect, ByVal format As PixelFormat) As Bitmap
         Dim dstNative As GpBitmap
-        SetStatus(CloneBitmapAreaI(rect, format, Native, dstNative))
-        If LastResult = Ok Then Set Clone = New Bitmap(dstNative)
+        If SetStatus(CloneBitmapAreaI(rect, format, Native, dstNative)) = Ok Then Set Clone = New Bitmap(dstNative)
     End Function
 
     Function Clone(ByVal x!, ByVal y!, ByVal width!, ByVal height!, ByVal format As PixelFormat) As Bitmap
         Dim dstNative As GpBitmap
-        SetStatus(CloneBitmapArea2(x, y, width, height, format, Native, dstNative))
-        If LastResult = Ok Then Set Clone = New Bitmap(dstNative)
+        If SetStatus(CloneBitmapArea2(x, y, width, height, format, Native, dstNative)) = Ok Then Set Clone = New Bitmap(dstNative)
     End Function
     
     Function CloneI(ByVal x&, ByVal y&, ByVal width&, ByVal height&, ByVal format As PixelFormat) As Bitmap
         Dim dstNative As GpBitmap
-        SetStatus(CloneBitmapArea2I(x, y, width, height, format, Native, dstNative))
-        If LastResult = Ok Then Set CloneI = New Bitmap(dstNative)
+        If SetStatus(CloneBitmapArea2I(x, y, width, height, format, Native, dstNative)) = Ok Then Set CloneI = New Bitmap(dstNative)
     End Function
     
     Function LockBits(rect As GpRect, ByVal flags As UINT, ByVal format As PixelFormat, lockedBitmapData As BitmapData) As GpStatus
@@ -116,10 +112,10 @@ Class Bitmap
     Function ApplyEffect(effect As Effect, roi As GpRect) As GpStatus
         Dim auxData As LongPtr
         Dim auxDataSize&
-        SetStatus(Native.ApplyEffect(GetNative(effect), _
-                roi.AsRECT(), effect.UseAuxData, auxData, auxDataSize))
+        Dim applied As GpStatus = Native.ApplyEffect(GetNative(effect), _
+                roi.AsRECT(), effect.UseAuxData, auxData, auxDataSize)
         effect.SetAuxData(auxData, auxDataSize) ' frees any existing aux data
-        Return LastResult
+        Return SetStatus(applied)
     End Function
     
     [Description("Returns an m x 4 histogram array.")]

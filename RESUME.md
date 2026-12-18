@@ -35,6 +35,11 @@ the rules for the test cases while the API changes.
     type mismatch of the file-name forms, which no longer happens), `Region.md` (`FromHRGN`),
     `Font.md` (the HDC, HFONT and LOGFONT forms), and `Graphics.md` and `VBGraphics.md`, whose
     `(options, h1, h2)` functions are gone;
+  - say in `GdiPlusBase.md`, and wherever a page tells what a failed call does, that the default
+    strategy is `RaiseErrors`, and that a method decides by its own call's status; its marker
+    names `Gr_BaseTests.GdipErrorHandlingStrategy_Default_IgnoresErrors`, now
+    `GdipErrorHandlingStrategy_Default_RaisesErrors`, beside the new
+    `IgnoreErrors_AFailedCall_RaisesNothing` and `RaiseErrors_AGoodCallAfterARaisedError_RaisesNothing`;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -65,22 +70,31 @@ the rules for the test cases while the API changes.
 Each step rewrites its test cases on `gdiplus-rework` with the package change, and is run
 against this tree before it is committed.
 
-1. **Errors** (decision 3): `CloneImpl` and the other methods that test `LastResult` instead of
-   their own status.
-2. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
-   `Transform` getter, `Graphics.Clip` and `GraphicsPath.PathData`.
-3. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
+1. **Output objects**: each getter that GDI+ fills creates its target first. This covers every
+   `Transform` getter, `Graphics.Clip` and `GraphicsPath.PathData`. Three cases make their
+   earlier failure by reading `Transform`: `Br_BrushTests.TextureBrush_Image_AfterEarlierFailure_ReturnsTheImage`,
+   `Br_PenTests.Brush_AfterEarlierFailure_ReturnsTheBrush` and
+   `Br_PenTests.CustomStartCap_AfterEarlierFailure_ReturnsTheCap`. Once `Transform` works, give
+   each another call that fails.
+2. **Arrays** (decision 4): the effects' parameters, `PathData`, `PathIterator`, the gradient
    blends (`SurroundColors`, the interpolation colours), `GdiPlusImage.Save` with
    encoder parameters, palettes, `FontCollection.Families` (`GetFamilyListImpl` sizes the list
    `1 To numSought`, an error for an empty collection), and the codec lists that never return.
    `StringFormat.GetTabStops` and the indexed `ASCII` property of the property items count
-   from 1.
-4. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
-   start and an end.
-5. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
+   from 1. `Property Let Palette` (`Image.twin`) calls `GetPalette` where it means
+   `SetPalette`. `Palette` sizes its array by `GetPaletteSize`, which counts bytes, not entries.
+   On win32, `Br_PathDataTests`' cases that read or write outside the array
+   (`Type_Get_OutOfRange_ReturnsZero`, `Point_Let_...` and `Type_Let_OutOfRange_...`) ended in an
+   access violation in one run and not in the next, with the same package: judge them by
+   more than one run.
+3. **`VBGraphics`**: VB's semantics for `Line ... BF`, `PSet`, `DrawWidth`, and `Circle` with a
+   start and an end. Setting `DrawWidth` before the first drawing fails with `InvalidParameter`,
+   which now raises an error, so `Gr_VBGraphicsTests.Line_SystemColour_IsTranslated` fails
+   until it is fixed.
+4. **The 32-bit access violations** (`DrawImage` with a `GpRectF`, `IsVisible` with a
    `GpPointF`, `PathData`'s getters): check the compiler's UDT leads in the documentation
    repository's `WIP.BugHunt.md` on the current BETA before writing a workaround.
-6. **The samples, `README.md` and `Documentation/index.md`** follow the API:
+5. **The samples, `README.md` and `Documentation/index.md`** follow the API:
    - the samples `AnalogClock`, `AnalogClock Raw` and `ColorWheel` set `.RGB`; the same three
      and `Trivial` declare `GdiPlus.Font` and call `Font(...)` or `GdiPlus.Font(...)`, which are
      now `GdiPlusFont`;
@@ -93,9 +107,10 @@ against this tree before it is committed.
      names each breaking change, among them the factories that replace the handle forms:
      `BitmapFromHBITMAP`, `BitmapFromHICON`, `BitmapFromResource`, `FontFromHDC`,
      `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`, `MetafileFromHMETAFILE`,
-     `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); and the functions
+     `MetafileFromHENHMETAFILE` and `RegionFromHRGN` (for `FromHRGN`); the functions
      `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)`, gone for the named
-     `GraphicsFrom...` factories. Old code that wrote `Metafile(hEmf, True)` still compiles, as
+     `GraphicsFrom...` factories; and the default `GdipErrorHandlingStrategy`, now
+     `RaiseErrors`, under which a failed constructor raises an error and returns no object. Old code that wrote `Metafile(hEmf, True)` still compiles, as
      the recording form `Metafile(referenceHdc, type)`: the changelog says so.
 
 ## Open question for the owner
@@ -127,6 +142,14 @@ documentation repository:
 
 ## What to watch for
 
+- **A case that makes a call fail on purpose creates a `Gr_IgnoringErrors` first**
+  (`Dim quiet As Gr_IgnoringErrors = New Gr_IgnoringErrors`), which sets `IgnoreErrors` and puts
+  the strategy back when the case ends. Under the default `RaiseErrors` a failed constructor
+  raises, and the variable it was meant for stays `Nothing`. The `exe` project builds from its
+  own files only, so its cases set the strategy and put it back themselves.
+- **A method that reads a count before it acts decides by the count's own status.** Reading
+  it through a property (`Dim count& = BlendCount`) leaves only `LastResult` to test; call the
+  native getter and keep what it returns, as `GetBlend` and `GetInterpolationColors` now do.
 - **A `Declare` that takes a string as `ByVal ... As LongPtr`** must be passed `StrPtr(...)`. A
   `String` passed to it is a type mismatch at run time, error 13, and the compiler says nothing:
   every constructor of `Metafile` that takes a file name or a description failed so.

@@ -33,8 +33,7 @@ Class HatchBrush
     
     Property Get Type() As GpBrushType Implements IBrush.Type
         Dim ty As GpBrushType
-        SetStatus(br.GetType(ty))
-        Debug.Assert ty = BrushTypeHatchFill OrElse LastResult <> Ok
+        If SetStatus(br.GetType(ty)) = Ok Then Debug.Assert ty = BrushTypeHatchFill
         Return ty
     End Property
         

@@ -71,8 +71,7 @@ Class TextureBrush
     
     Property Get Type() As GpBrushType Implements IBrush.Type
         Dim ty As GpBrushType
-        SetStatus(br.GetType(ty))
-        Debug.Assert ty = BrushTypeTextureFill OrElse LastResult <> Ok
+        If SetStatus(br.GetType(ty)) = Ok Then Debug.Assert ty = BrushTypeTextureFill
         Return ty
     End Property
     
@@ -84,8 +83,7 @@ Class TextureBrush
     Property Get Transform() As Matrix _
         Implements ITransformable.Transform
         Dim nativeMatrix As GpMatrix
-        SetStatus(br.GetTransform(nativeMatrix))
-        If LastResult = Ok Then Set Transform = New Matrix(nativeMatrix)
+        If SetStatus(br.GetTransform(nativeMatrix)) = Ok Then Set Transform = New Matrix(nativeMatrix)
     End Property
     
     Function GetTransform(outMatrix As Matrix) As GpStatus _
@@ -143,8 +141,7 @@ Class TextureBrush
     
     Property Get Image() As GdiPlusImage
         Dim img As GpImage
-        SetStatus(br.GetImage(img))
-        If LastResult = Ok Then Set Image = New GdiPlusImage(img, LastResult)
+        If SetStatus(br.GetImage(img)) = Ok Then Set Image = New GdiPlusImage(img)
     End Property
         
     Public Sub New(ByVal nativeBrush As GpTexture, ByVal status As GpStatus = Ok)
