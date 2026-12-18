@@ -3,24 +3,26 @@ From this version on, the package follows [Semantic Versioning](https://semver.o
 
 ### Breaking Changes
 - **Errors.** `GdipErrorHandlingStrategy` is `RaiseErrors` by default. A failed call raises an error, and a failed constructor returns no object. Set it to `IgnoreErrors` for the former behavior.
-- **Colors.** Every color parameter takes a `Color`, never a `Long`. The enum `CColor` is replaced by `Colors`, whose members need the prefix: `Colors.Red`. `Color(argb)` becomes `ColorFromARGB`, and `FromCOLORREF` becomes `ColorFromVB`, which translates system colors. `Color.BGR` becomes `ColorFromVB` and `Color.ToVB`. The properties `RGB`, `LinearRGBs`, `CenterRGB` and `VBGraphics.UseTransparentAlpha` are gone.
+- **Colors.** Every color parameter takes a `Color`, never a `Long`. The enum `CColor` is replaced by `Colors`, whose members need the prefix: `Colors.Red`. `Color(argb)` becomes `ColorFromARGB`, and `FromCOLORREF` becomes `ColorFromVB`, which translates system colors. `Color.BGR`, `AsCOLORREF` and `SetFromCOLORREF` become `ColorFromVB` and `Color.ToVB`. The properties `RGB` of `Color`, `Pen` and `SolidBrush`, and `LinearRGBs`, `CenterRGB` and `VBGraphics.UseTransparentAlpha` are gone.
 - **Names.** `Font` becomes `GdiPlusFont` and `Image` becomes `GdiPlusImage`, so that they do not hide `VB.Font` and `VB.Image`.
 - **Handles.** The constructors that take a handle become named functions: `BitmapFromHBITMAP`, `BitmapFromHICON`, `BitmapFromResource`, `FontFromHDC`, `FontFromHFONT`, `FontFromLOGFONTA`, `FontFromLOGFONTW`, `MetafileFromHMETAFILE`, `MetafileFromHENHMETAFILE`, and `RegionFromHRGN` for `FromHRGN`. Note that `Metafile(hEmf, True)` still compiles, and means the recording form `Metafile(referenceHdc, type)`.
 - The functions `Graphics(options, h1, h2)` and `VBGraphics(options, h1, h2)` are gone: use `GraphicsFromHDC` and the others.
 - **Arrays.** Every returned array starts at 0, and is empty when there is nothing to return. An array passed in may start anywhere. An array of encoder parameters has no dummy element 0: each element is a parameter. `PathData`'s `Point`, `Type` and `TypedPoint` count from 0, and its `Points` and `Types` are copies.
-- `Palette`, `PropertyItem`, `FindFirstItem` and `FindNextItem` return one structure, not an array. `RedEyeCorrectionParams.areas` is an ordinary array, without `Allocate` and `Free`.
+- `Palette`, `PropertyItem`, `FindFirstItem` and `FindNextItem` return one structure, not an array. `RedEyeCorrectionParams.areas` is an ordinary array, and `numberOfAreas` is read-only. `Allocate`, `Free`, `Area`, `GetAreas` and `GetGpAreas` are gone.
 - The readers of `GpEncoderParameter` count from 0, and `ASCII` takes no index. The effects' `Parameters` takes no size. `LevelsParams` spells its field `highlight`.
 - Points, sizes and rectangles are passed by reference.
 - `GdiplusStartupInput` with startup parameters or a version becomes `GdiplusStartupInputEx`. The tokens of the notification hooks are `LongPtr`.
 - `Graphics.SetAbort` takes a `GdiPlusAbort` instead of an address.
 - `VBGraphics` draws as VB does. `DrawWidth` is a `Long` of pixels whatever the scale, `B` and `BF` take the corners in any order, and `Circle` draws arcs and pies.
-- `GpToken` is gone.
+- `Transform` read from a `Matrix` through `ITransformable` is a copy, as for every other class.
+- `GpToken`, `GpEncoderParametersHeader` and the enum `GraphicsFlags` are gone, and so are the `Long` color members of the handle types, such as `GpPen.SetRGB`.
 
 ### Added
 - `Matrix` from a rectangle and three points.
 - `Bitmap.ConvertFormat` without a palette, which makes one of the given type.
 - `GdiPlusImage.Save` without encoder parameters.
 - `SetAbort` works for images.
+- Codecs, property items, image items and encoder parameters hold their own values, so they can be copied and outlive the image.
 
 ### Changed
 - The sample `AnalogClock Raw` declares the Windows API it uses, and no longer needs WinDevLib.
@@ -28,11 +30,19 @@ From this version on, the package follows [Semantic Versioning](https://semver.o
 ### Fixed
 - GDI+ is shut down when the last `GdiPlusUser` and the last object of the package are gone. Before, every `GdiPlusUser` started it again, and nothing stopped it.
 - In 32-bit programs, passing an element of an array as a point or a size no longer crashes, and neither do `DrawImage` with a destination rectangle and `IsVisible` with a point.
-- `DrawImage` with three points and a source part, `InitializePalette`, the font collections, `Matrix` from a rectangle and a point, `GdipCreateStreamOnFile`, and every constructor of `Metafile` that takes a file name.
+- These now work: `DrawImage` with three points and a source part, `InitializePalette`, the font collections, `Matrix` from a rectangle and a point, `GraphicsPath` from points, `GdipCreateStreamOnFile`, and every constructor of `Metafile` that takes a file name.
+- These no longer call themselves until the stack overflows: `HatchBrush`, and `TestControlForceBilinear` and `TestControlNoICM` of `GdiPlusUser`.
+- `GetImageDecoders` and `GetImageEncoders` return.
+- `Pen.CustomEndCap` and `ArrowCap.MiddleInset` return their own values.
 - `Transform` of every class, `Clip`, `PathData`, `NextSubpathPath` and `NextMarkerPath` return their object.
 - A method decides by the status of its own call, not by an earlier failure.
 - `CustomLineCap` keeps the fraction of *baseInset*.
-- `GdiPlusUser` passes its startup parameters on to GDI+.
+- `GdiPlusUser` passes its startup parameters on to GDI+. `GdiplusStartupReserved1` and `GdiplusStartupReserved2` are 8 and 16.
+- The `PropertyTag` constants from `&H8000` up are no longer negative.
+- Strings read from GDI+ end before their NUL, and `FontFamily.FamilyName` returns the name alone.
+- `DarkSeaGreen` has the right value, and `RotatedHue` keeps the alpha.
+- `GpPoint.DotProd` does not overflow.
+- Setting one of several optional values, such as `Matrix.OffsetX`, leaves the others as they were.
 
 ## 0.9.0.45
 - Remove the wrapper for DrawImageRectFX as it's not implemented in GDI+.

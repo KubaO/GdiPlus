@@ -1,6 +1,8 @@
 # GDI+ for twinBASIC
 
-This is a preview of a higher-level GDI+ interface for twinBASIC. It is modeled after the C++ wrapper that is the official GDI+ API from Microsoft.
+This is a higher-level GDI+ interface for twinBASIC. It is modeled after the C++ wrapper that is the official GDI+ API from Microsoft.
+
+From version 1.0.0 on, the package follows [Semantic Versioning](https://semver.org): only a new major version breaks code that uses it. The [changelog](GdiPlus/CHANGELOG.md) lists what changed, and what to change in code written for 0.9.
 
 To get the `.twinpack` package file, open the project and build it.
 

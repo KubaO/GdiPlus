@@ -2315,9 +2315,9 @@ All effect classes inherit from **Effect** and expose a **Parameters** property 
 
 A Visual Basic compatible graphics interface that provides `Line`, `Circle`, and `PSet` methods similar to VB6 Form graphics methods.
 
-> [!WARNING]
+> [!NOTE]
 >
-> This class is under development. The API isn't final, and not all features work yet.
+> The class has no `Print` method: use **DrawString** for text. **FillStyle** is either solid or transparent, without the hatched styles of VB6.
 
 ### Constructors
 
