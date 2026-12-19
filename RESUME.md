@@ -1,13 +1,17 @@
 # Resuming the rework
 
-What a session needs to carry the rework of the package on. This file holds only what is ahead:
+**The package is done: 1.0.0 is on TWINSERV (19 December 2026), with the sources of commit `e943a83`,
+tagged `1.0.0`. What is left is its section in the twinBASIC documentation**: see "The work left".
+
+What a session needs to carry the rework on. This file holds only what is ahead:
 the decisions in force, the work left, how to test, and what to watch for. What was done is in
 git (`git log d7f8a16..rework`). Bring the file up to date in the same commit as the work that
 changes it, and delete an item when it is done instead of marking it done.
 
 The tests and the documentation of the package are in the twinBASIC documentation repository
 (`D:\OCP\wc\twinBASIC-documentation`): its `WIP.GdiPlus.md` gives the causes of the defects and
-the rules for the test cases while the API changes.
+the rules for the test cases. Its `WIP.md`, `WIP.Authoring.md`, `WIP.Contributed.md` and
+`docs/Documentation/Contributed-Packages.md` are the rules for the section: read them first.
 
 ## Where the work is
 
@@ -16,14 +20,16 @@ the rules for the test cases while the API changes.
   not part of this work.
 - **Edit the exported sources under `GdiPlus/Sources/`.** `GdiPlus.twinproj` and the samples'
   `.twinproj` files are binary and go stale as the sources change. Pack `GdiPlus.twinproj` from
-  the sources with the documentation repository's `node scripts/impexp.mjs` before a version is
-  published. Change a sample by exporting it with `impexp`, editing it, and packing it again.
+  the sources with the documentation repository's `node scripts/impexp.mjs`, from a copy of
+  `GdiPlus/` without its `Packages/` and `References/`, before a version is published. A change now
+  needs a new version, by Semantic Versioning (`CLAUDE.md`, Version History). Change a sample by exporting it with `impexp`, editing it, and packing it again.
 - **The test cases for the new API** are on the documentation repository's long-lived branch
-  `gdiplus-rework`, in its worktree `.claude/worktrees/gdiplus-rework`; never in `staging`, whose
-  test project judges the published 0.9.45.0. The branch is merged when a new version is
-  published and the section moves to it.
+  `gdiplus-rework`, in its worktree `.claude/worktrees/gdiplus-rework`. The section is rewritten
+  there too, and the branch is then merged into `staging`, whose test project and section are
+  still those of 0.9.45.0.
 - **The branch's section pages still document 0.9.45.0**, so its `check_package_tests.mjs` fails
-  until the section is rewritten for the new version. The rewrite has to:
+  until the section is rewritten for 1.0.0. The package's own `GdiPlus/CHANGELOG.md` and
+  `Documentation/index.md` describe the new API. The rewrite has to:
   - make `Enumerations/CColor.md` a page for `Colors`, and take the `Long` colour forms, `RGB`,
     `BGR`, `LinearRGBs`, `CenterRGB` and `UseTransparentAlpha` off the brush, `Pen`,
     `Graphics`, `ImageAttributes`, `Types/Color` and `VBGraphics` pages;
@@ -96,6 +102,11 @@ the rules for the test cases while the API changes.
   - say in `GdiPlusUser.md` that GDI+ stops when the last user and the last object of the package are
     gone, in whatever order, and that an instance made while GDI+ runs ignores its arguments, in
     place of its two notes of 0.9.45.0; and drop `GpToken` from `index.md`'s `symbols:`;
+  - give the callback of `EnumerateMetaFile` as returning a `GDIP_BOOL`: 0 stops the enumeration,
+    with the status `Aborted`;
+  - change the samples in the pages to the new API: `Colors.<Name>`, the named factories, and the
+    errors that a failed call now raises, for which a sample that reads `LastResult` of a failure
+    sets `IgnoreErrors` first;
   - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
     on, and a case that reports *fixed* means its callout goes;
   - make the markers name the renamed and new cases.
@@ -129,12 +140,22 @@ the rules for the test cases while the API changes.
 
 ## The work left, in order
 
-1. **Publishing.** The version is set to 1.0.0 (owner, 2026-12-19) in `GdiPlus/Settings`, the
-   packed `GdiPlus.twinproj`, the changelog and the samples' reference to the package. The commit is
-   tagged `1.0.0`, not pushed. The owner publishes it. The samples' reference still has the publishing date of 0.9.0.44: bring
-   `publishedDate` and `publishedTime` up to date then. Pack `GdiPlus.twinproj` again after any
-   change to the sources, from a copy of `GdiPlus/` without its `Packages/` and `References/`.
-2. **The section of the documentation repository** is rewritten for that version, as listed above.
+All of it is in the documentation repository, on the branch `gdiplus-rework`, and follows the steps
+of its `docs/Documentation/Contributed-Packages.md`. Nothing of these steps is done yet.
+
+1. Merge `staging` into `gdiplus-rework`.
+2. `node indexer/twin-index.mjs sync --upgrade --package GdiPlus`, then `analyze --package GdiPlus`:
+   the public symbols to document, to update and to remove, and the callouts to check again.
+3. Rewrite the pages, as listed under "Where the work is": `indexed_from:` and the version line
+   become `1.0.0.0`, and a page that is renamed or goes gets a `redirect_from:`. Then `sync
+   --package GdiPlus` writes the snapshot.
+4. `test/example-projects/contributed-GdiPlus/Settings`: the package's reference to 1.0.0.
+5. `package_tests.mjs GdiPlus --drover --update`, now without `--package-from`. Every case passes
+   with 1.0.0, so `expect.json` should end with no defect; read any entry it writes.
+6. The section's samples: `check_examples.mjs --only "^Reference/Contributed/GdiPlus/" --drover`.
+7. Judge the package's Experimental status again (`docs/Community/Experimental.md`,
+   `WIP.Contributed.md`): the owner decides.
+8. Bring `WIP.GdiPlus.md` up to date, run all the gates, and merge into `staging`.
 
 ## How to test
 
