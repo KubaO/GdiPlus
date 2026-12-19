@@ -4,7 +4,7 @@
 
 **In scope: the sources under `GdiPlus/Sources/`, the documentation under `Documentation/`, `README.md`, and the samples in `Samples/`**, which change along with the API. Do not modify or suggest changes to `Experiments/` or any other directory.
 
-**A rework of the package is under way on the branch `rework`. Read [RESUME.md](RESUME.md) before working on it.**
+**Read [RESUME.md](RESUME.md) before working on the package**: the decisions in force, how to test, and what to watch for.
 
 ---
 
@@ -183,7 +183,7 @@ Check `obj.LastResult` (non-clearing) or `obj.GetLastResult()` (clears to `Ok`) 
 
 ## Version History
 
-Current version: **1.0.2**. 1.0.0 is the first with breaking changes to the whole API. The last version before it is 0.9.0.45, which TWINSERV calls 0.9.45.0.
+Current version: **1.0.2**. 1.0.0 is the first with breaking changes to the whole API. The last version before it is 0.9.0.45.
 
 **Semantic Versioning from 1.0.0 on**: a breaking change raises *Major*, an addition *Minor*, a fix *Patch*. In `GdiPlus/Settings` these are `versionMajor`, `versionMinor` and `versionBuild`; `versionRevision` stays 0. The IDE shows version 1.2.3 as 1.2.3.0, and TWINSERV sorts by the four numbers in that order. 1.0.0.1 and the versions before 1.0.0 have the last number in `versionRevision`.
 

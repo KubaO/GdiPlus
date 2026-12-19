@@ -1,120 +1,34 @@
-# Resuming the rework
+# Resuming the work
 
-**The package is done: 1.0.0 is on TWINSERV (19 December 2026), with the sources of commit `e943a83`,
-tagged `1.0.0`. 1.0.0.1 is published too; it changes the description of
-`ColorFromVB` and no code. 1.0.2 is tagged and not yet published; it fixes what the rewrite of the
-section found (the changelog). What is left is its section in the twinBASIC documentation**: see "The work left".
+**The rework is done.** 1.0.2 is on TWINSERV (19 December 2026), tagged `1.0.2`, and the package's
+section in the twinBASIC documentation documents it, under Contributed Packages. Every test case
+passes on it.
 
-What a session needs to carry the rework on. This file holds only what is ahead:
-the decisions in force, the work left, how to test, and what to watch for. What was done is in
-git (`git log d7f8a16..rework`). Bring the file up to date in the same commit as the work that
-changes it, and delete an item when it is done instead of marking it done.
+What a session needs to change the package further. This file holds only what is ahead: the
+decisions in force, the work left, how to test, and what to watch for. What was done is in git and
+in `GdiPlus/CHANGELOG.md`. Bring the file up to date in the same commit as the work that changes it,
+and delete an item when it is done instead of marking it done.
 
 The tests and the documentation of the package are in the twinBASIC documentation repository
-(`D:\OCP\wc\twinBASIC-documentation`): its `WIP.GdiPlus.md` gives the causes of the defects and
-the rules for the test cases. Its `WIP.md`, `WIP.Authoring.md`, `WIP.Contributed.md` and
-`docs/Documentation/Contributed-Packages.md` are the rules for the section: read them first.
+(`D:\OCP\wc\twinBASIC-documentation`): its `WIP.GdiPlus.md` says what the section decided and how it
+is tested. Its `WIP.md`, `WIP.Authoring.md`, `WIP.Contributed.md` and
+`docs/Documentation/Contributed-Packages.md` are the rules for the section.
 
 ## Where the work is
 
-- **This repository:** commit on the branch `rework`, and push nothing. The owner moves `main` up
-  to it and pushes `main`, so `main` may lag `rework` by the last step. The `printcore` branch is
-  not part of this work.
+- **This repository:** commit on `main`, and push nothing. The owner pushes, and publishes on
+  TWINSERV.
 - **Edit the exported sources under `GdiPlus/Sources/`.** `GdiPlus.twinproj` and the samples'
   `.twinproj` files are binary and go stale as the sources change. Pack `GdiPlus.twinproj` from
   the sources with the documentation repository's `node scripts/impexp.mjs`, from a copy of
-  `GdiPlus/` without its `Packages/` and `References/`, before a version is published. A change now
-  needs a new version, by Semantic Versioning (`CLAUDE.md`, Version History). Change a sample by exporting it with `impexp`, editing it, and packing it again.
-- **The test cases for the new API** are on the documentation repository's long-lived branch
-  `gdiplus-rework`, in its worktree `.claude/worktrees/gdiplus-rework`. The section is rewritten
-  there too, and the branch is then merged into `staging`, whose test project and section are
-  still those of 0.9.45.0.
-- **The branch's section pages still document 0.9.45.0**, so its `check_package_tests.mjs` fails
-  until the section is rewritten for 1.0.0. The package's own `GdiPlus/CHANGELOG.md` and
-  `Documentation/index.md` describe the new API. The rewrite has to:
-  - make `Enumerations/CColor.md` a page for `Colors`, and take the `Long` colour forms, `RGB`,
-    `BGR`, `LinearRGBs`, `CenterRGB` and `UseTransparentAlpha` off the brush, `Pen`,
-    `Graphics`, `ImageAttributes`, `Types/Color` and `VBGraphics` pages;
-  - give Reserved1 and Reserved2 as 8 and 16 in `GdiplusStartupParams.md`;
-  - make `Font.md` and `Image.md` document `GdiPlusFont` and `GdiPlusImage`, and change every page
-    that names the classes `Font` or `Image`;
-  - document the factories that replace the handle forms: `Bitmap.md` (`Bitmap(hicon)` and the
-    HBITMAP form, and the example that declares `GdipCreateBitmapFromHBITMAP` itself),
-    `Metafile.md` (`Metafile(hEmf ...)`, `Metafile(hWmf, header ...)`, and the callout about the
-    type mismatch of the file-name forms, which no longer happens), `Region.md` (`FromHRGN`),
-    `Font.md` (the HDC, HFONT and LOGFONT forms), and `Graphics.md` and `VBGraphics.md`, whose
-    `(options, h1, h2)` functions are gone;
-  - say in `GdiPlusBase.md`, and wherever a page tells what a failed call does, that the default
-    strategy is `RaiseErrors`, and that a method decides by its own call's status; its marker
-    names `Gr_BaseTests.GdipErrorHandlingStrategy_Default_IgnoresErrors`, now
-    `GdipErrorHandlingStrategy_Default_RaisesErrors`, beside the new
-    `IgnoreErrors_AFailedCall_RaisesNothing` and `RaiseErrors_AGoodCallAfterARaisedError_RaisesNothing`;
-  - say that `Transform` of every class, `Clip` and `PathData` return a copy of what GDI+ holds, a
-    `Matrix` read through `ITransformable` included, and that `NextSubpathPath` and
-    `NextMarkerPath` return a new path at each call, an empty one with a count of 0 at the end;
-    `index.md`, `ITransformable.md`, `PathIterator.md`, `Types/MarkerPath.md` and
-    `Types/SubPathPath.md` say they do not work;
-  - say that every array the package returns starts at 0, `Matrix.Elements` included, that an array
-    it takes may start anywhere, and that `Matrix.GetElements` refuses an array of fewer than six
-    elements;
-  - say that a call which has nothing to return gives an array with no elements and the status
-    `Ok`, where it raised error 9 (`GetPoints`, `GetTypes`, `Enumerate`, `Families`);
-  - make `PathData`'s `Point`, `Type` and `TypedPoint` count from 0, with `InvalidParameter` for
-    another index, and its `Points` and `Types` copies instead of views;
-  - make `Palette` one `ColorPalette` instead of an array, and give the histogram's dimensions as
-    `(0 To HistogramSize - 1, 0 To 3)`;
-  - say that `Save`, `SaveAdd` and `SaveAddImage` take every element of the parameter array, which
-    may start anywhere, with no dummy element 0, and that `Save` has forms without parameters;
-  - make `PropertyItem`, `FindFirstItem` and `FindNextItem` return one item instead of an array, and
-    `GetItemData` take one; say that an item, an encoder parameter and a codec hold their own
-    values, so that they outlive the image and can be copied; `GpImageItemData` has the byte
-    arrays `Desc` and `Data`;
-  - make `GpEncoderParameter`'s readers count from 0, with `ASCII` one text without an index, and
-    `SigPattern` and `SigMask` count from 0; document `SigCount` and `SigSize`, and the structures
-    `GpImageCodecInfoNative`, `GpEncoderParameterNative`, `GpPropertyItemNative`,
-    `GpImageItemDataNative` and `GpRedEyeCorrectionParams`, which GDI+ reads and fills;
-  - give the effects' `Parameters` no size argument; make `RedEyeCorrectionParams` an ordinary
-    array `areas` with `numberOfAreas` read-only, without `Allocate`, `Free`, `Area`, `GetAreas`
-    and `GetGpAreas`; and spell the field `highlight` of `LevelsParams`;
-  - describe `VBGraphics` as VB draws: `DrawWidth` a `Long` of pixels whatever the scale, with error
-    380 below 1; `BF` and `B` with the corners in any order, the outline whole over the inside;
-    wide lines with round ends; `PSet` a round dot of `DrawWidth` pixels; `Circle` with *start* and
-    *end*, in radians counterclockwise, a negative one with its radius, filled only when both are
-    negative, and error 5 for more than 2 * Pi or a negative radius. Two things differ from VB:
-    from 0 to 2 * Pi is the whole circle, where VB6 draws one pixel, and a line of `DrawWidth` 1
-    includes its last pixel. A translucent **ForeColor** is drawn twice along the edge of `BF`;
-  - give the points, sizes and rectangles as taken by reference in every syntax line, without
-    `ByVal`, and drop the advice to copy an element of an array into a variable before it is passed
-    as a point or a size; calling a method of an element still needs the copy;
-  - describe `Matrix(rect, point)` as moving the rectangle to the point, and document
-    `Matrix(rect, dstplg())`, which maps it to the parallelogram of three points;
-  - give the *baseInset* of `CustomLineCap` as a `Single`;
-  - say that `InitializePalette` works, and document `ConvertFormat` without a palette, which fills
-    one in from *paletteType*; the form with a palette takes its colours from the palette alone, as
-    in C++, which is no defect;
-  - say in `GdiPlusAbort.md` that GDI+ does call **Abort** while it draws an image given to
-    `Image.SetAbort`, or a copy of the image, that a failure such as `E_ABORT` stops the drawing with
-    the status `Aborted`, and that `SetAbort Nothing` ends it; `Graphics.SetAbort` takes a
-    `GdiPlusAbort` too, and GDI+ accepts it and does not call it;
-  - make the second and third forms of `GdiplusStartupInput` the function `GdiplusStartupInputEx`,
-    whose last argument is *gdiplusVersion*, 2 by default; give the tokens of
-    `NotificationHookProc` and `NotificationUnhookProc` as `LongPtr`; and say that the module
-    function `NotificationHook` works, and returns `GenericError` in a process that has started
-    GDI+ with its background thread, as the IDE has;
-  - say in `GdiPlusUser.md` that GDI+ stops when the last user and the last object of the package are
-    gone, in whatever order, and that an instance made while GDI+ runs ignores its arguments, in
-    place of its two notes of 0.9.45.0; and drop `GpToken` from `index.md`'s `symbols:`;
-  - give the callback of `EnumerateMetaFile` as returning a `GDIP_BOOL`: 0 stops the enumeration,
-    with the status `Aborted`;
-  - change the samples in the pages to the new API: `Colors.<Name>`, the named factories, and the
-    errors that a failed call now raises, for which a sample that reads `LastResult` of a failure
-    sets `IgnoreErrors` first;
-  - drop the callouts of defects the rework fixed: a callout's marker names the case it rests
-    on, and a case that reports *fixed* means its callout goes;
-  - make the markers name the renamed and new cases.
-
-  The branch's `RunAll.twin` lags the cases until the next run of `package_tests.mjs`, which
-  rewrites it.
+  `GdiPlus/` without its `Packages/` and `References/`, before a version is published. Change a
+  sample by exporting it with `impexp`, editing it, and packing it again.
+- **A change needs a new version**, by Semantic Versioning: `versionMajor`, `versionMinor` and
+  `versionBuild` in `GdiPlus/Settings`, with `versionRevision` 0 (`CLAUDE.md`, Version History). Give it an
+  entry in `GdiPlus/CHANGELOG.md`, and tag its commit.
+- **The test cases and the section** are on the documentation repository's `staging`, in
+  `test/package-tests/GdiPlus/` and `docs/Reference/Contributed/GdiPlus/`. Work there goes in a
+  short-lived worktree of its own (its `WIP.md`, Repository Use).
 
 ## Decisions in force (owner, 2026-12-18)
 
@@ -140,24 +54,15 @@ the rules for the test cases. Its `WIP.md`, `WIP.Authoring.md`, `WIP.Contributed
 10. **GDI+ stops when the last `GdiPlusUser` and the last object of the package are gone**, so that an
     object may outlive the user. Each class has a field `_hold` for it (`GdipLibraryHold`).
 
-## The work left, in order
+## The work left
 
-All of it is in the documentation repository, on the branch `gdiplus-rework`, and follows the steps
-of its `docs/Documentation/Contributed-Packages.md`. Nothing of these steps is done yet.
+1. **The samples refer to GdiPlus 1.0.0.** They use nothing that changed since, so they work. Move
+   their references to the newest version the next time the samples are changed.
 
-1. Rebase `gdiplus-rework` on `staging` (owner: not a merge).
-2. `node indexer/twin-index.mjs sync --upgrade --package GdiPlus`, then `analyze --package GdiPlus`:
-   the public symbols to document, to update and to remove, and the callouts to check again.
-3. Rewrite the pages, as listed under "Where the work is": `indexed_from:` and the version line
-   become `1.0.0.0`, and a page that is renamed or goes gets a `redirect_from:`. Then `sync
-   --package GdiPlus` writes the snapshot.
-4. `test/example-projects/contributed-GdiPlus/Settings`: the package's reference to 1.0.0.
-5. `package_tests.mjs GdiPlus --drover --update`, now without `--package-from`. Every case passes
-   with 1.0.0, so `expect.json` should end with no defect; read any entry it writes.
-6. The section's samples: `check_examples.mjs --only "^Reference/Contributed/GdiPlus/" --drover`.
-7. Judge the package's Experimental status again (`docs/Community/Experimental.md`,
-   `WIP.Contributed.md`): the owner decides.
-8. Bring `WIP.GdiPlus.md` up to date, run all the gates, and merge into `staging`.
+**When a new version is published**, the documentation follows it by the steps of its
+`docs/Documentation/Contributed-Packages.md`: the new version in the section and in the samples'
+`Settings`, the callouts checked again, the API snapshot, then `package_tests.mjs GdiPlus --drover
+--update` and the section's samples.
 
 ## How to test
 
@@ -169,24 +74,21 @@ documentation repository:
   D:\OCP\wc\GdiPlus\GdiPlus --overwrite`, then `node scripts/tbbuild.mjs
   <temp>\GdiPlus.twinproj --arch win32 --drover`, and again with `--arch win64`. About ten
   seconds each.
-- **The cases:** from the worktree `.claude/worktrees/gdiplus-rework`, `node
-  scripts/package_tests.mjs GdiPlus --drover --package-from D:\OCP\wc\GdiPlus\GdiPlus`, five to
-  eight minutes. Look at the log after two minutes: if the test project does not compile, every
-  unit says so with `{ERROR}` lines, and the run is stopped with `python -m drover stop J-<n>
-  --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's).
-- **Reading a run.** Its log ends in a list of every case not as `expect.json` says: a case the
-  rework fixes reports *fixed*; a case it breaks, a new case that fails, or a known defect that
-  now fails in another way reports *changed*. A known defect that fails as before is *documented*
-  and is not listed. So **compare the run with the one before it**: the `verdicts.json` beside
-  each run's `result.json` (the log's last lines name the folder) holds every case, under
-  `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
-  in the run before may fail. The last step's run ended with nothing broken and every case
-  passing, 1280 results.
+- **The cases:** `node scripts/package_tests.mjs GdiPlus --drover --package-from
+  D:\OCP\wc\GdiPlus\GdiPlus`, five to thirteen minutes. Look at the log after two minutes: if the test
+  project does not compile, every unit says so with `{ERROR}` lines, and the run is stopped with
+  `python -m drover stop J-<n> --now` (`PYTHONPATH=modules\Warden\python`, the main checkout's). Do not
+  edit the sources or the cases while a run is going.
+- **Reading a run.** `expect.json` records no known defect, so a run is right when every case
+  passes. Its log ends in a list of every case that is not as `expect.json` says: each is something
+  the change broke, or a new case that fails. The `verdicts.json` beside the run's `result.json` (the
+  log's last lines name the folder) holds every case, under `packages[].cases[]`, with its `name`,
+  `arch`, `verdict` and what it `got`.
+- **A fix gets a case** that fails without it, in the documentation repository, before the version
+  is tagged.
 - **A few cases** take half a minute: stage the test project with the package embedded, as
   `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
   --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
-- **`test.bat`** in the worktree stops at `check_package_tests`, which fails until the section is
-  rewritten. Run the gates listed after it in `test.bat` one by one; they all pass.
 
 ## What to watch for
 
@@ -195,6 +97,9 @@ documentation repository:
   the strategy back when the case ends. Under the default `RaiseErrors` a failed constructor
   raises, and the variable it was meant for stays `Nothing`. The `exe` project builds from its
   own files only, so its cases set the strategy and put it back themselves.
+- **Every method that calls GDI+ passes the status through `SetStatus`**, also one that returns it:
+  `Return SetStatus(gr.Flush(intention))`. Without it the failure ignores the error strategy and is
+  not in `LastResult`. `Flush`, `EndContainer` and `ConvertToEmfPlus` were so until 1.0.2.
 - **A method that reads a count before it acts decides by the count's own status.** Reading
   it through a property (`Dim count& = BlendCount`) leaves only `LastResult` to test; call the
   native getter and keep what it returns, as `GetBlend` and `GetInterpolationColors` now do.
