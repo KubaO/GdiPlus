@@ -349,7 +349,7 @@ Module GdipColor
         Debug.Print (170 + 180 - h), 40 - s, 50 - l, 60 - a
     End Sub
     
-    [Description("Makes an opaque Color from a VB colour (OLE_COLOR): an RGB value such as vbRed or RGB(r, g, b), or a system colour such as vbButtonFace, which gives the colour it has now. A value that is not a VB colour, such as an ARGB value with an alpha, raises error 5.")]
+    [Description("Makes an opaque Color from a VB colour (OLE_COLOR): an RGB value such as vbRed or RGB(r, g, b), or a system colour such as vbButtonFace, which gives the colour it has now. A value that is not a VB colour, such as an opaque ARGB value, raises error 5. An ARGB value with an alpha of 0, 2 or &H80 can be a valid VB colour, and is then read as one: use ColorFromARGB for ARGB values.")]
     Public Function ColorFromVB(ByVal value As OLE_COLOR) As Color
         Dim rgb As Long
         If OleTranslateColor(value, 0, rgb) <> 0 Then

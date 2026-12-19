@@ -1364,7 +1364,7 @@ Stores 8-bit channels: alpha, red, green and blue.
 * **Color** (r&, g&, b&) - creates an opaque color with given r, g, b components. Component range is 0-255.
 * **Color** (a&, r&, g&, b&) - creates color with given a, r, g, b components. Component range is 0-255.
 * **ColorFromARGB** (argb&) - creates a color from a 32-bit value `&Haarr_ggbb`
-* **ColorFromVB** (value As **OLE_COLOR**) - creates an opaque color from a VB color: `vbRed`, `RGB(...)`, or a system color such as `vbButtonFace`. Another value raises error 5.
+* **ColorFromVB** (value As **OLE_COLOR**) - creates an opaque color from a VB color: `vbRed`, `RGB(...)`, or a system color such as `vbButtonFace`. A value that is not a VB color, such as an opaque ARGB value, raises error 5. An ARGB value with an alpha of 0, 2 or `&H80` can be a valid VB color, and is then read as one: use **ColorFromARGB** for ARGB values.
 
 Every parameter that is a color takes a **Color**. A number is not accepted, since it could mean either an argb value or a VB color. The named colors are the members of [**Colors**](#colors): `Pen(Colors.Red)`.
 

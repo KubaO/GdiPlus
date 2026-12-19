@@ -39,7 +39,7 @@
 	"project.versionMajor": 1,
 	"project.versionMinor": 0,
 	"project.versionProductName": "GdiPlus For TwinBasic",
-	"project.versionRevision": 0,
+	"project.versionRevision": 1,
 	"project.warnings": {
 		"errors": [
 			"TB0029"

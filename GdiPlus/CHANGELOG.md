@@ -1,3 +1,8 @@
+## 1.0.1
+
+### Changed
+- The description of `ColorFromVB` and the manual say which ARGB values raise error 5: an opaque one does, and one with an alpha of 0, 2 or `&H80` can be a valid VB color. The code is as in 1.0.0.
+
 ## 1.0.0
 From this version on, the package follows [Semantic Versioning](https://semver.org): a breaking change raises the first number, an addition the second, and a fix the third.
 

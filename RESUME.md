@@ -1,7 +1,8 @@
 # Resuming the rework
 
 **The package is done: 1.0.0 is on TWINSERV (19 December 2026), with the sources of commit `e943a83`,
-tagged `1.0.0`. What is left is its section in the twinBASIC documentation**: see "The work left".
+tagged `1.0.0`. 1.0.1 is tagged and not yet published; it changes the description of `ColorFromVB`
+and no code. What is left is its section in the twinBASIC documentation**: see "The work left".
 
 What a session needs to carry the rework on. This file holds only what is ahead:
 the decisions in force, the work left, how to test, and what to watch for. What was done is in
@@ -143,7 +144,7 @@ the rules for the test cases. Its `WIP.md`, `WIP.Authoring.md`, `WIP.Contributed
 All of it is in the documentation repository, on the branch `gdiplus-rework`, and follows the steps
 of its `docs/Documentation/Contributed-Packages.md`. Nothing of these steps is done yet.
 
-1. Merge `staging` into `gdiplus-rework`.
+1. Rebase `gdiplus-rework` on `staging` (owner: not a merge).
 2. `node indexer/twin-index.mjs sync --upgrade --package GdiPlus`, then `analyze --package GdiPlus`:
    the public symbols to document, to update and to remove, and the callouts to check again.
 3. Rewrite the pages, as listed under "Where the work is": `indexed_from:` and the version line
