@@ -880,7 +880,7 @@ Module Types
         GpRectF.Height = rect.Height
     End Function
     
-    Private Function Intersection(c As GpRectF, a As GpRectF, b As GpRectF) As Boolean
+    Function Intersection(c As GpRectF, a As GpRectF, b As GpRectF) As Boolean
         Dim right! = GdipMin(a.Right, b.Right)
         Dim bottom! = GdipMin(a.Bottom, b.Bottom)
         Dim left! = GdipMax(a.Left, b.Left)
@@ -893,7 +893,7 @@ Module Types
         Return Not c.IsEmptyArea
     End Function
     
-    Private Function Union(c As GpRectF, a As GpRectF, b As GpRectF) As Boolean
+    Function Union(c As GpRectF, a As GpRectF, b As GpRectF) As Boolean
         Dim right! = GdipMax(a.Right, b.Right)
         Dim bottom! = GdipMax(a.Bottom, b.Bottom)
         Dim left! = GdipMin(a.Left, b.Left)
@@ -1161,10 +1161,10 @@ Module Types
     End Function
     
     Function Intersection(c As GpRect, a As GpRect, b As GpRect) As Boolean
-        Dim right! = GdipMin(a.Right, b.Right)
-        Dim bottom! = GdipMin(a.Bottom, b.Bottom)
-        Dim left! = GdipMax(a.Left, b.Left)
-        Dim top! = GdipMax(a.Top, b.Top)
+        Dim right& = GdipMin(a.Right, b.Right)
+        Dim bottom& = GdipMin(a.Bottom, b.Bottom)
+        Dim left& = GdipMax(a.Left, b.Left)
+        Dim top& = GdipMax(a.Top, b.Top)
 
         c.X = left
         c.Y = top
@@ -1174,10 +1174,10 @@ Module Types
     End Function
     
     Function Union(c As GpRect, a As GpRect, b As GpRect) As Boolean
-        Dim right! = GdipMax(a.Right, b.Right)
-        Dim bottom! = GdipMax(a.Bottom, b.Bottom)
-        Dim left! = GdipMin(a.Left, b.Left)
-        Dim top! = GdipMin(a.Top, b.Top)
+        Dim right& = GdipMax(a.Right, b.Right)
+        Dim bottom& = GdipMax(a.Bottom, b.Bottom)
+        Dim left& = GdipMin(a.Left, b.Left)
+        Dim top& = GdipMin(a.Top, b.Top)
 
         c.X = left
         c.Y = top

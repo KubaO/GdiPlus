@@ -1,4 +1,20 @@
-## 1.0.1
+## 1.0.2
+
+### Fixed
+- `Graphics.ReleaseHDC` with the device context as its argument marks it as released. Before, the object released it again when it was destroyed, and that raised error 3302. A device context that is still held is released before the graphics is deleted.
+- `Graphics`'s `Flush`, `EndContainer`, `GetNearestColor` and `GetNearestColorTo` follow `GdipErrorHandlingStrategy` and set `LastResult` when they fail, as every other method does.
+- `Graphics` and `VBGraphics` made with `New` and a combination of options that they do not support fail with `InvalidParameter`, instead of returning an object that cannot draw.
+- `Region.IsInfinite` fails with the status of its call. It recorded -1, whatever the status was.
+- `Intersection` and `Union` of `GpRect`, and the methods that use them, are exact for coordinates beyond 16777216.
+- `PathIterator.Rewind` returns the status of its call. It always returned `Ok`.
+- `Intersection` and `Union` of `GpRectF` are public, as those of `GpRect` are.
+- `Bitmap` from a `GDIP_BITMAPINFO` and its pixels passes the address of the pixels to GDI+. It passed the value of the first byte.
+- `Bitmap` from a DirectDraw surface passes the surface to GDI+. It passed the address of the variable that holds it.
+- `MetafileHeader.IsDisplay` tests the flag of the header. It was `True` for every EMF+ metafile.
+- `Metafile.ConvertToEmfPlus` follows `GdipErrorHandlingStrategy` and sets `LastResult` when it fails.
+
+## 1.0.0.1
+Tagged `1.0.1`.
 
 ### Changed
 - The description of `ColorFromVB` and the manual say which ARGB values raise error 5: an opaque one does, and one with an alpha of 0, 2 or `&H80` can be a valid VB color. The code is as in 1.0.0.
@@ -20,6 +36,7 @@ From this version on, the package follows [Semantic Versioning](https://semver.o
 - `Graphics.SetAbort` takes a `GdiPlusAbort` instead of an address.
 - `VBGraphics` draws as VB does. `DrawWidth` is a `Long` of pixels whatever the scale, `B` and `BF` take the corners in any order, and `Circle` draws arcs and pies.
 - `Transform` read from a `Matrix` through `ITransformable` is a copy, as for every other class.
+- `GetNative` is private to the package.
 - `GpToken`, `GpEncoderParametersHeader` and the enum `GraphicsFlags` are gone, and so are the `Long` color members of the handle types, such as `GpPen.SetRGB`.
 
 ### Added

@@ -49,6 +49,8 @@ Class Graphics
                     GoTo error
                 End If
                 SetStatus(gr.CreateFromHDC(bDC))
+            Case Else
+                SetStatus(InvalidParameter)
         End Select
         Exit Sub
         error:
@@ -65,15 +67,15 @@ Class Graphics
     End Sub
     
     Sub Class_Terminate()
-        gr.Delete
         If nativeHDC <> 0 Then ReleaseHDC()
+        gr.Delete
         If hBP <> 0 Then EndBufferedPaint(hBP, True)
         If ps.hdc <> 0 Then EndPaint(hWND, ps)
         Set resource = Nothing
     End Sub
 
     Function Flush(ByVal intention As GpFlushIntention) As GpStatus
-        Return gr.Flush(intention)
+        Return SetStatus(gr.Flush(intention))
     End Function
     
     [Description("⛔NOTE: GDI+ accepts the object and does not call it. Image.SetAbort works.")]
@@ -97,7 +99,7 @@ Class Graphics
     End Function
     
     Sub ReleaseHDC(ByVal hdc As LongPtr)
-        SetStatus(gr.ReleaseDC(hdc))
+        If SetStatus(gr.ReleaseDC(hdc)) = Ok And hdc = nativeHDC Then nativeHDC = 0
     End Sub
 
     Sub ReleaseHDC() Implements IDeviceContext.ReleaseHdc
@@ -278,12 +280,12 @@ Class Graphics
     '------------------------------------------------------------------------
     
     Function GetNearestColor(color As Color) As GpStatus
-        Return gr.GetNearestColor(color)
+        Return SetStatus(gr.GetNearestColor(color))
     End Function
     
     Function GetNearestColorTo(ByVal color As Color) As Color
         GetNearestColorTo = color
-        gr.GetNearestColor(GetNearestColorTo)
+        SetStatus(gr.GetNearestColor(GetNearestColorTo))
     End Function
     
     '-----------------------------------------------------------------------
@@ -1167,7 +1169,7 @@ Class Graphics
     End Function
     
     Function EndContainer(state As GraphicsContainer) As GpStatus
-        Return gr.EndContainer(state)
+        Return SetStatus(gr.EndContainer(state))
     End Function
     
     '-----------------------------------------------------------------------'

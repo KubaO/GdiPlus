@@ -183,12 +183,13 @@ Check `obj.LastResult` (non-clearing) or `obj.GetLastResult()` (clears to `Ok`) 
 
 ## Version History
 
-Current version: **1.0.1**. 1.0.0 is the first with breaking changes to the whole API. The last version before it is 0.9.0.45, which TWINSERV calls 0.9.45.0.
+Current version: **1.0.2**. 1.0.0 is the first with breaking changes to the whole API. The last version before it is 0.9.0.45, which TWINSERV calls 0.9.45.0.
 
-**Semantic Versioning from 1.0.0 on**: a breaking change raises *Major*, an addition *Minor*, a fix *Patch*. In `GdiPlus/Settings` these are `versionMajor`, `versionMinor` and `versionRevision`; `versionBuild` stays 0. TWINSERV writes version 1.2.3 as 1.2.3.0, and the IDE as 1.2.0.3.
+**Semantic Versioning from 1.0.0 on**: a breaking change raises *Major*, an addition *Minor*, a fix *Patch*. In `GdiPlus/Settings` these are `versionMajor`, `versionMinor` and `versionBuild`; `versionRevision` stays 0. The IDE shows version 1.2.3 as 1.2.3.0, and TWINSERV sorts by the four numbers in that order. 1.0.0.1 and the versions before 1.0.0 have the last number in `versionRevision`.
 
 ### Recent Changes
-- **1.0.1** - The description of `ColorFromVB` says which ARGB values raise error 5
+- **1.0.2** - Fixes: `ReleaseHDC(hdc)`, methods that ignored the error strategy, `GpRect` intersections of large coordinates; see the changelog
+- **1.0.0.1** - The description of `ColorFromVB` says which ARGB values raise error 5
 - **1.0.0** - Breaking: colors, errors raised by default, `GdiPlusFont` and `GdiPlusImage`, named factories for handles, arrays from 0; see the changelog
 - **0.9.0.43** - Expand members and conversions for GpPoint[F], GpSize[F], GpRect[F] (Breaking: Add/Sub are now modifying; use Sum/Diff instead)
 - **0.9.0.42** - Fix NoColor constructor, add Color.IsNull

@@ -113,7 +113,7 @@ Class PathIterator
     End Property
     
     Function Rewind() As GpStatus
-        SetStatus(pi.Rewind())
+        Return SetStatus(pi.Rewind())
     End Function
     
     '---------------------------------------------------------------'

@@ -113,7 +113,7 @@ Class Metafile
         Dim metafile As GpMetafile
         Dim status As Any = Native.ConvertToEmfPlus(GetNative(refGraphics), Native, conversionFailureFlag, emfType, StrPtr(description), metafile)
         ReplaceNative(metafile, status)
-        Return status
+        Return SetStatus(status)
     End Function
 
     Function ConvertToEmfPlus(refGraphics As Graphics, ByVal filename$, _
@@ -121,7 +121,7 @@ Class Metafile
         Dim metafile As GpMetafile
         Dim status As Any = Native.ConvertToEmfPlusToFile(GetNative(refGraphics), Native, conversionFailureFlag, StrPtr(filename), emfType, StrPtr(description), metafile)
         ReplaceNative(metafile, status)
-        Return status
+        Return SetStatus(status)
     End Function
     
     Function ConvertToEmfPlus(refGraphics As Graphics, stream As GDIP_IStream, _
@@ -129,7 +129,7 @@ Class Metafile
         Dim metafile As GpMetafile
         Dim status As Any = Native.ConvertToEmfPlusToStream(GetNative(refGraphics), Native, conversionFailureFlag, stream, emfType, StrPtr(description), metafile)
         ReplaceNative(metafile, status)
-        Return status
+        Return SetStatus(status)
     End Function
     
     Protected Sub ReplaceNative(ByVal metafile As GpMetafile, ByVal status As GpStatus)

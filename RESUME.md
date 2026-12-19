@@ -1,8 +1,9 @@
 # Resuming the rework
 
 **The package is done: 1.0.0 is on TWINSERV (19 December 2026), with the sources of commit `e943a83`,
-tagged `1.0.0`. 1.0.1 is tagged and not yet published; it changes the description of `ColorFromVB`
-and no code. What is left is its section in the twinBASIC documentation**: see "The work left".
+tagged `1.0.0`. 1.0.0.1 is published too; it changes the description of
+`ColorFromVB` and no code. 1.0.2 is tagged and not yet published; it fixes what the rewrite of the
+section found (the changelog). What is left is its section in the twinBASIC documentation**: see "The work left".
 
 What a session needs to carry the rework on. This file holds only what is ahead:
 the decisions in force, the work left, how to test, and what to watch for. What was done is in

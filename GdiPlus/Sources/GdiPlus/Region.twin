@@ -404,7 +404,7 @@ Module GdipRegion
             Return status
         End Function
     
-        Function IsInfinite(ByVal gr As GpGraphics, result As Boolean) As Boolean
+        Function IsInfinite(ByVal gr As GpGraphics, result As Boolean) As GpStatus
             Dim booln As GDIP_BOOL
             Dim status As Any = Me.IsInfinite2(gr, booln)
             result = booln

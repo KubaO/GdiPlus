@@ -164,7 +164,7 @@ Module GdipMetaHeader
       
         [Description("If it's an EMF+ file, was it recorded against a display Hdc?")]
         Property Get IsDisplay() As Boolean
-            Return Me.IsEmfPlus AndAlso (Me.EmfPlusFlags & GDIP_EMFPLUSFLAGS_DISPLAY) <> 0
+            Return Me.IsEmfPlus AndAlso (Me.EmfPlusFlags And GDIP_EMFPLUSFLAGS_DISPLAY) <> 0
         End Property
         
         [Description("Get the WMF header of the metafile (if it is a WMF)")]

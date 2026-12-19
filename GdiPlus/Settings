@@ -33,13 +33,13 @@
 	],
 	"project.settingsVersion": 1,
 	"project.startupObject": "Sub Main",
-	"project.versionBuild": 0,
+	"project.versionBuild": 2,
 	"project.versionCompanyName": "Sunderland Ober Consulting",
 	"project.versionLegalCopyright": "(c) 2026 Sunderland Ober Consulting",
 	"project.versionMajor": 1,
 	"project.versionMinor": 0,
 	"project.versionProductName": "GdiPlus For TwinBasic",
-	"project.versionRevision": 1,
+	"project.versionRevision": 0,
 	"project.warnings": {
 		"errors": [
 			"TB0029"

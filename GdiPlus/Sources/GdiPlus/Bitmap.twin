@@ -50,11 +50,11 @@ Class Bitmap
     End Sub
     
     Sub New(surface As GDIP_IDirectDrawSurface7)
-        SetStatus(Native.CreateFromDirectDrawSurfaceInto(surface, im))
+        SetStatus(Native.CreateFromDirectDrawSurfaceInto(ObjPtr(surface), im))
     End Sub
     
     Sub New(gdiBitmapInfo As GDIP_BITMAPINFO, gdiBitmapData As Byte)
-        SetStatus(Native.CreateFromGdiDibInto(gdiBitmapInfo, gdiBitmapData, im))
+        SetStatus(Native.CreateFromGdiDibInto(gdiBitmapInfo, VarPtr(gdiBitmapData), im))
     End Sub
 
     Private Sub NewImpl1(ByVal width!, ByVal height!, target As Graphics)
@@ -261,7 +261,7 @@ Module GdipBitmap
         [UseGetLastError(False)]
         Declare PtrSafe Function CreateFromGraphicsInto Lib "gdiplus" Alias "GdipCreateBitmapFromGraphics" (ByVal Width&, ByVal Height&, ByVal Graphics As GpGraphics, bitmap As GpBitmap) As GpStatus
         [UseGetLastError(False)]
-        Declare PtrSafe Function CreateFromDirectDrawSurfaceInto Lib "gdiplus" Alias "GdipCreateBitmapFromDirectDrawSurface" (surface As Any, bitmap As GpBitmap) As GpStatus
+        Declare PtrSafe Function CreateFromDirectDrawSurfaceInto Lib "gdiplus" Alias "GdipCreateBitmapFromDirectDrawSurface" (ByVal surface As LongPtr /*IDirectDrawSurface7*/, bitmap As GpBitmap) As GpStatus
         [UseGetLastError(False)]
         Declare PtrSafe Function CreateFromGdiDibInto Lib "gdiplus" Alias "GdipCreateBitmapFromGdiDib" (gdiBitmapInfo As GDIP_BITMAPINFO, ByVal gdiBitmapData As LongPtr, bitmap As GpBitmap) As GpStatus
         [UseGetLastError(False)]
