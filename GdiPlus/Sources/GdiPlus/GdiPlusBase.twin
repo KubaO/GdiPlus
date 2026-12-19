@@ -88,7 +88,7 @@ Module GdipModule
     [Description("The error handler to be invoked upon errors when the strategy is HandleErrors.")]
     Public GdipErrorHandler As GdipErrorHandler = 0
     
-    Public Delegate Function GdipErrorHandler (ByVal obj As GdiPlusBase)
+    Public Delegate Function GdipErrorHandler (ByVal obj As GdiPlusBase) As Variant
     
     [UseGetLastError(False)]
     Declare PtrSafe Function GdipAlloc Lib "gdiplus.dll" (ByVal Size As LongPtr) As LongPtr

@@ -43,6 +43,8 @@ From this version on, the package follows [Semantic Versioning](https://semver.o
 - `DarkSeaGreen` has the right value, and `RotatedHue` keeps the alpha.
 - `GpPoint.DotProd` does not overflow.
 - Setting one of several optional values, such as `Matrix.OffsetX`, leaves the others as they were.
+- The callback of `EnumerateMetaFile` is declared to return a `GDIP_BOOL`, as GDI+ expects: 0 stops the enumeration. It was declared without a type, which made it a `Variant`.
+- The package compiles without warnings.
 
 ## 0.9.0.45
 - Remove the wrapper for DrawImageRectFX as it's not implemented in GDI+.

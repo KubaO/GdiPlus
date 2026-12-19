@@ -109,7 +109,7 @@ Module GdipFontFamily
             Dim result$ = String$(GDIP_LF_FACESIZE, 0)
             Dim status As Any = Me.GetFamilyName2(result, language)
             If status = Ok Then
-                Dim nul As Long = InStr(result, vbNullChar)
+                Dim nul As Long = CLng(InStr(result, vbNullChar))
                 If nul > 0 Then result = Left$(result, nul - 1)
                 name = result
             End If

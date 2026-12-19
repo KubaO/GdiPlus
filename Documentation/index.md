@@ -210,7 +210,7 @@ The following global variables configure the error handling behavior of **GdiPlu
 
 ### Delegate Types
 
-* *Function* **GdipErrorHandler** (*ByVal* obj As **GdiPlusBase**)
+* *Function* **GdipErrorHandler** (*ByVal* obj As **GdiPlusBase**) As **Variant**
   This function is passed the object whose method failed. That object's **LastResult** has been preset to the **GpStatus** of the failing method.
 
 ---

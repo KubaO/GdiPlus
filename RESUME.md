@@ -158,7 +158,7 @@ documentation repository:
   each run's `result.json` (the log's last lines name the folder) holds every case, under
   `packages[].cases[]`, with its `name`, `arch`, `verdict` and what it `got`. No case that passed
   in the run before may fail. The last step's run ended with nothing broken and every case
-  passing, 1278 results.
+  passing, 1280 results.
 - **A few cases** take half a minute: stage the test project with the package embedded, as
   `stageTree` in `package_tests.mjs` does, and run `node scripts/tbrun.mjs <tree> --arch <a>
   --tests --only <Fixture.Case,...> --drover`. No tool does the staging alone yet.
